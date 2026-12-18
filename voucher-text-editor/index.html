@@ -1,0 +1,742 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Foodle Voucher Text Editor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: two panes — template picker + stack of editable section cards on the left, live preview + generated HTML on the right; stacks on phones */
+:root {
+  --bg: #f5f6f4;
+  --surface: #ffffff;
+  --fg: #1d2420;
+  --muted: #5f6b64;
+  --line: #dde2de;
+  --accent: #1f7a5a;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3f1ea;
+  --danger: #b23b2e;
+  --warn: #b7791f;
+  --code-bg: #eef1ee;
+  --toast-bg: #1d2420;
+  --toast-fg: #ffffff;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141816; --surface: #1c211e; --fg: #e6ebe7; --muted: #9aa69f;
+    --line: #2e3631; --accent: #4cc293; --accent-fg: #0d1a14; --accent-soft: #1f3329;
+    --danger: #f08a7c; --code-bg: #111412; --toast-bg: #e6ebe7; --toast-fg: #141816;
+    --warn: #e0b050;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141816; --surface: #1c211e; --fg: #e6ebe7; --muted: #9aa69f;
+  --line: #2e3631; --accent: #4cc293; --accent-fg: #0d1a14; --accent-soft: #1f3329;
+  --danger: #f08a7c; --code-bg: #111412; --toast-bg: #e6ebe7; --toast-fg: #141816;
+  --warn: #e0b050;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1560px; margin: 0 auto; display: grid; gap: 20px; }
+header h1 { font-size: 1.45rem; font-weight: 600; margin: 0; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+/* Three columns: frozen saved-designs sidebar | editor | HTML output */
+.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "side edit out"; gap: 20px; align-items: start; }
+.side { grid-area: side; } .edit { grid-area: edit; } .out { grid-area: out; }
+.side {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
+  max-height: calc(100vh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; overscroll-behavior: contain; align-content: start;
+}
+@media (max-width: 1239px) {
+  .grid { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "side edit" "side out"; }
+}
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "edit" "out"; }
+  .side { position: static; max-height: none; overflow: visible; }
+}
+.col { display: grid; gap: 14px; min-width: 0; }
+.pane { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 1240px) { .pane.sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
+.card-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.card-top input { flex: 1 1 180px; min-width: 0; }
+.label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+input[type="text"], textarea, select {
+  font: inherit; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;
+}
+input[type="text"], textarea { width: 100%; }
+input.heading { font-weight: 600; }
+textarea { resize: vertical; min-height: 72px; line-height: 1.45; }
+select { padding-right: 6px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hint { font-size: 0.8rem; color: var(--muted); }
+.icon-btns { display: flex; gap: 4px; }
+.icon-btns button { padding: 6px 9px; min-width: 32px; }
+button.del { color: var(--danger); }
+button:disabled { opacity: 0.35; cursor: default; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.bar h2 { font-size: 1rem; margin: 0; font-weight: 600; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+button {
+  font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; border-radius: 6px;
+  padding: 7px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.chip { background: var(--accent-soft); border-color: transparent; color: var(--fg); padding: 5px 11px; font-size: 0.84rem; }
+button:hover:not(:disabled) { filter: brightness(0.96); }
+.add { border: 1px dashed var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
+
+/* Template picker */
+.templates { display: grid; gap: 10px; }
+.tpl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.tpl {
+  text-align: left; display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.tpl strong { font-size: 0.9rem; font-weight: 600; }
+.tpl span { font-size: 0.78rem; color: var(--muted); font-weight: 400; line-height: 1.35; }
+.tpl { position: relative; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+.tpl.current { border-color: var(--accent); }
+.tpl.pending { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.tpl .tag { position: absolute; top: 8px; right: 8px; font-style: normal; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; }
+.tpl .tag:empty { display: none; }
+.tpl.current .tag { color: var(--accent); border: 1px solid var(--accent); }
+.tpl.pending .tag { background: var(--accent); color: var(--accent-fg); border: 1px solid var(--accent); }
+.tpl strong { padding-right: 64px; }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.86rem;
+  background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
+
+.preview { border: 1px dashed var(--line); border-radius: 8px; padding: 16px; font-size: 0.92rem; }
+.preview ol { padding-left: 1.3em; margin: 4px 0; }
+.code {
+  font-family: var(--font-mono); font-size: 0.8rem; background: var(--code-bg); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 14px; width: 100%; min-height: 300px;
+  white-space: pre; overflow: auto; resize: vertical;
+}
+
+/* Saved designs */
+.save-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.save-form input { flex: 1 1 200px; min-width: 0; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { border: none; background: none; border-radius: 6px 6px 0 0; padding: 8px 12px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.tab .count { font-size: 0.74rem; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.saved-list { display: grid; gap: 6px; }
+.saved-item { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.saved-item.loaded { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.saved-item .meta { flex: 1 1 160px; min-width: 0; display: grid; }
+.saved-item .meta strong { font-weight: 600; overflow-wrap: anywhere; }
+.saved-item .meta span { font-size: 0.78rem; color: var(--muted); }
+.empty { font-size: 0.86rem; color: var(--muted); padding: 8px 2px; }
+button.sm { padding: 5px 10px; font-size: 0.82rem; }
+button.danger { background: var(--danger); border-color: var(--danger); color: var(--accent-fg); }
+
+/* Auto-save status */
+.status { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 0.84rem; }
+.status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-top: 6px; flex: none; }
+.status .txt { display: grid; min-width: 0; }
+.status strong { font-weight: 600; overflow-wrap: anywhere; }
+.status .sub { color: var(--muted); font-variant-numeric: tabular-nums; }
+.status[data-s="saved"] { border-color: var(--accent); }
+.status[data-s="saved"] .dot { background: var(--accent); }
+.status[data-s="saved"] .sub { color: var(--accent); }
+.status[data-s="dirty"] .dot, .status[data-s="saving"] .dot { background: var(--warn); }
+.status[data-s="saving"] .dot { animation: pulse 1s ease-in-out infinite; }
+.status[data-s="error"] { border-color: var(--danger); }
+.status[data-s="error"] .dot { background: var(--danger); }
+.status[data-s="error"] .sub { color: var(--danger); }
+@keyframes pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .status[data-s="saving"] .dot { animation: none; } }
+
+/* Copy feedback */
+#copy { min-width: 128px; }
+#copy.done { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.code.flash { animation: flash .9s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+  transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  background: var(--toast-bg); color: var(--toast-fg); padding: 10px 18px; border-radius: 999px;
+  font-size: 0.9rem; font-weight: 500; box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+  transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); text-align: center; z-index: 20;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .toast, button { transition: none; } .code.flash { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Foodle Voucher Text Editor</h1>
+    <p>Start from a template or a saved design, then edit, add, remove or reorder sections. Save it for next time, and copy the HTML on the right when you're done.</p>
+  </header>
+
+  <div class="grid">
+    <aside class="pane saved side" aria-label="Saved designs">
+      <div class="bar"><h2>Saved designs</h2><span class="hint" id="saved-where"></span></div>
+      <div class="status" id="save-status" data-s="none" role="status" aria-live="polite">
+        <span class="dot"></span>
+        <div class="txt"><strong id="st-title">Not saved</strong><span class="sub" id="st-text">Name it and click Save design to start auto-saving.</span></div>
+      </div>
+      <form class="save-form" id="save-form" autocomplete="off">
+        <input type="text" id="save-name" placeholder="Name, e.g. Raya Free Latte" aria-label="Design name" maxlength="80">
+        <select id="save-cat" aria-label="Category">
+          <option value="voucher">Voucher</option>
+          <option value="mission">Mission</option>
+        </select>
+        <button type="submit" class="primary" id="save-btn">Save design</button>
+      </form>
+      <div class="confirm" id="save-confirm" hidden></div>
+      <div class="tabs" role="tablist" aria-label="Saved design categories">
+        <button type="button" class="tab" role="tab" id="tab-voucher" data-cat="voucher">Voucher<span class="count">0</span></button>
+        <button type="button" class="tab" role="tab" id="tab-mission" data-cat="mission">Mission<span class="count">0</span></button>
+      </div>
+      <div class="saved-list" id="saved-list" role="tabpanel"></div>
+    </aside>
+
+    <div class="col edit">
+      <div class="pane templates">
+        <div class="bar"><h2>Template</h2><span class="hint">Example values in brackets: replace them</span></div>
+        <div class="tpl-list" id="tpl-list" role="group" aria-label="Voucher templates"></div>
+        <div class="confirm" id="tpl-confirm" hidden></div>
+      </div>
+
+      <div id="sections" class="col"></div>
+
+      <div class="add">
+        <span class="label">Add a section</span>
+        <div class="btns" id="presets"></div>
+        <div class="btns"><button type="button" id="add-blank">+ Blank section</button></div>
+      </div>
+    </div>
+
+    <div class="pane sticky out">
+      <div class="bar">
+        <h2>HTML</h2>
+        <button type="button" class="primary" id="copy">Copy HTML</button>
+      </div>
+      <textarea class="code" id="code" readonly spellcheck="false" aria-label="Generated HTML"></textarea>
+      <div class="bar"><h2>Preview</h2></div>
+      <div class="preview" id="preview"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const FORMATS = {
+  text:    { name: "Text",          hint: "Each line becomes its own line in the voucher." },
+  bullets: { name: "Bullet list",   hint: "One item per line. The “• ” is added for you." },
+  numbers: { name: "Numbered list", hint: "One item per line. Numbering is added for you." }
+};
+
+/* ---------- Shared building blocks ---------- */
+const OUTLETS = { title: "Participating Outlets", format: "bullets", content: "Foodle Bandar Baru Bangi\nFoodle Damansara Perdana\nFoodle KL City Centre\nFoodle Shah Alam" };
+const AVAILABLE = { title: "Available For", format: "text", content: "Dine In / Pickup" };
+const VALIDITY = { title: "Validity", format: "text", content: "14 Days" };
+const TERMS_BASE = [
+  "This voucher is redeemable exclusively through the Foodle App and is non-transferable, non-refundable, and not exchangeable for cash.",
+  "Only one (1) voucher may be redeemed per order. This voucher cannot be combined with other promotions, discounts, or vouchers, unless stated otherwise.",
+  "Redemption is subject to the availability of the applicable reward and participating outlet.",
+  "Expired or unused vouchers will not be extended, refunded, or exchanged for cash.",
+  "Foodle reserves the right to amend these terms and conditions for future voucher issuances and to suspend or invalidate vouchers in cases of suspected abuse, fraud, or misuse, subject to applicable laws."
+];
+const terms = (...extra) => ({ title: "Terms & Conditions", format: "numbers",
+  content: [...TERMS_BASE.slice(0, 4), ...extra, TERMS_BASE[4]].join("\n") });
+
+const TEMPLATES = [
+  { key: "standard", name: "Standard", desc: "Validity, outlets, availability, T&C",
+    sections: [VALIDITY, OUTLETS, AVAILABLE, terms()] },
+  { key: "free-item", name: "Free Item", desc: "A free menu item as the reward",
+    sections: [
+      { title: "Rewards", format: "text", content: "1x Free [Iced Latte (Regular)]" },
+      { title: "Eligible Items", format: "bullets", content: "[Iced Latte]\n[Iced Americano]\n[Iced Mocha]" },
+      VALIDITY, OUTLETS, AVAILABLE,
+      terms("Add-ons, upsizing, and other customisations are chargeable at normal prices.")
+    ] },
+  { key: "percent", name: "% Discount", desc: "Percentage off with min spend and cap",
+    sections: [
+      { title: "Rewards", format: "text", content: "[20]% off total bill" },
+      { title: "Minimum Spend", format: "text", content: "RM[30] per order" },
+      { title: "Maximum Discount", format: "text", content: "RM[15] per order" },
+      VALIDITY, OUTLETS, AVAILABLE,
+      { title: "Excluded Items", format: "bullets", content: "[Set meals]\n[Delivery charges]" },
+      terms("The minimum spend is calculated before taxes and service charges.")
+    ] },
+  { key: "cash", name: "RM Off", desc: "Fixed ringgit amount off",
+    sections: [
+      { title: "Rewards", format: "text", content: "RM[10] off" },
+      { title: "Minimum Spend", format: "text", content: "RM[40] per order" },
+      VALIDITY, OUTLETS, AVAILABLE,
+      terms("The voucher value cannot be split across orders and any unused balance will be forfeited.")
+    ] },
+  { key: "b1f1", name: "Buy 1 Free 1", desc: "Free item with a paid one",
+    sections: [
+      { title: "Rewards", format: "text", content: "Buy 1 Free 1 [Signature Drink]" },
+      { title: "Eligible Items", format: "bullets", content: "[Signature Latte]\n[Signature Chocolate]\n[Signature Matcha]" },
+      VALIDITY, OUTLETS, AVAILABLE,
+      terms("The free item must be of equal or lower value than the purchased item.")
+    ] },
+  { key: "birthday", name: "Birthday Reward", desc: "Member perk with redeem steps",
+    sections: [
+      { title: "Rewards", format: "text", content: "[Free Slice of Cake]" },
+      { title: "Eligibility", format: "text", content: "Foodle members in their birthday month" },
+      { title: "Validity", format: "text", content: "[30] Days from date of issue" },
+      { title: "How to Redeem", format: "numbers", content: "Open the Foodle App and go to My Vouchers.\nSelect this voucher at checkout.\nPlace your order to apply the reward." },
+      OUTLETS, AVAILABLE,
+      terms("This voucher is limited to one (1) redemption per member per year.")
+    ] },
+  { key: "blank", name: "Blank", desc: "Start from nothing", sections: [] }
+];
+
+const PRESETS = [
+  { title: "Rewards",          format: "text",    content: "[Free Iced Latte (Regular)]" },
+  { title: "Eligible Items",   format: "bullets", content: "[Iced Latte]\n[Iced Americano]" },
+  { title: "Minimum Spend",    format: "text",    content: "RM[30] per order" },
+  { title: "Maximum Discount", format: "text",    content: "RM[15] per order" },
+  { title: "How to Redeem",    format: "numbers", content: "Open the Foodle App and go to My Vouchers.\nSelect this voucher at checkout.\nPlace your order to apply the reward." },
+  { title: "Excluded Items",   format: "bullets", content: "[Set meals]\n[Delivery charges]" },
+  { title: "Participating Outlets", ...{ format: OUTLETS.format, content: OUTLETS.content } },
+  { title: "Available For",    format: "text",    content: AVAILABLE.content },
+  { title: "Validity",         format: "text",    content: VALIDITY.content }
+];
+
+const STORE = "foodle-voucher-sections-v3";
+const $ = id => document.getElementById(id);
+let uid = 0;
+const withId = s => ({ id: "s" + (++uid), ...s });
+let sections = [];
+let currentTpl = "standard";
+let pendingTpl = null;
+let loadedId = null;
+
+/* ---------- HTML generation (matches the original voucher format) ---------- */
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const lines = s => s.split("\n").map(l => l.trim()).filter(Boolean);
+const SPACER = "<div>&#8203;</div>";
+
+function sectionHtml(s) {
+  const items = lines(s.content);
+  if (!items.length) return null;
+  const head = `<div><strong>${esc(s.title.trim())}</strong></div>`;
+  let body;
+  if (s.format === "numbers") {
+    body = [`<div>\n<ol>\n${items.map(t => `<li>${esc(t)}</li>`).join("\n")}\n</ol>\n</div>`];
+  } else {
+    const pre = s.format === "bullets" ? "• " : "";
+    body = items.map(t => `<div>\n${pre}${esc(t)}\n</div>`);
+  }
+  return [head, ...body].join("\n\n");
+}
+
+const build = () => sections.map(sectionHtml).filter(Boolean).join(`\n\n${SPACER}\n\n`);
+
+function output() {
+  const html = build();
+  $("code").value = html;
+  $("preview").innerHTML = html || '<span class="hint">Add content to a section to see it here.</span>';
+  try { localStorage.setItem(STORE, JSON.stringify({ tpl: currentTpl, loaded: loadedId, sections: sections.map(({ id, ...rest }) => rest) })); } catch (e) {}
+}
+
+/* ---------- Template picker ---------- */
+function renderTemplates() {
+  const list = $("tpl-list");
+  list.innerHTML = "";
+  TEMPLATES.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tpl";
+    const isPending = t.key === pendingTpl, isCurrent = t.key === currentTpl && !pendingTpl;
+    if (isPending) b.classList.add("pending");
+    if (t.key === currentTpl) b.classList.add("current");
+    b.setAttribute("aria-pressed", String(isPending || isCurrent));
+    b.innerHTML = `<em class="tag">${isPending ? "Selected" : t.key === currentTpl ? "In use" : ""}</em><strong></strong><span></span>`;
+    b.querySelector("strong").textContent = t.name;
+    b.querySelector("span").textContent = t.desc;
+    b.addEventListener("click", () => askTemplate(t));
+    list.appendChild(b);
+  });
+}
+
+function askTemplate(t) {
+  pendingTpl = t.key;
+  renderTemplates();
+  const box = $("tpl-confirm");
+  box.innerHTML = `<span>Replace your current sections with <strong></strong>?</span>
+    <button type="button" class="primary" id="tpl-yes">Use template</button>
+    <button type="button" id="tpl-no">Cancel</button>`;
+  box.querySelector("strong").textContent = t.name;
+  box.hidden = false;
+  $("tpl-yes").focus();
+  $("tpl-yes").addEventListener("click", () => {
+    currentTpl = t.key;
+    pendingTpl = null;
+    loadedId = null;
+    clearTimeout(autoTimer); saveStatus = "none";
+    $("save-name").value = "";
+    load(t.sections);
+    renderSaved();
+    renderTemplates();
+    box.hidden = true;
+    toast(`Loaded “${t.name}” template`);
+  });
+  $("tpl-no").addEventListener("click", () => { pendingTpl = null; renderTemplates(); box.hidden = true; });
+}
+
+/* ---------- Section cards ---------- */
+function renderCards(focusId) {
+  const box = $("sections");
+  box.innerHTML = "";
+  sections.forEach((s, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-top">
+        <input class="heading" type="text" id="${s.id}-title" aria-label="Section heading">
+        <select id="${s.id}-format" aria-label="Format">
+          ${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}">${f.name}</option>`).join("")}
+        </select>
+        <div class="icon-btns">
+          <button type="button" data-act="up" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-act="down" aria-label="Move down" ${i === sections.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" data-act="del" class="del" aria-label="Remove section">✕</button>
+        </div>
+      </div>
+      <textarea id="${s.id}-content" aria-label="Section content"></textarea>
+      <span class="hint">${FORMATS[s.format].hint}</span>`;
+    const t = card.querySelector("input"), f = card.querySelector("select"), c = card.querySelector("textarea"), hint = card.querySelector(".hint");
+    t.value = s.title; f.value = s.format; c.value = s.content;
+    c.rows = Math.min(10, Math.max(2, s.content.split("\n").length + 1));
+    t.addEventListener("input", () => { s.title = t.value; changed(); });
+    c.addEventListener("input", () => { s.content = c.value; changed(); });
+    f.addEventListener("change", () => { s.format = f.value; hint.textContent = FORMATS[s.format].hint; changed(); });
+    card.querySelector('[data-act="up"]').addEventListener("click", () => move(i, -1));
+    card.querySelector('[data-act="down"]').addEventListener("click", () => move(i, 1));
+    card.querySelector('[data-act="del"]').addEventListener("click", () => { sections.splice(i, 1); renderCards(); changed(); });
+    box.appendChild(card);
+  });
+  if (focusId) { const el = $(focusId + "-title"); if (el) { el.focus(); el.select(); } }
+}
+
+function move(i, d) {
+  const j = i + d;
+  [sections[i], sections[j]] = [sections[j], sections[i]];
+  renderCards(); changed();
+}
+
+/* Insert new sections just above Terms & Conditions so T&C stays last */
+function addSection(s) {
+  const n = withId({ ...s });
+  const tc = sections.findIndex(x => /terms/i.test(x.title));
+  if (tc === -1) sections.push(n); else sections.splice(tc, 0, n);
+  renderCards(n.id); changed();
+}
+
+PRESETS.forEach(p => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = "+ " + p.title;
+  b.addEventListener("click", () => addSection(p));
+  $("presets").appendChild(b);
+});
+$("add-blank").addEventListener("click", () => addSection({ title: "New Section", format: "text", content: "" }));
+
+/* ---------- Copy with clear feedback ---------- */
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function markCopied() {
+  const btn = $("copy");
+  btn.textContent = "✓ Copied!";
+  btn.classList.add("done");
+  const code = $("code");
+  code.classList.remove("flash"); void code.offsetWidth; code.classList.add("flash");
+  const n = lines(code.value).length;
+  toast(`HTML copied to clipboard · ${n} lines`);
+  clearTimeout(markCopied.t);
+  markCopied.t = setTimeout(() => { btn.textContent = "Copy HTML"; btn.classList.remove("done"); }, 2600);
+}
+
+$("copy").addEventListener("click", () => {
+  const code = $("code");
+  const text = code.value;
+  if (!text.trim()) { toast("Nothing to copy yet. Add some content first."); return; }
+  const fallback = () => {
+    code.focus(); code.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    if (ok) markCopied();
+    else toast("HTML selected. Press Ctrl+C (⌘C on Mac) to copy.");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(markCopied, fallback);
+  } else fallback();
+});
+
+/* ---------- Saved designs (Voucher / Mission) ---------- */
+const CATS = { voucher: "Voucher", mission: "Mission" };
+const LOCAL_SAVED = "foodle-saved-designs-v1";
+let savedDesigns = [];          // { id, name, category, sections, updatedAt }
+let savedTab = "voucher";
+let savedReady = false;
+let store = null;               // shared db collection, or null = this browser only
+
+/* Auto-save: while a saved design is open, every edit is written back after a short pause */
+const AUTOSAVE_MS = 1200;
+let autoTimer = null, saveBusy = false, saveAgain = false, lastSavedAt = null, saveErr = null, bootChecked = false;
+let saveStatus = "none";        // none | dirty | saving | saved | error
+const plain = () => sections.map(({ id, ...r }) => r);
+const fmtTime = ms => {
+  const d = new Date(ms), today = new Date().toDateString() === d.toDateString();
+  const t = d.toLocaleTimeString("en-MY", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  return today ? t : `${fmtDate(ms)}, ${t}`;
+};
+
+function setStatus() {
+  const box = $("save-status");
+  const d = loadedId && savedDesigns.find(x => x.id === loadedId);
+  let s = d ? saveStatus : "none", title, text;
+  if (s === "none") { title = "Not saved"; text = "Name it and click Save design to start auto-saving."; }
+  else {
+    title = `Editing “${d.name}”`;
+    if (s === "dirty") text = "Unsaved changes…";
+    else if (s === "saving") text = "Saving…";
+    else if (s === "saved") text = lastSavedAt ? `✓ All changes saved · ${fmtTime(lastSavedAt)}` : "✓ All changes saved";
+    else text = saveErr === "invalid_argument" ? "Not saved: you have view-only access." : "Couldn't save. Retrying…";
+  }
+  box.dataset.s = s;
+  $("st-title").textContent = title;
+  $("st-text").textContent = text;
+}
+
+function changed() { output(); maybeAutosave(); }
+
+function maybeAutosave() {
+  if (!loadedId || !savedDesigns.some(x => x.id === loadedId)) { setStatus(); return; }
+  saveStatus = "dirty"; setStatus();
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(runAutosave, AUTOSAVE_MS);
+}
+
+async function runAutosave() {
+  autoTimer = null;
+  const d = savedDesigns.find(x => x.id === loadedId);
+  if (!d) { saveStatus = "none"; setStatus(); return; }
+  if (saveBusy) { saveAgain = true; return; }
+  saveBusy = true; saveStatus = "saving"; setStatus();
+  try {
+    await putDesign({ id: d.id, name: d.name, category: d.category, sections: plain(), updatedAt: Date.now() });
+    lastSavedAt = Date.now(); saveErr = null;
+    if (saveStatus === "saving") saveStatus = "saved";
+  } catch (e) {
+    saveErr = e && e.code; saveStatus = "error";
+    if (saveErr !== "invalid_argument" && saveErr !== "quota_exceeded") setTimeout(() => { if (saveStatus === "error") runAutosave(); }, 5000);
+    if (saveErr === "quota_exceeded") toast("Storage is full. Delete some saved designs so changes can be saved.");
+  }
+  saveBusy = false;
+  if (!store) renderSaved(); else setStatus();
+  if (saveAgain) { saveAgain = false; runAutosave(); }
+}
+
+/* On first load, compare the open design with this browser's draft; push the draft if it is newer work */
+function bootCheck() {
+  if (bootChecked) return;
+  bootChecked = true;
+  const d = loadedId && savedDesigns.find(x => x.id === loadedId);
+  if (!d) return;
+  lastSavedAt = d.updatedAt || null;
+  if (JSON.stringify(cleanSections(d.sections)) !== JSON.stringify(plain())) maybeAutosave();
+  else { saveStatus = "saved"; setStatus(); }
+}
+
+window.addEventListener("pagehide", () => { if (autoTimer) { clearTimeout(autoTimer); runAutosave(); } });
+
+const newId = () => "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmtDate = ms => new Date(ms).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" });
+const cleanSections = list => (Array.isArray(list) ? list : [])
+  .filter(s => s && typeof s === "object")
+  .map(s => ({ title: String(s.title ?? ""), format: FORMATS[s.format] ? s.format : "text", content: String(s.content ?? "") }));
+const isDesign = d => d && CATS[d.category] && typeof d.name === "string";
+
+function readLocal() { try { const v = JSON.parse(localStorage.getItem(LOCAL_SAVED) || "[]"); return Array.isArray(v) ? v.filter(isDesign) : []; } catch (e) { return []; } }
+function writeLocal() { try { localStorage.setItem(LOCAL_SAVED, JSON.stringify(savedDesigns)); } catch (e) {} }
+
+async function putDesign(d) {
+  if (store) { const { id, ...body } = d; await store.doc(id).set(body); }
+  else {
+    const i = savedDesigns.findIndex(x => x.id === d.id);
+    if (i > -1) savedDesigns[i] = d; else savedDesigns.push(d);
+    writeLocal();
+  }
+}
+async function removeDesign(id) {
+  if (store) await store.doc(id).delete();
+  else { savedDesigns = savedDesigns.filter(x => x.id !== id); writeLocal(); }
+}
+
+function saveError(e) {
+  const c = e && e.code;
+  if (c === "invalid_argument") toast("You can't change saved designs. Ask the page owner for Contributor access.");
+  else if (c === "quota_exceeded") toast("Storage is full. Delete some saved designs and try again.");
+  else toast("Couldn't save right now. Check your connection and try again.");
+}
+
+function renderSaved() {
+  setStatus();
+  Object.keys(CATS).forEach(c => {
+    const tab = $("tab-" + c);
+    tab.setAttribute("aria-selected", String(c === savedTab));
+    tab.querySelector(".count").textContent = savedDesigns.filter(d => d.category === c).length;
+  });
+  const list = $("saved-list");
+  list.innerHTML = "";
+  const note = (text) => { const e = document.createElement("div"); e.className = "empty"; e.textContent = text; list.appendChild(e); };
+  if (!savedReady) return note("Loading saved designs…");
+  const items = savedDesigns.filter(d => d.category === savedTab).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (!items.length) return note(`No saved ${CATS[savedTab]} designs yet. Type a name above, choose ${CATS[savedTab]}, and click Save design.`);
+  items.forEach(d => {
+    const row = document.createElement("div");
+    row.className = "saved-item" + (d.id === loadedId ? " loaded" : "");
+    row.innerHTML = `<div class="meta"><strong></strong><span></span></div>
+      <div class="btns"><button type="button" class="sm" data-a="load">Load</button><button type="button" class="sm del" data-a="del">Delete</button></div>`;
+    row.querySelector("strong").textContent = d.name;
+    const n = Array.isArray(d.sections) ? d.sections.length : 0;
+    row.querySelector(".meta span").textContent = `${d.id === loadedId ? "Open now · " : ""}${n} section${n === 1 ? "" : "s"} · Updated ${fmtDate(d.updatedAt || Date.now())}`;
+    row.querySelector('[data-a="load"]').addEventListener("click", () => rowConfirm(row, "Replace current sections?", "Load", false, () => {
+      loadedId = d.id; currentTpl = null; pendingTpl = null;
+      clearTimeout(autoTimer); saveStatus = "saved"; saveErr = null; lastSavedAt = d.updatedAt || null;
+      $("tpl-confirm").hidden = true;
+      load(cleanSections(d.sections));
+      renderTemplates();
+      $("save-name").value = d.name; $("save-cat").value = d.category;
+      renderSaved();
+      toast(`Loaded “${d.name}”`);
+    }));
+    row.querySelector('[data-a="del"]').addEventListener("click", () => rowConfirm(row, store ? "Delete for everyone?" : "Delete this design?", "Delete", true, async () => {
+      try {
+        await removeDesign(d.id);
+        if (loadedId === d.id) loadedId = null;
+        toast(`Deleted “${d.name}”`);
+      } catch (e) { saveError(e); }
+      renderSaved();
+    }));
+    list.appendChild(row);
+  });
+}
+
+function rowConfirm(row, msg, yesLabel, danger, onYes) {
+  const b = row.querySelector(".btns");
+  b.innerHTML = `<span class="hint"></span><button type="button" class="sm ${danger ? "danger" : "primary"}"></button><button type="button" class="sm">Cancel</button>`;
+  b.querySelector("span").textContent = msg;
+  const [yes, no] = b.querySelectorAll("button");
+  yes.textContent = yesLabel;
+  yes.focus();
+  yes.addEventListener("click", onYes);
+  no.addEventListener("click", renderSaved);
+}
+
+async function doSave(id, name, category) {
+  const d = { id, name, category, sections: sections.map(({ id, ...r }) => r), updatedAt: Date.now() };
+  $("save-btn").disabled = true;
+  try {
+    await putDesign(d);
+    loadedId = id; savedTab = category;
+    clearTimeout(autoTimer); saveStatus = "saved"; saveErr = null; lastSavedAt = d.updatedAt;
+    output();
+    toast(`Saved “${name}” under ${CATS[category]}`);
+  } catch (e) { saveError(e); }
+  finally { $("save-btn").disabled = false; renderSaved(); }
+}
+
+$("save-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("save-name").value.trim();
+  const category = $("save-cat").value;
+  const box = $("save-confirm");
+  box.hidden = true;
+  if (!name) { toast("Type a name for this design first."); $("save-name").focus(); return; }
+  if (!sections.length) { toast("Add at least one section before saving."); return; }
+  const existing = savedDesigns.find(d => d.category === category && d.name.trim().toLowerCase() === name.toLowerCase());
+  if (!existing) return doSave(newId(), name, category);
+  box.innerHTML = `<span></span><button type="button" class="primary" id="save-yes">Replace</button><button type="button" id="save-no">Cancel</button>`;
+  box.querySelector("span").textContent = `“${existing.name}” already exists in ${CATS[category]}. Replace it with the current sections?`;
+  box.hidden = false;
+  $("save-yes").focus();
+  $("save-yes").addEventListener("click", () => { box.hidden = true; doSave(existing.id, name, category); });
+  $("save-no").addEventListener("click", () => { box.hidden = true; });
+});
+
+Object.keys(CATS).forEach(c => $("tab-" + c).addEventListener("click", () => { savedTab = c; renderSaved(); }));
+$("save-cat").addEventListener("change", () => { savedTab = $("save-cat").value; renderSaved(); });
+
+async function initSaved() {
+  renderSaved();
+  let db = null;
+  try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+  if (!db) {
+    savedDesigns = readLocal();
+    if (loadedId && !savedDesigns.some(x => x.id === loadedId)) { loadedId = null; output(); }
+    bootCheck();
+    savedReady = true;
+    $("saved-where").textContent = "Saved in this browser only";
+    renderSaved();
+    return;
+  }
+  store = db.collection("designs");
+  $("saved-where").textContent = "Loading…";
+  const timer = setTimeout(() => {
+    savedReady = true;
+    $("saved-where").textContent = "Can't reach saved designs yet. Still trying…";
+    renderSaved();
+  }, 10000);
+  store.onSnapshot(snap => {
+    savedDesigns = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(isDesign);
+    if (!snap.metadata.fromCache) {
+      if (loadedId && !savedDesigns.some(x => x.id === loadedId)) { loadedId = null; saveStatus = "none"; output(); }
+      bootCheck();
+    }
+    if (!snap.metadata.fromCache) {
+      clearTimeout(timer);
+      $("saved-where").textContent = "Shared with everyone who can open this page";
+    }
+    savedReady = true;
+    renderSaved();
+  }, () => {
+    clearTimeout(timer);
+    savedReady = true;
+    $("saved-where").textContent = "Saved designs are unavailable right now";
+    renderSaved();
+  });
+}
+
+/* ---------- Boot ---------- */
+function load(list) { sections = list.map(s => withId({ ...s })); renderCards(); output(); }
+
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+if (saved && Array.isArray(saved.sections)) {
+  currentTpl = "tpl" in saved ? saved.tpl : "standard";
+  loadedId = saved.loaded || null;
+  load(cleanSections(saved.sections));
+} else {
+  load(TEMPLATES[0].sections);
+}
+renderTemplates();
+initSaved();
+</script>
+
+</body></html>
