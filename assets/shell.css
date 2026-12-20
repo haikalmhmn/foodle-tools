@@ -31,26 +31,51 @@ html.fx-theming *,html.fx-theming *::before{transition:background-color .3s,bord
 
 /* Shell: sidebar + main */
 .fx-shell{min-height:100vh;display:flex}
-.fx-side{flex:0 0 var(--fx-side);background:var(--fx-red);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
-.fx-brand{padding:24px 20px 18px;display:flex;align-items:baseline;gap:10px;text-decoration:none}
-.fx-brand img{width:96px;height:auto;display:block}
+.fx-side{flex:0 0 var(--fx-side);width:var(--fx-side);background:var(--fx-red);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+.fx-side::-webkit-scrollbar{display:none}
+.fx-brand{padding:24px 20px 14px;display:flex;align-items:baseline;gap:10px;text-decoration:none;white-space:nowrap}
+.fx-brand img{width:96px;height:auto;display:block;flex:none}
 .fx-brand span{font-family:var(--fx-script);font-size:20px;color:var(--fx-creme);line-height:1}
+.fx-fold{margin:0 12px 4px;min-height:34px;padding:0 11px;border:0;border-radius:10px;background:transparent;color:#fff;font:600 13px/1 var(--fx-font);display:flex;align-items:center;gap:10px;cursor:pointer;white-space:nowrap;text-align:left}
+.fx-fold:hover{background:rgba(255,241,224,.14)}
+.fx-fold:focus-visible{outline:2px solid var(--fx-creme);outline-offset:1px}
+.fx-fold svg{flex:none;width:18px;height:18px}
 .fx-nav{padding:4px 12px 12px;display:flex;flex-direction:column;gap:2px}
 .fx-group{display:flex;flex-direction:column;gap:2px;margin-top:8px}
-.fx-navitem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fff;font:600 14px/1.2 var(--fx-font);text-align:left;text-decoration:none;cursor:pointer}
+.fx-navitem{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 11px;border:0;border-radius:10px;background:transparent;color:#fff;font:600 14px/1.2 var(--fx-font);text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
 .fx-navitem:hover{background:rgba(255,241,224,.14)}
 .fx-navitem:focus-visible{outline:2px solid var(--fx-creme);outline-offset:1px}
 .fx-navitem[aria-current="page"]{background:var(--fx-creme);color:var(--fx-red);font-weight:700}
-.fx-navitem.dept{font-weight:700}
-.fx-navitem.sub{padding-left:24px;font-weight:500;font-size:13px;min-height:34px}
-.fx-badge{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:rgba(255,241,224,.2);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.fx-ic{flex:0 0 18px;width:18px;height:18px;display:flex}
+.fx-lb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fx-navitem.dept{font-weight:700;font-size:13px;min-height:34px;height:34px}
+.fx-navitem.sub{font-weight:500;font-size:13px;min-height:36px}
+.fx-badge{flex:none;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:rgba(255,241,224,.2);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .fx-navitem[aria-current="page"] .fx-badge{background:var(--fx-red);color:var(--fx-creme)}
 .fx-spacer{flex:1 1 auto;min-height:24px}
-.fx-help{margin:0 12px 16px;padding:12px;border-radius:12px;background:rgba(255,241,224,.12);display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.35;color:#fff}
+.fx-help{margin:0 12px 16px;padding:12px;border-radius:12px;background:rgba(255,241,224,.12);display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.35;color:#fff;overflow:hidden}
 .fx-help img{width:40px;height:40px;flex:0 0 40px}
 .fx-help strong{font-weight:700}
 .fx-chk-side{height:16px;flex:0 0 16px;background:url(check-creme-on-red.png) repeat-x;background-size:auto 16px}
 
+/* Folded: a 64px icon rail. Labels fade out, icons stay exactly where they are. */
+.fx-shell.fx-folded{--fx-side:64px}
+.fx-folded .fx-brand{padding-left:10px;padding-right:10px}
+.fx-folded .fx-brand img{width:44px}
+.fx-folded .fx-lb,.fx-folded .fx-badge,.fx-folded .fx-brand span{opacity:0;pointer-events:none}
+.fx-folded .fx-fold svg{transform:rotate(180deg)}
+.fx-folded .fx-navitem.dept{min-height:0;height:0;opacity:0;overflow:hidden;pointer-events:none}
+.fx-folded .fx-group{margin-top:2px}
+.fx-folded .fx-help{opacity:0;visibility:hidden}
+.fx-folded .fx-navitem[aria-current="page"] .fx-ic{color:var(--fx-red)}
+/* The motion (turned on after the page has drawn) */
+.fx-anim .fx-side{transition:flex-basis .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1)}
+.fx-anim .fx-brand,.fx-anim .fx-brand img{transition:width .32s cubic-bezier(.2,.8,.2,1),padding .32s cubic-bezier(.2,.8,.2,1)}
+.fx-anim .fx-lb,.fx-anim .fx-badge,.fx-anim .fx-brand span{transition:opacity .2s ease .08s}
+.fx-anim.fx-folded .fx-lb,.fx-anim.fx-folded .fx-badge,.fx-anim.fx-folded .fx-brand span{transition:opacity .12s ease}
+.fx-anim .fx-fold svg{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.fx-anim .fx-navitem.dept{transition:height .28s cubic-bezier(.2,.8,.2,1),min-height .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.fx-anim .fx-help{transition:opacity .2s ease,visibility .2s}
 .fx-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
 .fx-chk{height:12px;background:url(check-teal.png) repeat-x;background-size:auto 12px}
 /* Top bar stays pinned while the page scrolls */
@@ -110,7 +135,14 @@ html.fx-theming *,html.fx-theming *::before{transition:background-color .3s,bord
   .fx-nav{flex-direction:row;overflow-x:auto;padding:2px 12px 12px;gap:6px;scrollbar-width:none}
   .fx-nav::-webkit-scrollbar{display:none}
   .fx-group{display:contents}
-  .fx-spacer,.fx-help{display:none}
+  .fx-spacer,.fx-help,.fx-fold{display:none}
+  .fx-shell.fx-folded{--fx-side:auto}
+  .fx-folded .fx-lb,.fx-folded .fx-badge,.fx-folded .fx-brand span{opacity:1}
+  .fx-folded .fx-brand img{width:96px}
+  .fx-side{width:auto}
+  .fx-ic{display:none}
+  .fx-navitem.dept,.fx-folded .fx-navitem.dept{height:auto;min-height:36px;opacity:1;pointer-events:auto}
+  .fx-folded .fx-brand{padding:16px 16px 10px}
   .fx-navitem,.fx-navitem.sub{width:auto;flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid rgba(255,241,224,.5);white-space:nowrap}
   .fx-chk-side{height:12px;flex-basis:12px;background-size:auto 12px}
   .fx-chk{display:none}
@@ -122,6 +154,7 @@ html.fx-theming *,html.fx-theming *::before{transition:background-color .3s,bord
   .fx-search{width:auto;flex:1 1 auto}
 }
 @media (prefers-reduced-motion:reduce){
+  .fx-anim .fx-side,.fx-anim .fx-side *{transition:none!important}
   .fx-btn,.fx-top .theme-toggle .knob,.fx-top .theme-toggle .knob svg{transition:none}
   html.fx-theming *,html.fx-theming *::before{transition:none!important}
 }

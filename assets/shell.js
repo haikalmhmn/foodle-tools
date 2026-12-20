@@ -34,7 +34,8 @@
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     chev: '<path d="m9 6 6 6-6 6"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-    out: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>'
+    out: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
+    chevl: '<path d="m15 6-6 6 6 6"/>'
   };
   function svg(name, size, color, sw) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') +
@@ -47,7 +48,8 @@
   var asset = function (f) { return BASE + 'assets/' + f; };
 
   function sideHTML(navHTML) {
-    return '<a class="fx-brand" href="' + HUB + '"><img src="' + asset('logo-creme.png') + '" alt="Foodle"><span>Tools Hub</span></a>' +
+    return '<a class="fx-brand" href="' + HUB + '"><img src="' + asset('logo-creme.png') + '" alt="Foodle"><span class="fx-lb">Tools Hub</span></a>' +
+      '<button type="button" class="fx-fold" id="fx-fold" aria-expanded="true" title="Fold sidebar">' + svg('chevl', 16) + '<span class="fx-lb">Fold sidebar</span></button>' +
       '<nav class="fx-nav" aria-label="Foodle tools">' + navHTML + '</nav>' +
       '<div class="fx-spacer"></div>' +
       '<div class="fx-help"><img src="' + asset('foochii-hi-creme.png') + '" alt=""><div><strong>Need help?</strong><br>Contact IT &amp; Merchant Support</div></div>' +
@@ -56,25 +58,46 @@
 
   /* The one sidebar, the same on every page. current: 'all', 'dept:<id>' or a tool id */
   function navHTML(current) {
-    function item(href, label, count, cls, key) {
-      return '<a class="fx-navitem' + (cls ? ' ' + cls : '') + '" href="' + href + '" data-fx-nav="' + key + '"' +
-        (key === current ? ' aria-current="page"' : '') + '><span>' + esc(label) + '</span>' +
+    function item(href, label, count, cls, key, icon) {
+      return '<a class="fx-navitem' + (cls ? ' ' + cls : '') + '" href="' + href + '" data-fx-nav="' + key + '" title="' + esc(label) + '"' +
+        (key === current ? ' aria-current="page"' : '') + '>' +
+        (icon ? '<span class="fx-ic">' + svg(icon, 18) + '</span>' : '') +
+        '<span class="fx-lb">' + esc(label) + '</span>' +
         (count != null ? '<span class="fx-badge">' + count + '</span>' : '') + '</a>';
     }
-    var h = item(HUB, 'All tools', TOOLS.length, '', 'all');
+    var h = item(HUB, 'All tools', TOOLS.length, '', 'all', 'grid');
     DEPTS.forEach(function (d) {
       var list = TOOLS.filter(function (t) { return t.dept === d.id; });
       if (!list.length) return;
       h += '<div class="fx-group">' + item(HUB + '#' + d.id, d.label, list.length, 'dept', 'dept:' + d.id);
-      list.forEach(function (t) { h += item(t.url, t.name, null, 'sub', t.id); });
+      list.forEach(function (t) { h += item(t.url, t.name, null, 'sub', t.id, t.icon); });
       h += '</div>';
     });
     return h;
   }
 
+  /* ---------- Sidebar fold: an icon rail that gives the page more room. Remembered across tools. ---------- */
+  var FOLD_KEY = 'foodle-sidebar';
+  function setFold(folded, save) {
+    var shell = document.querySelector('.fx-shell'); if (!shell) return;
+    shell.classList.toggle('fx-folded', folded);
+    var btn = document.getElementById('fx-fold');
+    if (btn) { btn.setAttribute('aria-expanded', String(!folded)); btn.title = folded ? 'Show the sidebar' : 'Fold sidebar'; btn.setAttribute('aria-label', btn.title); }
+    if (save) { try { localStorage.setItem(FOLD_KEY, folded ? 'folded' : 'open'); } catch (e) {} }
+  }
+  function bindFold() {
+    var saved = null; try { saved = localStorage.getItem(FOLD_KEY); } catch (e) {}
+    var dflt = document.body.getAttribute('data-fx-fold') === 'folded';
+    setFold(saved ? saved === 'folded' : dflt, false);
+    var btn = document.getElementById('fx-fold');
+    btn.addEventListener('click', function () { setFold(!document.querySelector('.fx-shell').classList.contains('fx-folded'), true); });
+    /* turn animation on only after the first paint, so pages don't animate on load */
+    requestAnimationFrame(function () { requestAnimationFrame(function () { var sh = document.querySelector('.fx-shell'); if (sh) sh.classList.add('fx-anim'); }); });
+  }
+
   function renderSide(current) {
     var side = document.getElementById('fx-side'); if (!side) return;
-    if (!side.querySelector('.fx-nav')) side.innerHTML = sideHTML(navHTML(current));
+    if (!side.querySelector('.fx-nav')) { side.innerHTML = sideHTML(navHTML(current)); bindFold(); }
     else side.querySelector('.fx-nav').innerHTML = navHTML(current);
     /* On phones the list scrolls sideways: bring the current item into view */
     var nav = side.querySelector('.fx-nav'), cur = nav.querySelector('[aria-current="page"]');

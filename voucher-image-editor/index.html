@@ -1,5 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Voucher Studio</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="fx" data-fx-page="vimage" data-fx-fold="folded">
+<title>Voucher Image Editor · Foodle Tools</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/shell.css?v=20261220d">
+<script src="../assets/shell.js?v=20261220d"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Damion&family=Montserrat:wght@500;600&family=Rubik:wght@400;500;600;700;800;900&display=swap">
 <style>
@@ -335,13 +339,53 @@ body.modal-open{overflow:hidden}
   fieldset{padding:18px 16px 22px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ===== Foodle Tools hub look (shared sidebar, top bar, dark mode, footer) ===== */
+:root{--bg:var(--fx-bg);--panel:var(--fx-surface);--fg:var(--fx-text);--muted:var(--fx-soft);--line:#F3DFD2;--line-strong:#C9C3BC;
+  --field:#FFFFFF;--field-hover:#FFF6EC;--stage:#FFF6EC;--sel:#FDE4E5;--ink-accent:var(--fx-teal-text);--font:var(--fx-font);--dot:rgba(65,64,66,.09)}
+:root[data-theme="dark"]{--line:#58565B;--line-strong:#66646A;--field:#353436;--field-hover:#4D4B50;--stage:#353436;--sel:#5E2427;--dot:rgba(255,255,255,.07)}
+body.fx{font-family:var(--fx-font)}
+.themebtn{display:none!important}
+/* The editor fills the space under the pinned top bar */
+.app{height:calc(100dvh - 12px - var(--fx-top-h) - 41px);grid-template-rows:auto minmax(0,1fr)}
+.top{background:transparent;border-bottom:0;padding:16px clamp(16px,3vw,28px) 12px;gap:12px;min-height:0}
+.top .brand{display:flex;align-items:center}
+.top h1.fx-h1{font-size:22px;white-space:nowrap;color:var(--fx-head);font-weight:800;letter-spacing:0;margin:0}
+.top .vline{background:var(--fx-line)}
+.btn{border-radius:8px;min-height:36px;font-family:var(--fx-font);font-size:13px;font-weight:700;border-color:var(--fx-teal);color:var(--fx-teal-text);background:var(--fx-field)}
+.btn:hover{background:var(--fx-hover)}
+.btn.primary{background:var(--fx-teal);border-color:var(--fx-teal);color:var(--fx-ink)}
+.btn.primary:hover{background:var(--fx-teal-hover)}
+.btn.ghost{border-color:var(--fx-field-line);color:var(--fx-text)}
+.btn.ghost.icon{width:36px;padding:0}
+/* Cards: canvas | settings | tool tabs on the far right */
+.studio{grid-template-columns:minmax(0,1fr) 320px 76px;gap:14px;padding:0 clamp(16px,3vw,28px) 12px}
+.studio>.stage{grid-column:1;grid-row:1}
+.studio>.rail{grid-column:2;grid-row:1}
+.studio>.tools{grid-column:3;grid-row:1}
+.stage,.rail,.tools{border:1px solid var(--fx-line)!important;border-radius:14px;overflow:hidden}
+.rail{overflow-y:auto}
+.tools{align-self:start;padding:8px 6px;gap:4px}
+.stage.big{border:0!important;border-radius:0}
+.vie-foot{margin:0 clamp(16px,3vw,28px);padding:10px 0 12px;flex:none}
+@media (max-width:900px){
+  .app{height:auto}
+  .studio{grid-template-columns:minmax(0,1fr);padding:0 12px 12px}
+  .studio>.stage,.studio>.rail,.studio>.tools{grid-column:auto;grid-row:auto}
+  .studio>.tools{order:-1;top:var(--fx-top-h);align-self:stretch}
+  .top .fx-h1{font-size:20px}
+}
 </style>
 
+<div class="fx-shell">
+<aside class="fx-side" id="fx-side"></aside>
+<div class="fx-main">
+<div class="fx-chk"></div>
+<div class="fx-top" id="fx-top"></div>
 <div class="app">
 <header class="top">
   <div class="brand">
-    <img id="topLogo" src="assets/logo-color.png" alt="Foodle" onerror="this.hidden=true">
-    <h1>Voucher Studio</h1>
+    <h1 class="fx-h1">Voucher Image Editor</h1>
   </div>
   <span class="vline" aria-hidden="true"></span>
   <div class="docname">
@@ -423,7 +467,6 @@ body.modal-open{overflow:hidden}
         <h2>Saved vouchers</h2>
         <button class="btn ghost small" id="newDesign" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New voucher</button>
         <button class="btn ghost small" id="saveAsNew" type="button">Save as a copy</button>
-        <p class="credit">Built by <strong>Haikal</strong>, IT &amp; Merchant Support</p>
       </div>
       <div class="dwrap"><ul class="dlist" id="dlist" aria-label="Saved vouchers"></ul></div>
       <p class="dempty" id="dempty">No saved vouchers yet. Press Save at the top. Downloads are saved too.</p>
@@ -894,6 +937,8 @@ body.modal-open{overflow:hidden}
   </dialog>
 </main>
 </div>
+<footer class="fx-foot vie-foot" id="fx-foot"></footer>
+</div></div>
 
 <script src="local-shim.js"></script>
 <script>
@@ -2831,7 +2876,7 @@ let openMenu = null;
 function renderDesigns(){
   const ul = $('dlist'); ul.textContent = '';
   $('dempty').hidden = designs.length > 0;
-  if (!db) $('dempty').textContent = 'Saving vouchers works when this page is opened in Claude.';
+  $('dempty').textContent = db ? 'No saved vouchers yet. Press Save at the top. Downloads are saved too.' : 'Loading saved vouchers…';
   designs.forEach(d => {
     const isCur = d.id === cur.id;
     const li = document.createElement('li'); li.className = 'ditem' + (isCur ? ' cur' : '');
@@ -3167,9 +3212,9 @@ async function loadSavedFont(){
 function setTopLogo(){ const tl = $('topLogo'); if (!tl) return; const id = LOGO[document.documentElement.getAttribute('data-theme') === 'dark' ? 'creme' : 'full']; if (id) { tl.hidden = false; tl.src = (window.__blobSrc ? __blobSrc(id) : '/_blob/' + id); } }
 { const root = document.documentElement, b = $('themeBtn');
   const apply = t => { const dark = t === 'dark'; root.setAttribute('data-theme', dark ? 'dark' : 'light'); b.setAttribute('aria-pressed', String(dark)); b.title = dark ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', 'Dark mode'); setTopLogo(); };
-  let t0 = 'light'; try { t0 = localStorage.getItem('voucher-studio-theme') || 'light'; } catch (e) {}
+  let t0 = root.getAttribute('data-theme') || 'light'; try { t0 = localStorage.getItem('foodle-theme') || t0; } catch (e) {}
   apply(t0);
-  b.addEventListener('click', () => { const t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; apply(t); try { localStorage.setItem('voucher-studio-theme', t); } catch (e) {} });
+  b.addEventListener('click', () => { const t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; apply(t); try { localStorage.setItem('foodle-theme', t); } catch (e) {} });
 }
 /* ---------- boot ---------- */
 syncForm(); renderThemes(); renderMascots(); renderKits(); mascotsReady = true;
