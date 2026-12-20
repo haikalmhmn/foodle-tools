@@ -375,6 +375,26 @@ body.fx{font-family:var(--fx-font)}
   .studio>.tools{order:-1;top:var(--fx-top-h);align-self:stretch}
   .top .fx-h1{font-size:20px}
 }
+
+/* Mascot picker: exactly two cards in view, nothing cut off */
+.carousel{gap:8px}
+.mlist{gap:10px;padding:6px 4px 10px}
+.mcard{flex:0 0 calc((100% - 10px) / 2);width:calc((100% - 10px) / 2);height:auto}
+.mcard .mpick{height:auto}
+.mcard .mthumb,.gcard .mthumb{height:96px}
+.showall{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}
+/* All mascots window */
+.dlg-wide{width:min(860px, calc(100vw - 32px))}
+.mgrid{list-style:none;margin:14px 0 0;padding:4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;max-height:min(62dvh, 560px);overflow-y:auto;overscroll-behavior:contain}
+.gcard .mpick{height:auto;font-size:12px}
+.gcard .mthumb{height:120px}
+.dlg::backdrop{transition:opacity .2s ease}
+.dlg.closing{animation:dlgOut .2s ease forwards}
+.dlg.closing::backdrop{opacity:0}
+@keyframes dlgOut{to{opacity:0;transform:translateY(6px) scale(.97)}}
+.dlg[open] .gcard{animation:cardIn .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 22ms + 60ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.dlg[open],.dlg.closing,.dlg[open] .gcard{animation:none}}
 </style>
 
 <div class="fx-shell">
@@ -619,6 +639,7 @@ body.fx{font-family:var(--fx-font)}
         <ul class="mlist" id="mascots" aria-label="Mascots"></ul>
         <button class="nav" id="mNext" type="button" aria-label="Next mascot"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
+      <button class="btn ghost small showall" id="mAll" type="button" aria-haspopup="dialog"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span id="mAllLabel">Show all mascots</span></button>
       <p class="status" id="mascotStatus" role="status"></p>
       <div class="stack" id="mascotOpts">
         <label for="mPos">Placement
@@ -904,13 +925,18 @@ body.fx{font-family:var(--fx-font)}
         <div class="stack">
           <label class="toggle" for="cLink"><input type="checkbox" id="cLink"> Resize content with the safe zone</label>
           <label class="toggle" for="guide"><input type="checkbox" id="guide"> Show safe zone in preview</label>
-          <button class="btn ghost small" id="resetSize" type="button">Change to default size</button>
+          <button class="btn ghost small" id="resetSize" type="button">Change to default size (2000 × 800 px)</button>
         </div>
       </details>
     </fieldset>
     </section>
   </form>
 
+  <dialog class="dlg dlg-wide" id="mAllDlg" aria-labelledby="mAllTitle">
+    <div class="dlg-head"><h2 id="mAllTitle">All mascots</h2><button class="btn ghost small" id="mAllClose" type="button">Close</button></div>
+    <p class="hint">Pick a mascot to put it on the voucher.</p>
+    <ul class="mgrid" id="mAllGrid" aria-label="All mascots"></ul>
+  </dialog>
   <dialog class="dlg" id="assetsDlg" aria-labelledby="assetsTitle">
     <div class="dlg-head"><h2 id="assetsTitle">Brand assets</h2><button class="btn ghost small" id="assetsClose" type="button">Close</button></div>
     <p class="hint">One-time setup. Files are stored in this Studio and used for every voucher.</p>
@@ -1450,6 +1476,7 @@ function renderMascots(){
   if (scrollToSelected && sel) { box.scrollLeft = sel.offsetLeft - box.offsetLeft; scrollToSelected = false; }
   box.style.scrollBehavior = '';
   $('mascotOpts').hidden = !cur;
+  $('mAllLabel').textContent = 'Show all mascots (' + mascots.length + ')';
   $('lineColorWrap').hidden = !(cur && cur.kind === 'line');
   updateNav();
 }
@@ -1459,6 +1486,42 @@ function updateNav(){
   $('mPrev').disabled = box.scrollLeft <= 2;
   $('mNext').disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 2;
 }
+/* ---------- Show all mascots ---------- */
+function renderAllMascots(){
+  const grid = $('mAllGrid'); grid.textContent = '';
+  const cur = currentMascot();
+  [null, ...mascots].forEach((m, i) => {
+    const li = document.createElement('li'); li.className = 'gcard'; li.style.setProperty('--i', Math.min(i, 14));
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mpick';
+    const pressed = m ? (!!cur && cur.id === m.id) : !cur;
+    b.setAttribute('aria-pressed', String(pressed));
+    const th = document.createElement('span'); th.className = 'mthumb';
+    th.style.background = state.bg; th.style.color = state.text;
+    if (m) { const img = document.createElement('img'); img.alt = ''; th.appendChild(img); loadMascot(m).then(im => { if (im) img.src = m.kind === 'line' ? tinted(im, lineColor()).toDataURL() : im.src; }); }
+    else { const n = document.createElement('span'); n.className = 'none'; n.textContent = 'None'; th.appendChild(n); }
+    const nm = document.createElement('span'); nm.className = 'mname'; nm.textContent = m ? m.name : 'No mascot'; nm.title = nm.textContent;
+    b.append(th, nm);
+    b.addEventListener('click', () => { state.mascotId = m ? m.id : 'none'; scrollToSelected = true; renderMascots(); schedule(); closeAllMascots(); });
+    li.appendChild(b); grid.appendChild(li);
+  });
+}
+function openAllMascots(){
+  const d = $('mAllDlg'); renderAllMascots();
+  d.classList.remove('closing');
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  const on = d.querySelector('.mpick[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true });
+}
+function closeAllMascots(){
+  const d = $('mAllDlg'); if (!d.open || d.classList.contains('closing')) return;
+  const done = () => { d.classList.remove('closing'); if (d.close) d.close(); else d.removeAttribute('open'); $('mAll').focus({ preventScroll: true }); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+  d.classList.add('closing'); setTimeout(done, 200);
+}
+$('mAll').addEventListener('click', openAllMascots);
+$('mAllClose').addEventListener('click', closeAllMascots);
+$('mAllDlg').addEventListener('cancel', e => { e.preventDefault(); closeAllMascots(); });
+$('mAllDlg').addEventListener('click', e => { if (e.target === e.currentTarget) closeAllMascots(); });
+
 $('mPrev').addEventListener('click', () => $('mascots').scrollBy({ left: -cardStep() }));
 $('mNext').addEventListener('click', () => $('mascots').scrollBy({ left: cardStep() }));
 $('mascots').addEventListener('scroll', () => requestAnimationFrame(updateNav), { passive: true });
