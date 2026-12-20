@@ -395,6 +395,30 @@ body.fx{font-family:var(--fx-font)}
 .dlg[open] .gcard{animation:cardIn .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 22ms + 60ms)}
 @keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.96)}}
 @media (prefers-reduced-motion:reduce){.dlg[open],.dlg.closing,.dlg[open] .gcard{animation:none}}
+
+/* Voucher preview sizes to the space it really has (measured below), so it never covers the view
+   buttons above it or the hint, Reset positions and Saved vouchers rows below it */
+.canvasarea{min-height:200px;justify-content:safe center}
+.frame{width:min(100%, calc(var(--avail, 300px) * var(--ar, 2.5)));min-width:min(100%, 260px);flex:none}
+.poshint,.shelf{flex:none}
+.stage{overflow-x:hidden;overflow-y:auto}
+.stage.big .canvasarea{min-height:0}
+.top{flex-wrap:wrap}
+.top .actions{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+/* Narrower desktop windows: settings move under the voucher, tool tabs stay on the right */
+@media (min-width:901px) and (max-width:1180px){
+  .app{height:auto}
+  .studio{grid-template-columns:minmax(0,1fr) 76px;align-items:start}
+  .studio>.stage{grid-column:1;grid-row:1;overflow:visible}
+  .studio>.rail{grid-column:1;grid-row:2;overflow:visible;max-height:none}
+  .studio>.tools{grid-column:2;grid-row:1 / span 2;position:sticky;top:calc(var(--fx-top-h) + 12px)}
+  .canvasarea{min-height:0}
+  .frame{width:100%}
+}
+@media (max-width:900px){
+  .canvasarea{min-height:0}
+  .frame{width:100%}
+}
 </style>
 
 <div class="fx-shell">
@@ -3288,6 +3312,19 @@ if (document.fonts && document.fonts.load) {
   Promise.all([document.fonts.load(`800 100px Poppins`), document.fonts.load(`800 100px Poppins`, 'RM20%')]).then(() => schedule()).catch(() => {});
   document.fonts.ready.then(() => schedule());
 }
+})();
+
+/* Size the voucher preview to the room left in the preview area after the hint row */
+(function () {
+  const ca = document.querySelector('.canvasarea'), ph = ca && ca.querySelector('.poshint');
+  if (!ca || !ph || !window.ResizeObserver) return;
+  const fit = () => {
+    const cs = getComputedStyle(ca);
+    const avail = ca.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 10) - ph.offsetHeight - 4;
+    ca.style.setProperty('--avail', Math.max(avail, 110) + 'px');
+  };
+  const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+  ro.observe(ca); ro.observe(ph); fit();
 })();
 </script>
 
