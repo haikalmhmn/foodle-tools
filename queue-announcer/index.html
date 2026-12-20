@@ -79,6 +79,20 @@ fetch('https://haikalmhmn.github.io/queue-announcer/version.json', { cache: 'no-
     document.getElementById('qa-ver').innerHTML = 'Current version <b>' + j.version + '</b>';
     document.getElementById('qa-guide').href = 'https://haikalmhmn.github.io/queue-announcer/guide/Queue-Announcer-Staff-Guide-v' + j.version + '.pdf';
   }).catch(function () {});
+
+/* The Queue Announcer's offline helper takes over every page address under /queue-announcer/,
+   so a plain link to the guide opens the app instead on any PC that has used the app.
+   Fetching the PDF directly isn't a page visit, so it gets the real file; we then open that. */
+document.getElementById('qa-guide').addEventListener('click', function (e) {
+  var href = this.href, win = window.open('', '_blank');
+  if (!win) return; /* pop-ups blocked: let the plain link try */
+  e.preventDefault();
+  try { win.document.title = 'Queue Announcer staff guide'; win.document.body.style.font = '14px Montserrat, Arial, sans-serif'; win.document.body.textContent = 'Opening the staff guide…'; } catch (err) {}
+  fetch(href, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(function (b) { win.location.href = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); })
+    .catch(function () { win.location.href = href; });
+});
 </script>
 </body>
 </html>
