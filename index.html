@@ -61,24 +61,22 @@
   function label(k) { return k === 'all' ? 'All tools' : F.deptOf(k).label; }
   function count(k) { return k === 'all' ? TOOLS.length : TOOLS.filter(function (t) { return t.dept === k; }).length; }
 
-  var nav = '<div class="fx-navlabel">DEPARTMENTS</div>' + ids.map(function (k) {
-    return '<button type="button" class="fx-navitem" data-k="' + k + '"><span>' + F.esc(label(k)) + '</span><span class="fx-badge">' + count(k) + '</span></button>';
-  }).join('');
-  document.getElementById('fx-side').innerHTML = F.sideHTML(nav);
   document.getElementById('fx-foot').innerHTML = F.footHTML();
 
-  var buttons = document.querySelectorAll('.fx-navitem[data-k]');
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      dept = b.getAttribute('data-k');
-      history.replaceState(null, '', dept === 'all' ? location.pathname : '#' + dept);
-      render();
-    });
+  /* Same sidebar as every tool page. On the hub, "All tools" and the departments filter in place. */
+  document.getElementById('fx-side').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-fx-nav]'); if (!a) return;
+    var k = a.getAttribute('data-fx-nav');
+    if (k !== 'all' && k.indexOf('dept:') !== 0) return; /* a tool: follow the link */
+    e.preventDefault();
+    dept = k === 'all' ? 'all' : k.slice(5);
+    history.replaceState(null, '', dept === 'all' ? location.pathname : '#' + dept);
+    render();
   });
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (ids.indexOf(h) > -1) { dept = h; render(); } });
 
   function render() {
-    buttons.forEach(function (b) { b.getAttribute('data-k') === dept ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    F.renderSide(dept === 'all' ? 'all' : 'dept:' + dept);
     document.getElementById('heading').textContent = label(dept);
     document.getElementById('crumb').textContent = label(dept);
     var term = q.value.trim().toLowerCase();

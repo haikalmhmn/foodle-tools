@@ -54,18 +54,31 @@
       '<div class="fx-chk-side"></div>';
   }
 
-  /* Tool pages: "All tools" back to the hub, then every tool grouped by department */
-  function toolNav(current) {
-    var h = '<a class="fx-navitem" href="' + HUB + '">' + '<span>All tools</span>' + svg('grid', 16) + '</a>';
+  /* The one sidebar, the same on every page. current: 'all', 'dept:<id>' or a tool id */
+  function navHTML(current) {
+    function item(href, label, count, cls, key) {
+      return '<a class="fx-navitem' + (cls ? ' ' + cls : '') + '" href="' + href + '" data-fx-nav="' + key + '"' +
+        (key === current ? ' aria-current="page"' : '') + '><span>' + esc(label) + '</span>' +
+        (count != null ? '<span class="fx-badge">' + count + '</span>' : '') + '</a>';
+    }
+    var h = item(HUB, 'All tools', TOOLS.length, '', 'all');
     DEPTS.forEach(function (d) {
       var list = TOOLS.filter(function (t) { return t.dept === d.id; });
       if (!list.length) return;
-      h += '<div class="fx-navlabel">' + esc(d.label.toUpperCase()) + '</div>';
-      list.forEach(function (t) {
-        h += '<a class="fx-navitem sub" href="' + esc(t.url) + '"' + (t.id === current ? ' aria-current="page"' : '') + '>' + esc(t.name) + '</a>';
-      });
+      h += '<div class="fx-group">' + item(HUB + '#' + d.id, d.label, list.length, 'dept', 'dept:' + d.id);
+      list.forEach(function (t) { h += item(t.url, t.name, null, 'sub', t.id); });
+      h += '</div>';
     });
     return h;
+  }
+
+  function renderSide(current) {
+    var side = document.getElementById('fx-side'); if (!side) return;
+    if (!side.querySelector('.fx-nav')) side.innerHTML = sideHTML(navHTML(current));
+    else side.querySelector('.fx-nav').innerHTML = navHTML(current);
+    /* On phones the list scrolls sideways: bring the current item into view */
+    var nav = side.querySelector('.fx-nav'), cur = nav.querySelector('[aria-current="page"]');
+    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 12;
   }
 
   function topHTML(t) {
@@ -81,16 +94,13 @@
 
   function mountTool(id) {
     var t = toolOf(id); if (!t) return;
-    var side = document.getElementById('fx-side'); if (side) side.innerHTML = sideHTML(toolNav(id));
+    renderSide(id);
     var cr = document.getElementById('fx-crumbs'), top = document.getElementById('fx-top');
     if (cr) cr.outerHTML = topHTML(t); else if (top && !top.innerHTML.trim()) top.innerHTML = topHTML(t);
     var foot = document.getElementById('fx-foot'); if (foot) foot.innerHTML = footHTML();
-    /* On phones the tool list scrolls sideways: bring the current tool into view */
-    var nav = side && side.querySelector('.fx-nav'), cur = nav && nav.querySelector('[aria-current="page"]');
-    if (nav && cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 12;
   }
 
-  window.FoodleTools = { TOOLS: TOOLS, DEPTS: DEPTS, ICONS: ICONS, svg: svg, esc: esc, sideHTML: sideHTML, footHTML: footHTML, deptOf: deptOf, HUB: HUB, asset: asset };
+  window.FoodleTools = { TOOLS: TOOLS, DEPTS: DEPTS, ICONS: ICONS, svg: svg, esc: esc, sideHTML: sideHTML, renderSide: renderSide, footHTML: footHTML, deptOf: deptOf, HUB: HUB, asset: asset };
 
   function boot() {
     var page = document.body.getAttribute('data-fx-page');

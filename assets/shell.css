@@ -21,13 +21,15 @@ body.fx{background:var(--fx-creme);color:var(--fx-pepper);font:14px/1.5 var(--fx
 .fx-brand{padding:24px 20px 18px;display:flex;align-items:baseline;gap:10px;text-decoration:none}
 .fx-brand img{width:96px;height:auto;display:block}
 .fx-brand span{font-family:var(--fx-script);font-size:20px;color:var(--fx-creme);line-height:1}
-.fx-nav{padding:4px 12px;display:flex;flex-direction:column;gap:2px}
+.fx-nav{padding:4px 12px 12px;display:flex;flex-direction:column;gap:2px}
 .fx-navlabel{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--fx-creme);padding:12px 12px 6px}
 .fx-navitem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fff;font:600 14px/1.2 var(--fx-font);text-align:left;text-decoration:none;cursor:pointer}
 .fx-navitem:hover{background:rgba(255,241,224,.14)}
 .fx-navitem:focus-visible{outline:2px solid var(--fx-creme);outline-offset:1px}
 .fx-navitem[aria-current="page"]{background:var(--fx-creme);color:var(--fx-red);font-weight:700}
-.fx-navitem.sub{padding-left:22px;font-weight:500;min-height:36px}
+.fx-group{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.fx-navitem.dept{font-weight:700}
+.fx-navitem.sub{padding-left:24px;font-weight:500;font-size:13px;min-height:34px}
 .fx-badge{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:rgba(255,241,224,.2);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .fx-navitem[aria-current="page"] .fx-badge{background:var(--fx-red);color:var(--fx-creme)}
 .fx-navitem svg{flex:0 0 auto}
@@ -72,6 +74,7 @@ body.fx{background:var(--fx-creme);color:var(--fx-pepper);font:14px/1.5 var(--fx
   .fx-nav{flex-direction:row;overflow-x:auto;padding:2px 12px 12px;gap:6px;scrollbar-width:none}
   .fx-nav::-webkit-scrollbar{display:none}
   .fx-navlabel,.fx-spacer,.fx-help{display:none}
+  .fx-group{display:contents}
   .fx-navitem,.fx-navitem.sub{width:auto;flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid rgba(255,241,224,.5);white-space:nowrap}
   .fx-chk-side{height:12px;flex-basis:12px;background-size:auto 12px}
   .fx-chk{display:none}
