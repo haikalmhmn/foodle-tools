@@ -166,7 +166,7 @@
   }
 
   function footHTML() {
-    return '<span>Built and maintained by IT &amp; Merchant Support · Foodle Sdn Bhd</span><a href="' + HUB + '">haikalmhmn.github.io/foodle-tools</a>';
+    return '<span>Built and maintained by Haikal · IT &amp; Merchant Support</span><a href="' + HUB + '">haikalmhmn.github.io/foodle-tools</a>';
   }
 
   window.FoodleTools = { TOOLS: TOOLS, DEPTS: DEPTS, ICONS: ICONS, svg: svg, esc: esc, sideHTML: sideHTML, renderSide: renderSide, footHTML: footHTML, deptOf: deptOf, HUB: HUB, asset: asset, setCrumb: setCrumb };
