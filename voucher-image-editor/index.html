@@ -478,14 +478,14 @@ body.fx{font-family:var(--fx-font)}
         </button>
       </div>
       <button class="btn small" id="downloadSafe" type="button" hidden>Download safe zone PNG</button>
-      <span class="meta" id="meta">2000 × 800 px · safe zone 600 px</span>
+      <span class="meta" id="meta">2000 × 800 px · safe zone 800 px</span>
     </div>
     <div class="canvasarea">
       <div class="frame">
         <div class="canvas-wrap" id="wrap">
           <div class="layer" id="layer">
             <canvas id="voucher" width="2000" height="800" role="img" aria-label="Voucher preview" aria-describedby="posHint" tabindex="0"></canvas>
-            <div class="safe" id="safe" hidden><span id="safeLabel">Safe zone 600px</span></div>
+            <div class="safe" id="safe" hidden><span id="safeLabel">Safe zone 800px</span></div>
             <div class="grid" id="grid" hidden aria-hidden="true"></div>
             <div class="hl" id="hl" hidden></div>
             <div class="selbox" id="selbox" hidden>
@@ -949,7 +949,7 @@ body.fx{font-family:var(--fx-font)}
         <div class="stack">
           <label class="toggle" for="cLink"><input type="checkbox" id="cLink"> Resize content with the safe zone</label>
           <label class="toggle" for="guide"><input type="checkbox" id="guide"> Show safe zone in preview</label>
-          <button class="btn ghost small" id="resetSize" type="button">Change to default size (2000 × 800 px)</button>
+          <button class="btn ghost small" id="resetSize" type="button">Change to default size (2000 × 800 px, 800 px safe zone)</button>
         </div>
       </details>
     </fieldset>
@@ -1222,7 +1222,7 @@ function renderKits(){
 
 const DEFAULTS = {
   name:'KOL SPECIAL VOUCHER', prefix:'RM', main:'20', suffix:'OFF', detail:'MIN. SPEND RM50', validity:'VALID TILL 30 NOV 2026', strike:'', stamp:'', stampStyle:'dashed', stampRing:'FOODLE · KOL EXCLUSIVE', stampCorner:'szTR', sAngle:-12, sSize:100, fontChoice:'rubik', textFont:'main', script:'Just for you!', scrSize:100, scrAngle:-6, scrOffX:0, scrOffY:0, tc:'*T&Cs apply. Redeem in the Foodle app.', logoPos:'tr', logoVariant:'auto', logoSize:100, logoMark:false, pattern:'checkL', chkColor:'auto', chkSize:40, cScale:100, cLink:true, hStyle:'extrude', tOffX:0, tOffY:0, mOffX:0, mOffY:0, sOffX:0, sOffY:0,
-  bg:C.red, a1:C.cream, a2:C.teal, text:C.cream, W:2000, H:800, S:600, guide:true, themeId:'none', preset:'rm',
+  bg:C.red, a1:C.cream, a2:C.teal, text:C.cream, W:2000, H:800, S:800, guide:true, themeId:'none', preset:'rm',
   mascotId:'first', mPos:'peekL', lineColor:'auto', mSize:100, mFlip:false, mBack:true, mShadow:true,
   mAngle:0, mProp:'bag', mSticker:false, mBurst:false, mConfetti:false, mPattern:false, mBubble:false, mBubbleText:'Yay! Just for you!',
   bgPat:'none', bgPatAmt:35, bgPatColor:'auto', mShow:true, mOpacity:100, mFade:14,
@@ -1322,7 +1322,7 @@ $('scrAngle').addEventListener('input', e => { state.scrAngle = clampInt(e.targe
 $('logoMark').addEventListener('change', e => { state.logoMark = e.target.checked; schedule(); });
 $('logoSize').addEventListener('input', e => { state.logoSize = clampInt(e.target.value, 60, 160, 100); $('logoSizeOut').textContent = state.logoSize + '%'; schedule(); });
 $('chkSize').addEventListener('input', e => { state.chkSize = clampInt(e.target.value, 20, 80, 40); $('chkSizeOut').textContent = state.chkSize + 'px'; schedule(); });
-$('resetSize').addEventListener('click', () => { state.W = 2000; state.H = 800; state.S = 600; state.cScale = 100; state.cLink = true; syncForm(); schedule(); });
+$('resetSize').addEventListener('click', () => { state.W = 2000; state.H = 800; state.S = 800; state.cScale = 100; state.cLink = true; syncForm(); schedule(); });
 $('form').addEventListener('submit', e => e.preventDefault());
 
 /* ---------- colours ---------- */
