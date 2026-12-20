@@ -266,6 +266,9 @@ button.danger{background:#C9151C;border-color:#C9151C;color:#fff;font-weight:700
 :root[data-theme="dark"] .fx-crumbs svg{stroke:var(--soft)}
 :root[data-theme="dark"] .fx-h1{color:var(--head)}
 :root[data-theme="dark"] .fx-foot{border-color:var(--line)}
+/* Clear the pinned top bar */
+.side{top:calc(var(--fx-top-h) + 16px);max-height:calc(100vh - var(--fx-top-h) - 32px)}
+@media (min-width:1480px){.pane.sticky{top:calc(var(--fx-top-h) + 16px)}}
 @media (max-width:1479px){
   .grid{grid-template-columns:280px minmax(0,1fr);grid-template-areas:"side edit" "side out"}
   .pane.sticky{position:static}

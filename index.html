@@ -8,14 +8,15 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="assets/shell.css">
+<script src="assets/shell.js"></script>
 <style>
   .hub-count{font-size:13px;color:var(--fx-soft)}
   .hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
-  .hub-card{background:var(--fx-card);border-radius:var(--fx-r-card);border:1px solid var(--fx-line);padding:18px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}
+  .hub-card{background:var(--fx-surface);border-radius:var(--fx-r-card);border:1px solid var(--fx-line);padding:18px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}
   .hub-card:hover{border-color:#F68E92;box-shadow:0 6px 18px rgba(65,64,66,.08)}
   .hub-ct{display:flex;align-items:center;gap:12px}
   .hub-icon{width:40px;height:40px;flex:0 0 40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
-  .hub-card h2{margin:0;font-size:16px;line-height:1.25;font-weight:700;color:var(--fx-pepper)}
+  .hub-card h2{margin:0;font-size:16px;line-height:1.25;font-weight:700;color:var(--fx-text)}
   .hub-dept{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--fx-teal-text)}
   .hub-card p{margin:0;font-size:13px;line-height:1.5;color:var(--fx-soft);flex:1 1 auto}
   .hub-cf{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--fx-line-soft)}
@@ -29,13 +30,7 @@
   <aside class="fx-side" id="fx-side"></aside>
   <div class="fx-main">
     <div class="fx-chk"></div>
-    <div class="fx-top">
-      <div class="fx-crumbs"><span>Tools Hub</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E6C70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b id="crumb">All tools</b></div>
-      <label class="fx-search"><span class="sr-only">Search tools</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6C70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="q" placeholder="Search tools" autocomplete="off">
-      </label>
-    </div>
+    <div class="fx-top" id="fx-top"></div>
     <div class="fx-page">
       <header class="fx-head">
         <div>
@@ -49,14 +44,13 @@
     </div>
   </div>
 </div>
-<script src="assets/shell.js"></script>
 <script>
-(function () {
+document.addEventListener('DOMContentLoaded', function () {
   var F = window.FoodleTools, TOOLS = F.TOOLS, DEPTS = F.DEPTS;
   var COLORS = { ops: '#BBEBE7', fin: '#F8BBBD', mkt: '#F8BBBD' };
   var ids = ['all'].concat(DEPTS.map(function (d) { return d.id; }));
   var dept = ids.indexOf(location.hash.slice(1)) > -1 ? location.hash.slice(1) : 'all';
-  var q = document.getElementById('q'), grid = document.getElementById('grid');
+  var q = document.getElementById('fx-q'), grid = document.getElementById('grid');
 
   function label(k) { return k === 'all' ? 'All tools' : F.deptOf(k).label; }
   function count(k) { return k === 'all' ? TOOLS.length : TOOLS.filter(function (t) { return t.dept === k; }).length; }
@@ -78,7 +72,7 @@
   function render() {
     F.renderSide(dept === 'all' ? 'all' : 'dept:' + dept);
     document.getElementById('heading').textContent = label(dept);
-    document.getElementById('crumb').textContent = label(dept);
+    F.setCrumb(label(dept));
     var term = q.value.trim().toLowerCase();
     var list = TOOLS.filter(function (t) {
       return (dept === 'all' || t.dept === dept) && (!term || (t.name + ' ' + t.desc + ' ' + F.deptOf(t.dept).label).toLowerCase().indexOf(term) > -1);
@@ -96,7 +90,7 @@
   }
   q.addEventListener('input', render);
   render();
-})();
+});
 </script>
 </body>
 </html>

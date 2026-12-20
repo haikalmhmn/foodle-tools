@@ -81,30 +81,102 @@
     if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 12;
   }
 
-  function topHTML(t) {
+  /* ---------- Dark mode: one setting for every Foodle tool (same key the Voucher Text Editor uses) ---------- */
+  var THEME_KEY = 'foodle-theme';
+  function applyTheme() {
+    var t = null;
+    try { t = localStorage.getItem(THEME_KEY); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  }
+  applyTheme(); /* runs as soon as this file loads, before the page draws */
+
+  var TOGGLE =
+    '<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">' +
+    '<span class="knob">' +
+    '<svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EC1C24" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>' +
+    '<svg class="moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" fill="#414042"/></svg>' +
+    '</span></button>';
+  function syncToggle(btn) {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark', label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.setAttribute('aria-pressed', String(dark)); btn.setAttribute('aria-label', label); btn.title = label;
+  }
+  function bindToggle(btn) {
+    btn.addEventListener('click', function () {
+      var root = document.documentElement, next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.classList.add('fx-theming'); root.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      syncToggle(btn);
+      clearTimeout(bindToggle.t); bindToggle.t = setTimeout(function () { root.classList.remove('fx-theming'); }, 400);
+    });
+    syncToggle(btn);
+  }
+  /* Another tab changed the theme: follow it */
+  window.addEventListener('storage', function (e) {
+    if (e.key !== THEME_KEY) return; applyTheme();
+    var b = document.getElementById('theme-toggle'); if (b) syncToggle(b);
+  });
+
+  /* ---------- Top bar: breadcrumb, search, dark mode switch (same on every page) ---------- */
+  var CHEV = svg('chev', 12, null, 2.5);
+  function crumbsHTML(t) {
+    if (!t) return '<a href="' + HUB + '">Tools Hub</a>' + CHEV + '<b id="fx-crumb-last">All tools</b>';
     var d = deptOf(t.dept);
-    return '<div class="fx-crumbs"><a href="' + HUB + '">Tools Hub</a>' + svg('chev', 12, '#6E6C70', 2.5) +
-      '<a href="' + HUB + '#' + d.id + '">' + esc(d.label) + '</a>' + svg('chev', 12, '#6E6C70', 2.5) +
-      '<b>' + esc(t.name) + '</b></div>';
+    return '<a href="' + HUB + '">Tools Hub</a>' + CHEV + '<a href="' + HUB + '#' + d.id + '">' + esc(d.label) + '</a>' + CHEV + '<b>' + esc(t.name) + '</b>';
+  }
+  function setCrumb(label) { var b = document.getElementById('fx-crumb-last'); if (b) b.textContent = label; }
+
+  function mountTop(t, isHub) {
+    var top = document.getElementById('fx-top'); if (!top) return;
+    var existing = document.getElementById('theme-toggle'); /* a page may bring its own (already wired) */
+    if (existing) existing.parentNode.removeChild(existing);
+    top.innerHTML = '<div class="fx-crumbs">' + crumbsHTML(t) + '</div>' +
+      '<div class="fx-tools"><label class="fx-search"><span class="sr-only">Search tools</span>' + svg('search', 16, null, 2) +
+      '<input type="search" id="fx-q" placeholder="Search tools" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fx-results"></label></div>';
+    var tools = top.querySelector('.fx-tools');
+    if (existing) tools.appendChild(existing); else { tools.insertAdjacentHTML('beforeend', TOGGLE); bindToggle(document.getElementById('theme-toggle')); }
+    if (!isHub) wireSearch(document.getElementById('fx-q'));
+  }
+
+  /* On a tool page the search lists matching tools to jump to. (On the hub it filters the cards instead.) */
+  function wireSearch(q) {
+    var box = q.parentNode, panel = null, hits = [], on = 0;
+    function close() { if (panel) { panel.remove(); panel = null; } q.setAttribute('aria-expanded', 'false'); }
+    function draw() {
+      var term = q.value.trim().toLowerCase();
+      if (!term) { close(); return; }
+      hits = TOOLS.filter(function (t) { return (t.name + ' ' + t.desc + ' ' + deptOf(t.dept).label).toLowerCase().indexOf(term) > -1; });
+      on = Math.min(on, Math.max(hits.length - 1, 0));
+      if (!panel) { panel = document.createElement('div'); panel.className = 'fx-results'; panel.id = 'fx-results'; panel.setAttribute('role', 'listbox'); box.appendChild(panel); }
+      panel.innerHTML = hits.length ? hits.map(function (t, i) {
+        return '<a role="option" href="' + esc(t.url) + '"' + (i === on ? ' class="on" aria-selected="true"' : '') + '><b>' + esc(t.name) + '</b><small>' + esc(deptOf(t.dept).label.toUpperCase()) + '</small></a>';
+      }).join('') : '<p>No tools match that search.</p>';
+      q.setAttribute('aria-expanded', 'true');
+    }
+    q.addEventListener('input', function () { on = 0; draw(); });
+    q.addEventListener('focus', draw);
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { q.value = ''; close(); return; }
+      if (!hits.length || !panel) return;
+      if (e.key === 'ArrowDown') { on = (on + 1) % hits.length; draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { on = (on - 1 + hits.length) % hits.length; draw(); e.preventDefault(); }
+      else if (e.key === 'Enter') { location.href = hits[on].url; e.preventDefault(); }
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) close(); });
   }
 
   function footHTML() {
     return '<span>Built and maintained by IT &amp; Merchant Support · Foodle Sdn Bhd</span><a href="' + HUB + '">haikalmhmn.github.io/foodle-tools</a>';
   }
 
-  function mountTool(id) {
-    var t = toolOf(id); if (!t) return;
-    renderSide(id);
-    var cr = document.getElementById('fx-crumbs'), top = document.getElementById('fx-top');
-    if (cr) cr.outerHTML = topHTML(t); else if (top && !top.innerHTML.trim()) top.innerHTML = topHTML(t);
-    var foot = document.getElementById('fx-foot'); if (foot) foot.innerHTML = footHTML();
-  }
-
-  window.FoodleTools = { TOOLS: TOOLS, DEPTS: DEPTS, ICONS: ICONS, svg: svg, esc: esc, sideHTML: sideHTML, renderSide: renderSide, footHTML: footHTML, deptOf: deptOf, HUB: HUB, asset: asset };
+  window.FoodleTools = { TOOLS: TOOLS, DEPTS: DEPTS, ICONS: ICONS, svg: svg, esc: esc, sideHTML: sideHTML, renderSide: renderSide, footHTML: footHTML, deptOf: deptOf, HUB: HUB, asset: asset, setCrumb: setCrumb };
 
   function boot() {
-    var page = document.body.getAttribute('data-fx-page');
-    if (page && page !== 'hub') mountTool(page);
+    var page = document.body.getAttribute('data-fx-page'), isHub = page === 'hub', t = isHub ? null : toolOf(page);
+    mountTop(t, isHub);
+    if (!isHub && t) renderSide(t.id);
+    var foot = document.getElementById('fx-foot'); if (foot) foot.innerHTML = footHTML();
+    document.dispatchEvent(new Event('fx-ready'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
