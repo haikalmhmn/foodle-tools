@@ -4,168 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foodle Tools Hub</title>
-<link rel="icon" href="assets/mark-red.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=Damion&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/shell.css">
 <style>
-  :root{--red:#EC1C24;--teal:#1DBBAF;--creme:#FFF1E0;--pepper:#414042;--ink:#2B2A2C;--tealtext:#0B6E67;--soft:#6E6C70;--card:#FFFAF3;--red30:#F8BBBD;--red50:#F68E92;--teal30:#BBEBE7;--teal50:#8EDDD7}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--creme);color:var(--pepper);font-family:'Montserrat',Arial,sans-serif}
-  .wrap{min-height:100vh;display:flex}
-  aside{flex:0 0 clamp(240px,18vw,300px);background:var(--red);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
-  .brand{padding:40px 32px 28px;display:flex;flex-direction:column;gap:8px}
-  .brand img{width:168px;height:auto;display:block}
-  .script{font-family:'Damion',cursive;font-size:30px;color:var(--creme);line-height:1.1}
-  nav{padding:8px 20px;display:flex;flex-direction:column;gap:6px}
-  .navlabel{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--creme);padding:0 14px 8px}
-  .navbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:40px;background:transparent;color:var(--creme);font:800 19px 'Montserrat',Arial,sans-serif;text-align:left;cursor:pointer}
-  .navbtn:hover{background:rgba(255,241,224,.14)}
-  .navbtn:focus-visible{outline:3px solid var(--creme);outline-offset:2px}
-  .count{min-width:30px;height:30px;border-radius:15px;border:2px solid var(--creme);display:inline-flex;align-items:center;justify-content:center;font-size:17px}
-  .navbtn[aria-current="page"]{background:var(--creme);color:var(--red)}
-  .navbtn[aria-current="page"] .count{background:var(--red);color:var(--creme);border-color:var(--red)}
-  .spacer{flex:1 1 auto;min-height:40px}
-  .help{padding:0 24px 20px;display:flex;align-items:center;gap:12px}
-  .help img{width:72px;height:72px;flex:0 0 72px}
-  .help p{margin:0;font-size:16px;font-weight:800;color:var(--creme);line-height:1.3}
-  .check-side{height:32px;background:url(assets/check-creme-on-red.png) repeat-x;background-size:auto 32px}
-  main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
-  .check-top{height:32px;background:url(assets/check-teal.png) repeat-x;background-size:auto 32px}
-  .content{padding:clamp(28px,4vw,56px) clamp(16px,4vw,64px) 48px;display:flex;flex-direction:column;gap:clamp(24px,3vw,36px);width:100%;flex:1 1 auto}
-  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px}
-  .eyebrow{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;letter-spacing:.14em;color:var(--tealtext)}
-  .eyebrow img{width:20px;height:20px}
-  h1{margin:10px 0;font-size:clamp(36px,4vw,60px);line-height:1.02;font-weight:900;color:var(--red)}
-  .lead{margin:0;font-size:17px;line-height:1.5;color:var(--soft);max-width:560px}
-  .search{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800;letter-spacing:.08em;flex:0 1 340px}
-  .search input{width:100%;height:48px;padding:0 18px;border-radius:40px;border:2px solid var(--pepper);background:var(--card);font:16px 'Montserrat',Arial,sans-serif;color:var(--pepper)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(16px,2vw,28px)}
-  .card{background:var(--card);border-radius:28px;border:2px solid var(--red30);padding:28px;display:flex;flex-direction:column;gap:18px;transition:transform .15s,box-shadow .15s}
-  .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(65,64,66,.12)}
-  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-  .icon{width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center}
-  .pill{padding:6px 14px;border-radius:40px;color:var(--ink);font-size:13px;font-weight:800;letter-spacing:.06em}
-  .card h2{margin:0;font-size:24px;line-height:1.15;font-weight:900}
-  .card p{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--soft)}
-  .body{flex:1 1 auto}
-  .open{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:40px;background:var(--teal);color:var(--ink);font-size:16px;font-weight:800;text-decoration:none}
-  .open:hover{background:#61CFC7}
-  .open:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-  .empty{font-size:17px;color:var(--soft)}
-  footer{margin-top:auto;font-size:14px;color:var(--soft);border-top:2px dashed var(--red30);padding-top:20px}
-  @media (min-width:1800px){.grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
-  @media (max-width:900px){
-    .wrap{flex-direction:column}
-    aside{position:static;height:auto;flex:none;overflow:visible}
-    .brand{padding:20px 20px 12px;flex-direction:row;align-items:center;gap:14px}
-    .brand img{width:120px}
-    .script{font-size:26px}
-    nav{flex-direction:row;overflow-x:auto;padding:4px 16px 16px;gap:8px;scrollbar-width:none}
-    nav::-webkit-scrollbar{display:none}
-    .navlabel,.spacer,.help{display:none}
-    .navbtn{width:auto;flex:0 0 auto;min-height:44px;font-size:16px;gap:10px;border:2px solid rgba(255,241,224,.5)}
-    .navbtn[aria-current="page"]{border-color:var(--creme)}
-    .count{min-width:26px;height:26px;font-size:14px}
-    .check-side{height:20px;background-size:auto 20px}
-    .check-top{display:none}
-    .search{flex:1 1 100%}
-  }
-  @media (max-width:480px){.card{padding:22px}.card h2{font-size:21px}}
-  @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+  .hub-count{font-size:13px;color:var(--fx-soft)}
+  .hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+  .hub-card{background:var(--fx-card);border-radius:var(--fx-r-card);border:1px solid var(--fx-line);padding:18px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}
+  .hub-card:hover{border-color:#F68E92;box-shadow:0 6px 18px rgba(65,64,66,.08)}
+  .hub-ct{display:flex;align-items:center;gap:12px}
+  .hub-icon{width:40px;height:40px;flex:0 0 40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+  .hub-card h2{margin:0;font-size:16px;line-height:1.25;font-weight:700;color:var(--fx-pepper)}
+  .hub-dept{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--fx-teal-text)}
+  .hub-card p{margin:0;font-size:13px;line-height:1.5;color:var(--fx-soft);flex:1 1 auto}
+  .hub-cf{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--fx-line-soft)}
+  .hub-cf small{font-size:12px;color:var(--fx-soft)}
+  .hub-empty{font-size:14px;color:var(--fx-soft)}
+  @media (prefers-reduced-motion:reduce){.hub-card{transition:none}}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <aside>
-    <div class="brand">
-      <img src="assets/logo-creme.png" alt="Foodle">
-      <div class="script">Tools Hub</div>
+<body class="fx" data-fx-page="hub">
+<div class="fx-shell">
+  <aside class="fx-side" id="fx-side"></aside>
+  <div class="fx-main">
+    <div class="fx-chk"></div>
+    <div class="fx-top">
+      <div class="fx-crumbs"><span>Tools Hub</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E6C70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b id="crumb">All tools</b></div>
+      <label class="fx-search"><span class="sr-only">Search tools</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6C70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="Search tools" autocomplete="off">
+      </label>
     </div>
-    <nav aria-label="Departments" id="nav">
-      <div class="navlabel">DEPARTMENTS</div>
-    </nav>
-    <div class="spacer"></div>
-    <div class="help">
-      <img src="assets/foochii-hi-creme.png" alt="" aria-hidden="true">
-      <p>Something not working? Contact IT.</p>
-    </div>
-    <div class="check-side"></div>
-  </aside>
-  <main>
-    <div class="check-top"></div>
-    <div class="content">
-      <header>
+    <div class="fx-page">
+      <header class="fx-head">
         <div>
-          <div class="eyebrow"><img src="assets/mark-red.png" alt="" aria-hidden="true">FOODLE TOOLS HUB</div>
-          <h1 id="heading">All tools</h1>
-          <p class="lead">Every tool built for Foodle teams, in one place. Pick your department, then open the tool you need. No login needed.</p>
+          <h1 class="fx-h1" id="heading">All tools</h1>
+          <p class="fx-lead">Tools built for Foodle teams. Pick a department, then open the tool you need. No login needed.</p>
         </div>
-        <label class="search">SEARCH TOOLS
-          <input type="search" id="q" placeholder="e.g. voucher" autocomplete="off">
-        </label>
+        <span class="hub-count" id="count"></span>
       </header>
-      <div class="grid" id="grid"></div>
-      <footer>Built and maintained by IT &amp; Merchant Support · Foodle Sdn Bhd</footer>
+      <div class="hub-grid" id="grid"></div>
+      <footer class="fx-foot" id="fx-foot"></footer>
     </div>
-  </main>
+  </div>
 </div>
+<script src="assets/shell.js"></script>
 <script>
-/* To add a tool: add one line here. dept must be one of the DEPTS keys. */
-const TOOLS = [
-  { name: 'Queue Announcer', dept: 'ops', icon: 'queue', url: 'https://haikalmhmn.github.io/queue-announcer/',
-    desc: 'Calls out ready order numbers at the outlet with a clear voice, so customers know when to collect.' },
-  { name: 'Sales Data Converter', dept: 'fin', icon: 'sales', url: 'https://haikalmhmn.github.io/sales-data-converter/',
-    desc: 'Turns portal Tally Flat File exports into the SalesData file, for every outlet in one upload.' },
-  { name: 'Voucher Text Editor', dept: 'mkt', icon: 'text', url: 'voucher-text-editor/',
-    desc: 'Edit the wording on Foodle App vouchers.' },
-  { name: 'Voucher Image Editor', dept: 'mkt', icon: 'image', url: 'voucher-image-editor/',
-    desc: 'Make and edit voucher images for the Foodle App.' }
-];
-const DEPTS = {
-  all: { label: 'All tools' },
-  ops: { label: 'Operations', icon: '#8EDDD7', pill: '#BBEBE7' },
-  fin: { label: 'Finance',    icon: '#F8BBBD', pill: '#F8BBBD' },
-  mkt: { label: 'Marketing',  icon: '#F68E92', pill: '#F8BBBD' }
-};
-const ICONS = {
-  queue: '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
-  sales: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="m13 11 2 2-2 2"/>',
-  text:  '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M8 10h8"/><path d="M8 14h5"/>',
-  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'
-};
-const svg = (inner, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#2B2A2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+(function () {
+  var F = window.FoodleTools, TOOLS = F.TOOLS, DEPTS = F.DEPTS;
+  var COLORS = { ops: '#BBEBE7', fin: '#F8BBBD', mkt: '#F8BBBD' };
+  var ids = ['all'].concat(DEPTS.map(function (d) { return d.id; }));
+  var dept = ids.indexOf(location.hash.slice(1)) > -1 ? location.hash.slice(1) : 'all';
+  var q = document.getElementById('q'), grid = document.getElementById('grid');
 
-let dept = (location.hash.slice(1) in DEPTS) ? location.hash.slice(1) : 'all';
-const nav = document.getElementById('nav'), grid = document.getElementById('grid'), q = document.getElementById('q');
+  function label(k) { return k === 'all' ? 'All tools' : F.deptOf(k).label; }
+  function count(k) { return k === 'all' ? TOOLS.length : TOOLS.filter(function (t) { return t.dept === k; }).length; }
 
-Object.entries(DEPTS).forEach(([k, d]) => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'navbtn'; b.dataset.k = k;
-  const n = k === 'all' ? TOOLS.length : TOOLS.filter(t => t.dept === k).length;
-  b.innerHTML = `<span>${esc(d.label)}</span><span class="count">${n}</span>`;
-  b.onclick = () => { dept = k; history.replaceState(null, '', k === 'all' ? location.pathname : '#' + k); render(); };
-  nav.appendChild(b);
-});
+  var nav = '<div class="fx-navlabel">DEPARTMENTS</div>' + ids.map(function (k) {
+    return '<button type="button" class="fx-navitem" data-k="' + k + '"><span>' + F.esc(label(k)) + '</span><span class="fx-badge">' + count(k) + '</span></button>';
+  }).join('');
+  document.getElementById('fx-side').innerHTML = F.sideHTML(nav);
+  document.getElementById('fx-foot').innerHTML = F.footHTML();
 
-function render() {
-  nav.querySelectorAll('.navbtn').forEach(b => b.dataset.k === dept ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  document.getElementById('heading').textContent = DEPTS[dept].label;
-  const term = q.value.trim().toLowerCase();
-  const list = TOOLS.filter(t => (dept === 'all' || t.dept === dept) &&
-    (!term || (t.name + ' ' + t.desc + ' ' + DEPTS[t.dept].label).toLowerCase().includes(term)));
-  grid.innerHTML = list.length ? list.map(t => {
-    const d = DEPTS[t.dept];
-    return `<article class="card">
-      <div class="top"><div class="icon" style="background:${d.icon}">${svg(ICONS[t.icon] || ICONS.text, 30)}</div>
-      <span class="pill" style="background:${d.pill}">${esc(d.label.toUpperCase())}</span></div>
-      <div class="body"><h2>${esc(t.name)}</h2><p>${esc(t.desc)}</p></div>
-      <a class="open" href="${esc(t.url)}" target="_blank" rel="noopener">Open tool ${svg('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>', 18)}</a>
-    </article>`;
-  }).join('') : '<p class="empty">No tools match that search.</p>';
-}
-q.addEventListener('input', render);
-render();
+  var buttons = document.querySelectorAll('.fx-navitem[data-k]');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      dept = b.getAttribute('data-k');
+      history.replaceState(null, '', dept === 'all' ? location.pathname : '#' + dept);
+      render();
+    });
+  });
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (ids.indexOf(h) > -1) { dept = h; render(); } });
+
+  function render() {
+    buttons.forEach(function (b) { b.getAttribute('data-k') === dept ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    document.getElementById('heading').textContent = label(dept);
+    document.getElementById('crumb').textContent = label(dept);
+    var term = q.value.trim().toLowerCase();
+    var list = TOOLS.filter(function (t) {
+      return (dept === 'all' || t.dept === dept) && (!term || (t.name + ' ' + t.desc + ' ' + F.deptOf(t.dept).label).toLowerCase().indexOf(term) > -1);
+    });
+    document.getElementById('count').textContent = list.length + (list.length === 1 ? ' tool' : ' tools');
+    grid.innerHTML = list.length ? list.map(function (t) {
+      return '<article class="hub-card">' +
+        '<div class="hub-ct"><div class="hub-icon" style="background:' + COLORS[t.dept] + '">' + F.svg(t.icon, 20, '#2B2A2C') + '</div>' +
+        '<div><h2>' + F.esc(t.name) + '</h2><span class="hub-dept">' + F.esc(F.deptOf(t.dept).label.toUpperCase()) + '</span></div></div>' +
+        '<p>' + F.esc(t.desc) + '</p>' +
+        '<div class="hub-cf">' +
+        '<a class="fx-btn fx-btn-primary" href="' + F.esc(t.url) + '">Open ' + F.svg('chev', 14, '#2B2A2C', 2.5) + '<span class="sr-only"> ' + F.esc(t.name) + '</span></a></div>' +
+        '</article>';
+    }).join('') : '<p class="hub-empty">No tools match that search.</p>';
+  }
+  q.addEventListener('input', render);
+  render();
+})();
 </script>
 </body>
 </html>

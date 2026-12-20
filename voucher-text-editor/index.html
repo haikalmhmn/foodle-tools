@@ -1,5 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Foodle Voucher Text Editor</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="fx" data-fx-page="vtext">
+<title>Voucher Text Editor · Foodle Tools</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/shell.css">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Damion&display=swap">
@@ -204,6 +207,73 @@ button.danger { background: var(--red); border-color: var(--red); color: var(--c
   .code.flash, .status[data-s="saving"] .dot { animation: none; }
   html.theming *, html.theming *::before { transition: none !important; }
 }
+
+/* ===== Foodle Tools shared look (matches the Tools Hub); dark mode switch kept ===== */
+body.fx{background:var(--ground);color:var(--text);font:14px/1.5 var(--fx-font)}
+.wrap{max-width:none;margin:0;padding:0;gap:16px}
+.grid{gap:16px;grid-template-columns:300px minmax(0,1fr) minmax(0,1fr)}
+.col{gap:12px}
+.pane{border-radius:14px;padding:16px;gap:14px;border:1px solid var(--line)}
+.bar h2,.pane h2{font-size:15px;font-weight:700;gap:8px}
+.bar h2 img{width:16px;height:16px}
+.label{font-size:11px;font-weight:700}
+input[type="text"],textarea,select{border:1px solid var(--line2);border-radius:8px;padding:8px 10px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button{font:600 13px/1.2 var(--fx-font);border-radius:8px;padding:0 14px;min-height:36px;border-width:1px}
+button.primary,button.sm.primary,.save-form button{background:var(--teal);border-color:var(--teal);color:var(--ink);font-size:13px;font-weight:700;padding:0 14px}
+button.primary:hover:not(:disabled){filter:none;background:#61CFC7}
+button.chip{border-radius:8px;min-height:32px;font-size:12px;padding:0 12px}
+button.sm{min-height:32px;font-size:12px;padding:0 12px}
+button.danger{background:#C9151C;border-color:#C9151C;color:#fff;font-weight:700}
+.card{border-radius:14px;border-width:1px;padding:14px}
+.card .num{width:26px;height:26px;font-size:12px;font-weight:800}
+.card-top input.heading{font-size:15px;font-weight:700;border-bottom-width:1px}
+.card-top select{border-radius:8px;font-size:12px}
+.icon-btns button{width:32px;height:32px;min-height:32px;border-radius:8px}
+.add{border-width:1px;border-radius:14px;padding:14px}
+.tpl{border-radius:10px;border-width:1px;padding:10px 12px}
+.tpl strong{font-size:13px;font-weight:700}
+.tpl span{font-size:12px}
+.tpl.active,.tpl.pending{border-width:2px;padding:9px 11px}
+.tpl .tag{font-size:10px;font-weight:800}
+.confirm{border-radius:10px;font-size:13px}
+.preview{border-radius:10px;font-size:13px;border:1px solid var(--line)}
+.code{border-radius:10px;font-size:12px}
+.tip img{width:64px;height:64px}
+.tip .bubble{border-width:1px;border-radius:14px 14px 14px 4px;font-size:12px;margin-bottom:10px}
+.tip .bubble b{font-size:20px}
+.tabs{border-bottom-width:1px}
+.tab{padding:0 10px;min-height:36px;border-bottom-width:2px;margin-bottom:-1px;font-size:13px}
+.tab .count{font-size:11px}
+.saved-item{border-radius:10px;border-width:1px;padding:10px 12px}
+.saved-item .meta strong{font-weight:700}
+.status{border-radius:10px;border-width:1px;padding:10px 12px;font-size:13px}
+.status .dot{width:9px;height:9px}
+#copy{min-width:120px}
+/* Dark mode switch, sized for the top bar */
+.fx-top .theme-toggle{margin-left:0;width:60px;height:32px;min-height:32px;border:1px solid #C9C3BC;background:#fff;border-radius:16px}
+.fx-top .theme-toggle:hover{background:#F6EFE6}
+.fx-top .theme-toggle .knob{top:2px;left:2px;width:26px;height:26px;background:var(--creme)}
+.fx-top .theme-toggle .knob svg{width:16px;height:16px}
+:root[data-theme="dark"] .fx-top .theme-toggle .knob{transform:translateX(28px)}
+.fx-top .theme-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* The shared page parts follow dark mode too */
+:root[data-theme="dark"] .fx-top{background:var(--card);border-color:var(--line)}
+:root[data-theme="dark"] .fx-top .theme-toggle{background:var(--ink);border-color:var(--line2)}
+:root[data-theme="dark"] .fx-crumbs,:root[data-theme="dark"] .fx-crumbs a,:root[data-theme="dark"] .fx-lead,:root[data-theme="dark"] .fx-foot,:root[data-theme="dark"] .fx-foot a{color:var(--soft)}
+:root[data-theme="dark"] .fx-crumbs b{color:var(--text)}
+:root[data-theme="dark"] .fx-crumbs svg{stroke:var(--soft)}
+:root[data-theme="dark"] .fx-h1{color:var(--head)}
+:root[data-theme="dark"] .fx-foot{border-color:var(--line)}
+@media (max-width:1479px){
+  .grid{grid-template-columns:280px minmax(0,1fr);grid-template-areas:"side edit" "side out"}
+  .pane.sticky{position:static}
+}
+@media (max-width:1099px){
+  .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "edit" "out"}
+  .side{position:static;max-height:none;overflow:visible}
+}
 </style>
 <script>
 /* Apply the saved theme (or the device's setting) before the page draws */
@@ -215,23 +285,24 @@ button.danger { background: var(--red); border-color: var(--red); color: var(--c
 })();
 </script>
 
-<header class="top">
-  <div class="top-in">
-    <img src="../assets/logo-creme.png" alt="Foodle">
-    <span class="rule" aria-hidden="true"></span>
-    <h1>Voucher Text Editor</h1>
-    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+<div class="fx-shell">
+<aside class="fx-side" id="fx-side"></aside>
+<div class="fx-main">
+<div class="fx-chk"></div>
+<div class="fx-top" id="fx-top"><div id="fx-crumbs"></div>
+<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
       <span class="knob">
         <svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EC1C24" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
         <svg class="moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" fill="#414042"/></svg>
       </span>
     </button>
-  </div>
-</header>
-<div class="checker" aria-hidden="true"></div>
-
+</div>
+<div class="fx-page">
+<header class="fx-head"><div>
+  <h1 class="fx-h1">Voucher Text Editor</h1>
+  <p class="fx-lead">Start from a template or a saved design, then edit, add, remove or reorder sections. Save it for next time, and copy the HTML when you're done.</p>
+</div></header>
 <div class="wrap">
-  <p class="intro">Start from a template or a saved design, then edit, add, remove or reorder sections. Save it for next time, and copy the HTML on the right when you're done.</p>
 
   <div class="grid">
     <aside class="pane saved side" aria-label="Saved designs">
@@ -288,7 +359,8 @@ button.danger { background: var(--red); border-color: var(--red); color: var(--c
     </div>
   </div>
 </div>
-
+<footer class="fx-foot" id="fx-foot"></footer>
+</div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -818,4 +890,5 @@ renderTemplates();
 initSaved();
 </script>
 
+<script src="../assets/shell.js"></script>
 </body></html>

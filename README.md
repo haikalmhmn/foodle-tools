@@ -11,6 +11,8 @@ All Foodle team tools in one place, grouped by department. No login needed.
 | Voucher Text Editor | Marketing | https://haikalmhmn.github.io/foodle-tools/voucher-text-editor/ |
 | Voucher Image Editor | Marketing | https://haikalmhmn.github.io/foodle-tools/voucher-image-editor/ |
 
-To add a tool, add one line to the `TOOLS` list near the bottom of `index.html`.
+To add a tool, add one entry to `TOOLS` in `assets/shell.js`. The hub and every tool sidebar update together.
+
+Shared look: `assets/shell.css` and `assets/shell.js` are loaded by the hub, the Sales Data Converter and the Voucher Text Editor, so all three stay the same.
 
 The Voucher Image Editor here saves designs in each person's own browser. AI drawing only works in the Claude version.
