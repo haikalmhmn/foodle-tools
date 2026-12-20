@@ -13,7 +13,7 @@
 
   var TOOLS = [
     { id: 'queue', name: 'Queue Announcer', dept: 'ops', icon: 'queue',
-      url: 'https://haikalmhmn.github.io/queue-announcer/',
+      url: BASE + 'queue-announcer/',
       desc: 'Calls out ready order numbers at the outlet with a clear voice, so customers know when to collect.' },
     { id: 'sales', name: 'Sales Data Converter', dept: 'fin', icon: 'sales',
       url: 'https://haikalmhmn.github.io/sales-data-converter/',

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue Announcer · Foodle Tools</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/shell.css?v=20261220b">
+<script src="../assets/shell.js?v=20261220b"></script>
+<style>
+  /* The real Queue Announcer runs inside this page, untouched, at its own counter size */
+  .qa-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+  .qa-frame{flex:0 0 auto;width:min(100%,440px);height:660px;border-radius:var(--fx-r-card);overflow:hidden;border:1px solid var(--fx-line);background:#17181C;box-shadow:0 6px 18px rgba(65,64,66,.10)}
+  .qa-frame iframe{display:block;width:100%;height:100%;border:0}
+  .qa-info{flex:1 1 280px;max-width:460px;display:flex;flex-direction:column;gap:16px}
+  .qa-card{background:var(--fx-surface);border:1px solid var(--fx-line);border-radius:var(--fx-r-card);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+  .qa-card h2{margin:0;font-size:15px;font-weight:700;color:var(--fx-text)}
+  .qa-card p{margin:0;font-size:13px;line-height:1.5;color:var(--fx-soft)}
+  .qa-card ol{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--fx-soft)}
+  .qa-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .qa-ver{font-size:12px;color:var(--fx-soft)}
+  .qa-ver b{color:var(--fx-teal-text);font-weight:700}
+  @media (max-width:640px){.qa-frame{height:620px}}
+</style>
+</head>
+<body class="fx" data-fx-page="queue">
+<div class="fx-shell">
+  <aside class="fx-side" id="fx-side"></aside>
+  <div class="fx-main">
+    <div class="fx-chk"></div>
+    <div class="fx-top" id="fx-top"></div>
+    <div class="fx-page">
+      <header class="fx-head"><div>
+        <h1 class="fx-h1">Queue Announcer</h1>
+        <p class="fx-lead">Key in an order code and the app plays the Foodle bell, then reads the code out. Try it right here, or open it on its own at the counter.</p>
+      </div></header>
+
+      <div class="qa-row">
+        <div class="qa-frame">
+          <iframe src="https://haikalmhmn.github.io/queue-announcer/" title="Queue Announcer" allow="autoplay"></iframe>
+        </div>
+
+        <div class="qa-info">
+          <section class="qa-card">
+            <h2>At the outlet counter</h2>
+            <p>Counter PCs should run the app on its own, so it can install, update itself and pop out over other windows.</p>
+            <ol>
+              <li>Open it on its own in Microsoft Edge.</li>
+              <li>Choose <b>⋯ › Apps › Install this site as an app</b>.</li>
+            </ol>
+            <div class="qa-btns">
+              <a class="fx-btn fx-btn-primary" href="https://haikalmhmn.github.io/queue-announcer/" target="_blank" rel="noopener">Open on its own
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2A2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+              </a>
+            </div>
+          </section>
+          <section class="qa-card">
+            <h2>Staff guide</h2>
+            <p>Step-by-step guide for outlet staff, in English and Bahasa Melayu.</p>
+            <div class="qa-btns">
+              <a class="fx-btn fx-btn-secondary" id="qa-guide" href="https://haikalmhmn.github.io/queue-announcer/guide/Queue-Announcer-Staff-Guide-v1.5.0.pdf" target="_blank" rel="noopener">Open the guide (PDF)</a>
+            </div>
+            <span class="qa-ver" id="qa-ver"></span>
+          </section>
+        </div>
+      </div>
+
+      <footer class="fx-foot" id="fx-foot"></footer>
+    </div>
+  </div>
+</div>
+<script>
+/* Show the live version, and keep the guide link on the current version's PDF */
+fetch('https://haikalmhmn.github.io/queue-announcer/version.json', { cache: 'no-store' })
+  .then(function (r) { return r.json(); })
+  .then(function (j) {
+    if (!j || !j.version || !/^\d+\.\d+\.\d+$/.test(j.version)) return;
+    document.getElementById('qa-ver').innerHTML = 'Current version <b>' + j.version + '</b>';
+    document.getElementById('qa-guide').href = 'https://haikalmhmn.github.io/queue-announcer/guide/Queue-Announcer-Staff-Guide-v' + j.version + '.pdf';
+  }).catch(function () {});
+</script>
+</body>
+</html>
