@@ -208,6 +208,15 @@ button.danger { background: var(--red); border-color: var(--red); color: var(--c
   html.theming *, html.theming *::before { transition: none !important; }
 }
 
+/* "Saved in this browser only" popup */
+.saved-note { border: 0; border-radius: 16px; padding: 22px; background: var(--card); color: var(--text);
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+.saved-note::backdrop { background: rgba(23,23,26,.4); backdrop-filter: blur(2px); }
+.saved-note h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; line-height: 1.2; }
+.saved-note p { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.saved-note ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.saved-note .note-ok { display: flex; justify-content: flex-end; margin-top: 18px; }
+
 /* ===== Foodle Tools shared look (matches the Tools Hub); dark mode switch kept ===== */
 body.fx{background:var(--ground);color:var(--text);font:14px/1.5 var(--fx-font)}
 .wrap{max-width:none;margin:0;padding:0;gap:16px}
@@ -364,6 +373,16 @@ button.danger{background:#C9151C;border-color:#C9151C;color:#fff;font-weight:700
 </div>
 <footer class="fx-foot" id="fx-foot"></footer>
 </div></div></div>
+<dialog class="saved-note" id="saved-note" aria-labelledby="saved-note-title" aria-describedby="saved-note-body">
+  <h2 id="saved-note-title">Saved in this browser only</h2>
+  <div id="saved-note-body"><p id="saved-note-name"></p>
+    <ul>
+      <li>It stays in this browser on this device. Colleagues on other devices can't see it.</li>
+      <li>If you clear this browser's data, the saved design is deleted.</li>
+    </ul>
+    <p style="margin-top:10px;font-weight:400">Copy the HTML to keep or share a copy.</p></div>
+  <form method="dialog" class="note-ok"><button type="submit" class="primary" autofocus>OK, got it</button></form>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -783,7 +802,16 @@ function rowConfirm(row, msg, yesLabel, danger, onYes) {
   no.addEventListener("click", renderSaved);
 }
 
+/* Shown each time a new design is saved, when saves stay in this browser */
+function showSavedNote(name) {
+  const d = $("saved-note");
+  if (store || d.open || !d.showModal) return;
+  $("saved-note-name").textContent = `“${name}” is saved.`;
+  d.showModal();
+}
+
 async function doSave(id, name, category) {
+  const isNew = !savedDesigns.some(x => x.id === id);
   const d = { id, name, category, sections: sections.map(({ id, ...r }) => r), updatedAt: Date.now() };
   $("save-btn").disabled = true;
   try {
@@ -792,6 +820,7 @@ async function doSave(id, name, category) {
     clearTimeout(autoTimer); saveStatus = "saved"; saveErr = null; lastSavedAt = d.updatedAt;
     output();
     toast(`Saved “${name}” under ${CATS[category]}`);
+    if (isNew) showSavedNote(name);
   } catch (e) { saveError(e); }
   finally { $("save-btn").disabled = false; renderSaved(); }
 }

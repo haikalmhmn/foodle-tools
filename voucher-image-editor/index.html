@@ -389,6 +389,10 @@ body.fx{font-family:var(--fx-font)}
 .gcard .mpick{height:auto;font-size:12px}
 .gcard .mthumb{height:120px}
 .dlg::backdrop{transition:opacity .2s ease}
+/* "Saved in this browser only" popup */
+.saved-note p{margin:0;font-weight:600;overflow-wrap:anywhere}
+.saved-note ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+.saved-note .note-ok{display:flex;justify-content:flex-end;margin-top:18px}
 .dlg.closing{animation:dlgOut .2s ease forwards}
 .dlg.closing::backdrop{opacity:0}
 @keyframes dlgOut{to{opacity:0;transform:translateY(6px) scale(.97)}}
@@ -963,6 +967,16 @@ body.fx{font-family:var(--fx-font)}
     <div class="dlg-head"><h2 id="mAllTitle">All mascots</h2><button class="btn ghost small" id="mAllClose" type="button">Close</button></div>
     <p class="hint">Pick a mascot to put it on the voucher.</p>
     <ul class="mgrid" id="mAllGrid" aria-label="All mascots"></ul>
+  </dialog>
+  <dialog class="dlg saved-note" id="savedDlg" aria-labelledby="savedTitle" aria-describedby="savedBody">
+    <div class="dlg-head"><h2 id="savedTitle">Saved in this browser only</h2></div>
+    <div id="savedBody"><p id="savedName"></p>
+    <ul>
+      <li>It stays in this browser on this device. Colleagues on other devices can't see it.</li>
+      <li>If you clear this browser's data, the saved voucher is deleted.</li>
+    </ul>
+    <p style="margin-top:10px;font-weight:400">Download the PNG to keep or share a copy.</p></div>
+    <form method="dialog" class="note-ok"><button class="btn primary" type="submit" autofocus>OK, got it</button></form>
   </dialog>
   <dialog class="dlg" id="assetsDlg" aria-labelledby="assetsTitle">
     <div class="dlg-head"><h2 id="assetsTitle">Brand assets</h2><button class="btn ghost small" id="assetsClose" type="button">Close</button></div>
@@ -2929,6 +2943,13 @@ function defaultName(){
   const d = new Date();
   return `${base} · ${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
 }
+/* Shown each time a new voucher is saved. __blobSrc exists only when local-shim.js keeps saves in this browser. */
+function showSavedNote(name){
+  const d = $('savedDlg');
+  if (!window.__blobSrc || d.open || !d.showModal) return;
+  $('savedName').textContent = `"${name}" is saved.`;
+  d.showModal();
+}
 async function saveDesign(asNew, quiet){
   if (!db) { if (!quiet) setStatus('designStatus', 'Saving vouchers works when this page is opened in Claude.', true); return false; }
   let name = $('designName').value.trim();
@@ -2936,12 +2957,14 @@ async function saveDesign(asNew, quiet){
   await render();
   const snap = JSON.stringify(state), now = Date.now();
   const data = { name, state: snap, thumb: makeThumb(), W: state.W, H: state.H, updatedAt: now };
+  const isNew = !cur.id || asNew;
   $('saveDesign').disabled = true;
   try {
     if (cur.id && !asNew) { await db.collection('designs').doc(cur.id).update(data); }
     else { const ref = await db.collection('designs').add({ ...data, createdAt: now }); cur.id = ref.id; }
     cur.name = name; cur.snap = snap; $('designName').value = name; rememberCur(); updateSaveState(); renderDesigns();
     if (!quiet) setStatus('designStatus', `Saved "${name}".`);
+    if (isNew) showSavedNote(name);
     return true;
   } catch (e) {
     setStatus('designStatus', 'Could not save the design. Try again.', true); return false;
@@ -3000,7 +3023,7 @@ function renderDesigns(){
       const mk = (label, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', `${label} ${d.name}`); x.addEventListener('click', () => fn(x)); menu.appendChild(x); };
       mk('Duplicate', async () => {
         openMenu = null;
-        try { await db.collection('designs').add({ name: (d.name + ' (copy)').slice(0, 60), state: d.state, thumb: d.thumb, W: d.W, H: d.H, createdAt: Date.now(), updatedAt: Date.now() }); setStatus('designStatus', `Duplicated "${d.name}".`); }
+        try { await db.collection('designs').add({ name: (d.name + ' (copy)').slice(0, 60), state: d.state, thumb: d.thumb, W: d.W, H: d.H, createdAt: Date.now(), updatedAt: Date.now() }); setStatus('designStatus', `Duplicated "${d.name}".`); showSavedNote((d.name + ' (copy)').slice(0, 60)); }
         catch (e) { setStatus('designStatus', 'Could not duplicate. Try again.', true); renderDesigns(); }
       });
       mk('Delete', x => confirmClick('d' + d.id, x, 'Confirm delete', async () => {
