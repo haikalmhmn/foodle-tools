@@ -6,6 +6,8 @@
   var LOGO_FILES = {
     '8f2c24fbeaa37439e2bac1499471aab6': 'assets/logo-creme.png',
     '31217cc84f567030e44a64cd2ce70de2': 'assets/logo-color.png',
+    'adfe3568b41b48394fcc27ae25f29c8a': 'assets/seal-one-foodle.png',
+    'ad405d926deec5e932702a7c4e74e118': 'assets/logogram-foodie.png',
     'f70cfa6792f567959f39e38cba4fd886': 'mascots/foochie.webp',
     '572d93c13480df7c475379d060f607b3': 'mascots/foochii-line-cheer.webp',
     '166e0c02c7e36782059eeedcf4b2fb1f': 'mascots/foochii-line-hi.webp',
@@ -96,6 +98,64 @@
       return Promise.resolve();
     }
   };
+  /* Backup file: every saved voucher with the pictures, mascots, fonts and logos it uses.
+     Restoring only adds. Nothing already in this browser is replaced. */
+  var FORMAT = 'foodle-voucher-backup';
+  function readAll(store) {
+    return dbp.then(function (d) { return new Promise(function (res, rej) {
+      var out = [], r = d.transaction(store).objectStore(store).openCursor();
+      r.onsuccess = function () { var c = r.result; if (!c) return res(out); out.push([String(c.key), c.value]); c.continue(); };
+      r.onerror = function () { rej(r.error); };
+    }); });
+  }
+  function toDataUrl(b) { return new Promise(function (res, rej) { var f = new FileReader(); f.onload = function () { res(f.result); }; f.onerror = function () { rej(f.error); }; f.readAsDataURL(b); }); }
+  function fromDataUrl(u) {
+    var m = /^data:([^;,]*)[^,]*;base64,(.*)$/.exec(u); if (!m) return null;
+    var bin = atob(m[2]), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return new Blob([a], { type: m[1] });
+  }
+  function bad() { var e = new Error('format'); e.code = 'format'; return e; }
+  var backup = {
+    make: function () {
+      return Promise.all([readAll('docs'), readAll('blobs')]).then(function (r) {
+        return Promise.all(r[1].map(function (x) { return toDataUrl(x[1]).then(function (u) { return [x[0], u]; }); })).then(function (blobs) {
+          return new Blob([JSON.stringify({ format: FORMAT, version: 1, madeAt: new Date().toISOString(), docs: r[0], blobs: blobs })], { type: 'application/json' });
+        });
+      });
+    },
+    restore: function (file) {
+      return file.text().then(function (t) {
+        var o; try { o = JSON.parse(t); } catch (e) { throw bad(); }
+        if (!o || o.format !== FORMAT || !Array.isArray(o.docs) || !Array.isArray(o.blobs)) throw bad();
+        var docs = o.docs.filter(function (x) { return Array.isArray(x) && /^(designs|mascots|themes|settings)\/[\w-]{1,64}$/.test(x[0]) && x[1] && typeof x[1] === 'object'; });
+        var blobs = o.blobs.filter(function (x) { return Array.isArray(x) && /^[0-9a-f]{32}$/.test(x[0]) && typeof x[1] === 'string'; })
+          .map(function (x) { return [x[0], fromDataUrl(x[1])]; }).filter(function (x) { return x[1]; });
+        return Promise.all([readAll('docs'), readAll('blobs')]).then(function (have) {
+          var hd = new Map(have[0]), hb = new Map(have[1]), added = 0, same = 0, put = [];
+          docs.forEach(function (x) {
+            var key = x[0], v = x[1], design = key.indexOf('designs/') === 0;
+            if (hd.has(key)) {
+              if (!design) return;
+              if (hd.get(key).state === v.state && hd.get(key).name === v.name) { same++; return; }
+              // changed on this computer since: keep both. The copy's id comes from its content, so restoring twice adds it once.
+              var h = 5381, s = v.name + v.state; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+              key = key.slice(0, 48) + '-b' + h.toString(16);
+              if (hd.has(key)) { same++; return; }
+              v = Object.assign({}, v, { name: (String(v.name || 'Voucher').slice(0, 50) + ' (backup)') });
+            }
+            if (design) added++;
+            put.push([key, v]);
+          });
+          return dbp.then(function (d) { return new Promise(function (res, rej) {
+            var t = d.transaction(['docs', 'blobs'], 'readwrite');
+            blobs.forEach(function (x) { if (!hb.has(x[0])) t.objectStore('blobs').put(x[1], x[0]); });
+            put.forEach(function (x) { t.objectStore('docs').put(x[1], x[0]); });
+            t.oncomplete = function () { res(); }; t.onerror = t.onabort = function () { rej(t.error); };
+          }); }).then(function () { ['mascots', 'themes', 'designs'].forEach(notify); return { added: added, same: same }; });
+        });
+      });
+    }
+  };
   var realFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     var u = typeof input === 'string' ? input : (input && input.url) || '';
@@ -107,7 +167,7 @@
     });
   };
   window.claude = { use: function (name) {
-    var map = { db: db, assets: assets, downloads: downloads };
+    var map = { db: db, assets: assets, downloads: downloads, backup: backup };
     return Promise.resolve(map[name] || null);
   } };
   document.addEventListener('DOMContentLoaded', function () {

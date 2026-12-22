@@ -16,7 +16,7 @@ To add a tool, add one entry to `TOOLS` in `assets/shell.js`. The hub and every 
 
 Shared look: `assets/shell.css` and `assets/shell.js` are loaded by the hub, the Sales Data Converter and the Voucher Text Editor, and by every other tool page here, so all pages stay the same.
 
-The Voucher Image Editor here saves designs in each person's own browser. AI drawing only works in the Claude version.
+The Voucher Image Editor here saves designs in each person's own browser. "Back up saved vouchers" in its ⋯ menu makes a file that can be restored on another computer. That file can hold uploaded fonts and photos, so never commit one to this public repo. AI drawing only works in the Claude version.
 
 When you change `assets/shell.css` or `assets/shell.js`, change the `?v=` number where they're loaded (hub `index.html`, every tool folder's `index.html`, and the Sales Data Converter's `index.html`) so browsers fetch the new copy straight away.
 

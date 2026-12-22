@@ -426,6 +426,106 @@ body.fx{font-family:var(--fx-font)}
   .canvasarea{min-height:0}
   .frame{width:100%}
 }
+
+/* ===== Select, type and arrange directly on the voucher ===== */
+.canvas-wrap{overflow:visible;background:transparent}
+.clip{position:relative;overflow:hidden;border-radius:4px;width:100%;aspect-ratio:var(--ar,2.5)}
+.clip.zoomed{overflow:auto;scrollbar-width:thin}
+.canvasarea.drop .clip{outline:3px dashed var(--fx-teal);outline-offset:4px}
+.overlay{position:absolute;inset:0;pointer-events:none;clip-path:inset(-58px)}
+.selbox .hd::after{content:"";position:absolute;inset:-9px}
+.selbox .rot::before{content:"";position:absolute;inset:-9px}
+.ined{position:absolute;z-index:7;height:auto!important;padding:2px 8px!important;border:2px solid var(--fx-teal)!important;border-radius:6px!important;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)!important;transform-origin:50% 50%}
+.tb{position:absolute;z-index:8;left:0;top:0;display:flex;align-items:center;gap:2px;padding:4px;border-radius:10px;background:var(--panel);border:1px solid var(--line-strong);box-shadow:0 8px 24px var(--shadow);line-height:1;width:max-content;color:var(--fg)}
+.tb.moving{opacity:0;pointer-events:none}
+.tb>button,.tb .menuwrap>button{width:32px;height:32px;border:0;border-radius:7px;background:transparent;color:var(--fg);display:grid;place-items:center;padding:0;flex:none}
+.tb>button:hover,.tb .menuwrap>button:hover{background:var(--ghost-hover)}
+.tb>button[aria-pressed="true"]{background:var(--sel);color:var(--red)}
+.tb>button.danger{color:var(--warn)}
+.tb label{flex-direction:row;align-items:center;gap:5px;padding:0 5px;font-size:11.5px;flex:none}
+.tb .num{position:relative;display:block}
+.tb .num i{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--muted);pointer-events:none}
+.tb input[type=number]{width:52px;height:30px;padding:0 16px 0 6px;border-radius:7px;font-size:13px;text-align:right;appearance:textfield;-moz-appearance:textfield}
+.tb input::-webkit-inner-spin-button,.tb input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+/* menus */
+.menuwrap{position:relative;display:inline-flex}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:210px;padding:6px;border-radius:10px;background:var(--panel);color:var(--fg);border:1px solid var(--line-strong);box-shadow:0 12px 30px var(--shadow);display:flex;flex-direction:column;gap:1px;line-height:1.3;animation:pop .16s ease}
+.menu.right{left:auto;right:0}
+.menu.up{top:auto;bottom:calc(100% + 6px)}
+.menu.pad{padding:14px;gap:12px;width:min(300px,calc(100vw - 40px))}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.menu>button{border:0;background:transparent;color:var(--fg);text-align:left;font:600 13px/1.3 var(--font);padding:9px 10px;border-radius:7px}
+.menu>button:hover,.menucheck:hover{background:var(--ghost-hover)}
+.menu>button:disabled{opacity:.45;cursor:not-allowed}
+.menucheck{flex-direction:row;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;font:600 13px/1.3 var(--font);color:var(--fg);cursor:pointer}
+.menucheck input{width:16px;height:16px;accent-color:var(--fx-teal);margin:0}
+/* bar above the voucher */
+.stagebar{position:relative;z-index:12}
+.expand.solid{background:var(--field);border:1px solid var(--line-strong);color:var(--fg);height:32px;font-weight:600}
+.expand.solid:hover{background:var(--fx-hover)}
+.expand.q{width:32px;padding:0;justify-content:center;border-radius:50%}
+.sizewrap{margin-left:auto}
+.stagebar #meta{font-variant-numeric:tabular-nums}
+.zoom{display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:8px;background:var(--field);height:32px;overflow:hidden}
+.zoom button{border:0;background:transparent;color:var(--fg);height:100%;min-width:30px;font:600 13px/1 var(--font);padding:0 6px}
+.zoom #zoomFit{min-width:48px;font-variant-numeric:tabular-nums}
+.zoom button:hover{background:var(--fx-hover)}
+.zoom button:disabled{opacity:.4;cursor:default}
+#bigbar{display:none}
+.stage.big #bigbar{display:flex}
+.stage.big .expand.solid,.stage.big .zoom{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.stage.big .zoom button{color:#fff}
+.stage.big .expand.solid:hover,.stage.big .zoom button:hover{background:rgba(255,255,255,.2)}
+.stage.big .menu{z-index:60}
+.stage.big #openLarge,.stage.big #openSafe,.stage.big .sizewrap{display:none}
+.belowbar{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:20px;flex:none}
+.belowbar .status{text-align:center}
+/* small ? beside a heading */
+.legendq{margin-left:8px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line-strong);background:transparent;color:var(--muted);font:700 11.5px/1 var(--font);padding:0;vertical-align:3px}
+.legendq:hover,.legendq[aria-expanded="true"]{color:var(--fg);background:var(--ghost-hover)}
+.dlg-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+.keys{display:grid;grid-template-columns:max-content 1fr;gap:9px 18px;margin:12px 0 0;font-size:13px}
+.keys dt{font-weight:700}.keys dd{margin:0;color:var(--muted)}
+.keys kbd{font:inherit;font-weight:600;color:var(--fg)}
+.frame{width:min(100%, calc(var(--avail, 300px) * var(--ar, 2.5)))}
+.tab{font-size:10.5px}
+.studio{grid-template-columns:minmax(0,1fr) 320px 88px}
+.tab{width:74px}
+/* Narrow windows and phones: voucher stays in view, its settings sit right under it, saved vouchers last */
+@media (max-width:1180px){
+  .app{height:auto;display:block}
+  .studio{display:flex;flex-direction:column;gap:0;align-items:stretch;padding:0 clamp(12px,3vw,28px) 12px}
+  .stage:not(.big){display:contents}
+  .stage:not(.big) .stagebar{order:1;padding:10px 0;z-index:14}
+  .stage:not(.big) .canvasarea{order:2;position:sticky;top:var(--fx-top-h);z-index:11;padding:10px 0 6px;background:var(--fx-bg);min-height:0;display:flex}
+  .studio>.tools{order:3;position:sticky;top:calc(var(--fx-top-h) + var(--ca-h,200px));z-index:10;flex-direction:row;justify-content:space-around;align-self:stretch;overflow:visible;padding:4px 6px;border-radius:14px 14px 0 0;border-bottom:0!important}
+  .studio>.rail{order:4;overflow:visible;border:1px solid var(--fx-line)!important;border-radius:0 0 14px 14px}
+  .stage:not(.big) .shelf{order:5;margin-top:14px;padding:10px 14px 4px;border:1px solid var(--fx-line);border-radius:14px;background:var(--stage)}
+  .stage:not(.big) .frame{width:min(100%, calc(38dvh * var(--ar, 2.5)))}
+  .tab{flex:1 1 0;width:auto;max-width:120px;height:52px}
+  .tab::before{left:20%;right:20%;top:auto;bottom:-4px;width:auto;height:3px;transform:scaleX(0)}
+  .tab[aria-selected="true"]::before{transform:scaleX(1)}
+  .belowbar{min-height:0}
+}
+@media (max-width:640px){
+  .fx-top{position:static}
+  .stage:not(.big) .canvasarea{top:0}
+  .studio>.tools{top:var(--ca-h,200px)}
+  .tbdock:not(:empty){width:100%;min-height:42px}
+  .tbdock .tb{position:static;width:100%;max-width:100%;justify-content:space-between;box-shadow:none}
+  .tbdock .tb label{padding:0 1px;gap:2px;font-size:10px}
+  .tbdock .tb input[type=number]{width:46px;padding:0 12px 0 2px;font-size:16px}
+  .tbdock .tb .num i{right:3px;font-size:11px}
+  .tbdock .tb{gap:0;padding:4px 2px}
+  #viewBtn span{display:none}
+  #viewBtn{padding:0 10px}
+  .stagebar{gap:6px}
+  .tbdock .tb>button,.tbdock .tb .menuwrap>button{width:29px}
+  .selbox .hd{width:14px;height:14px}
+  .top .actions{position:relative}
+  .top .actions .menuwrap{position:static}
+  .belowbar{position:relative;z-index:9}
+}
 </style>
 
 <div class="fx-shell">
@@ -452,7 +552,19 @@ body.fx{font-family:var(--fx-font)}
     <button class="btn ghost icon" id="undoBtn" type="button" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button class="btn ghost icon" id="redoBtn" type="button" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <span class="vline" aria-hidden="true" style="margin:0 4px"></span>
-    <button class="btn" id="assetsBtn" type="button">Brand assets</button>
+    <div class="menuwrap">
+      <button class="btn ghost icon" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More" title="More"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+      <div class="menu right" id="moreMenu" hidden>
+        <button type="button" id="saveAsNew">Save as a copy</button>
+        <button type="button" id="resetPos">Reset positions</button>
+        <hr>
+        <button type="button" id="assetsBtn">Brand assets and fonts</button>
+        <hr>
+        <button type="button" id="backupBtn">Back up saved vouchers</button>
+        <button type="button" id="restoreBtn">Restore from a backup file</button>
+      </div>
+      <input type="file" id="restoreFile" class="vh" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+    </div>
     <button class="btn" id="saveDesign" type="button">Save</button>
     <button class="btn primary" id="download" type="button" aria-label="Download PNG"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="label">Download PNG</span></button>
   </div>
@@ -462,62 +574,104 @@ body.fx{font-family:var(--fx-font)}
   <nav class="tools" role="tablist" aria-label="Editor sections" aria-orientation="vertical">
     <button type="button" class="tab" role="tab" id="tab-text" data-tab="text" aria-controls="panel-text" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg>Text</button>
     <button type="button" class="tab" role="tab" id="tab-stamp" data-tab="stamp" aria-controls="panel-stamp" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 2.1 3.1-.5 1 3 2.9 1.3-.7 3.1 1.7 2.6-2.4 2 .1 3.2-3.1.6-1.6 2.7-2.9-1.3L9.6 22 8 19.3l-3.1-.6.1-3.2-2.4-2 1.7-2.6-.7-3.1L6.5 6.6l1-3 3.1.5z"/></svg>Stamp</button>
-    <button type="button" class="tab" role="tab" id="tab-mascot" data-tab="mascot" aria-controls="panel-mascot" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="10" r="3.2"/><circle cx="16" cy="10" r="3.2"/><path d="M11.2 10h1.6"/><path d="M8 16.5c2.4 2 5.6 2 8 0"/></svg>Mascot</button>
-    <button type="button" class="tab" role="tab" id="tab-scene" data-tab="scene" aria-controls="panel-scene" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>Scene</button>
-    <button type="button" class="tab" role="tab" id="tab-brand" data-tab="brand" aria-controls="panel-brand" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="15" y="15" width="6" height="6"/></svg>Brand</button>
-    <button type="button" class="tab" role="tab" id="tab-size" data-tab="size" aria-controls="panel-size" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>Size</button>
+    <button type="button" class="tab" role="tab" id="tab-pics" data-tab="pics" aria-controls="panel-pics" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>Pictures</button>
+    <button type="button" class="tab" role="tab" id="tab-bg" data-tab="bg" aria-controls="panel-bg" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="15" y="15" width="6" height="6"/></svg>Background</button>
   </nav>
 
   <section class="stage" aria-label="Preview">
     <div class="stagebar">
-      <div class="viewbtns">
-        <button class="expand" id="viewSafe" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-          <span id="viewSafeLabel">Safe zone view</span>
-        </button>
-        <button class="expand" id="gridBtn" type="button" aria-pressed="false" title="Show middle guides for the 3 sections. Items snap to them when dragged close.">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M3 12h18M7.5 5v14M16.5 5v14" stroke-dasharray="2 2.5"/></svg>
-          <span>Grid</span>
-        </button>
-        <button class="expand" id="expand" type="button" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="expandIcon" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-          <span id="expandLabel">View larger</span>
-        </button>
+      <div class="menuwrap">
+        <button class="expand solid" id="viewBtn" type="button" aria-label="View" title="View" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span></button>
+        <div class="menu" id="viewMenu" hidden>
+          <label class="menucheck" for="guide"><input type="checkbox" id="guide"> Safe zone lines</label>
+          <label class="menucheck" for="gridChk"><input type="checkbox" id="gridChk"> Grid, with snapping</label>
+          <hr>
+          <button type="button" id="openSafe">Safe zone only</button>
+          <button type="button" id="openLarge">View larger</button>
+        </div>
+      </div>
+      <div class="zoom" id="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">&minus;</button>
+        <button type="button" id="zoomFit" title="Back to 100%">100%</button>
+        <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+      </div>
+      <button class="expand solid q" id="helpBtn" type="button" aria-haspopup="dialog" aria-label="How to edit" title="How to edit">?</button>
+      <div class="viewbtns" id="bigbar">
+        <button class="expand" id="viewSafe" type="button" aria-pressed="false"><span id="viewSafeLabel">Safe zone view</span></button>
+        <button class="expand" id="expand" type="button">Close</button>
       </div>
       <button class="btn small" id="downloadSafe" type="button" hidden>Download safe zone PNG</button>
-      <span class="meta" id="meta">2000 × 800 px · safe zone 800 px</span>
+      <div class="menuwrap sizewrap">
+        <button class="expand solid" id="sizeBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Change the voucher size"><span id="meta">2000 × 800 px</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="menu right pad" id="sizeMenu" hidden>
+          <div class="row two">
+            <label for="W">Width (px)<input type="number" id="W" min="400" max="6000" step="10"></label>
+            <label for="H">Height (px)<input type="number" id="H" min="200" max="4000" step="10"></label>
+          </div>
+          <label for="Srange">Safe zone width (px)
+            <div class="range">
+              <input type="range" id="Srange" min="100" max="2000" step="10" aria-label="Safe zone width slider">
+              <input type="number" id="S" min="100" max="6000" step="10" aria-label="Safe zone width">
+            </div>
+          </label>
+          <label class="toggle" for="cLink"><input type="checkbox" id="cLink"> Resize text with the safe zone</label>
+          <p class="status" id="cFit" role="status"></p>
+          <div class="resetwrap"><button class="btn ghost small" id="resetSize" type="button" aria-describedby="resetSizeNote">Change to default size</button><span class="hint" id="resetSizeNote">2000 × 800 px · 800 px safe zone</span></div>
+        </div>
+      </div>
     </div>
-    <div class="canvasarea">
+    <div class="canvasarea" id="canvasarea">
       <div class="frame">
         <div class="canvas-wrap" id="wrap">
-          <div class="layer" id="layer">
-            <canvas id="voucher" width="2000" height="800" role="img" aria-label="Voucher preview" aria-describedby="posHint" tabindex="0"></canvas>
-            <div class="safe" id="safe" hidden><span id="safeLabel">Safe zone 800px</span></div>
-            <div class="grid" id="grid" hidden aria-hidden="true"></div>
-            <div class="hl" id="hl" hidden></div>
+          <div class="clip" id="clip">
+            <div class="layer" id="layer">
+              <canvas id="voucher" width="2000" height="800" role="img" aria-label="Voucher preview" aria-describedby="posHint" tabindex="0"></canvas>
+              <div class="safe" id="safe" hidden><span id="safeLabel">Safe zone 800px</span></div>
+              <div class="grid" id="grid" hidden aria-hidden="true"></div>
+              <div class="hl" id="hl" hidden></div>
+            </div>
+          </div>
+          <div class="overlay" id="overlay">
             <div class="selbox" id="selbox" hidden>
               <span class="hd" data-h="nw" style="left:-7px;top:-7px;cursor:nwse-resize"></span>
               <span class="hd" data-h="ne" style="right:-7px;top:-7px;cursor:nesw-resize"></span>
               <span class="hd" data-h="sw" style="left:-7px;bottom:-7px;cursor:nesw-resize"></span>
               <span class="hd" data-h="se" style="right:-7px;bottom:-7px;cursor:nwse-resize"></span>
               <span class="rot" data-h="rot" title="Drag to rotate"></span>
-              <button type="button" class="seldel" id="selDel" aria-label="Remove this illustration" title="Remove this illustration" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
             </div>
+          </div>
+          <input type="text" id="ined" class="ined" autocomplete="off" spellcheck="false" hidden>
+          <div class="tb" id="tb" role="toolbar" aria-label="Selected item" hidden>
+            <button type="button" id="tbEdit" aria-label="Edit text" title="Edit text"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+            <label title="Size">Size<span class="num"><input type="number" id="tbSize" step="5" inputmode="numeric" aria-label="Size in percent"><i>%</i></span></label>
+            <label title="Angle" id="tbAngWrap">Angle<span class="num"><input type="number" id="tbAng" min="-180" max="180" step="5" aria-label="Angle in degrees"><i>°</i></span></label>
+            <label title="Visibility: lower is more see-through" id="tbOpWrap">Visible<span class="num"><input type="number" id="tbOp" min="0" max="100" step="5" inputmode="numeric" aria-label="Visibility in percent"><i>%</i></span></label>
+            <button type="button" id="tbFlip" aria-pressed="false" aria-label="Flip" title="Flip left to right"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M9 7L3 17h6z"/><path d="M15 7l6 10h-6z"/></svg></button>
+            <div class="menuwrap">
+              <button type="button" id="tbMore" aria-haspopup="true" aria-expanded="false" aria-label="More for this item" title="More for this item"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+              <div class="menu right" id="tbMenu" hidden>
+                <button type="button" id="tbDup">Duplicate</button>
+                <button type="button" id="tbFwd">Bring forward</button>
+                <button type="button" id="tbBack">Send back</button>
+                <button type="button" id="tbGroup">Ungroup text</button>
+                <button type="button" id="tbReset">Reset this item</button>
+              </div>
+            </div>
+            <button type="button" id="tbDel" class="danger" aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
           </div>
         </div>
       </div>
-      <div class="poshint">
-        <p class="hint" id="posHint">Click the headline, script, stamp, mascot or an illustration to select it. Drag to move, pull a corner to resize, turn the round handle to rotate. <span id="undoHint"></span></p>
-        <button class="btn ghost small" id="resetPos" type="button">Reset positions</button>
+      <p class="vh" id="posHint">Click anything on the voucher to select it. Drag to move, pull a corner to resize. Press Enter to select the text, then use the arrow keys to move it.</p>
+      <div class="belowbar" id="belowbar">
+        <div class="tbdock" id="tbdock"></div>
+        <p class="status" id="dlStatus" role="status"></p>
       </div>
-      <p class="status" id="dlStatus" role="status"></p>
     </div>
 
     <section class="shelf" aria-label="Saved vouchers">
       <div class="shelfhead">
         <h2>Saved vouchers</h2>
         <button class="btn ghost small" id="newDesign" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New voucher</button>
-        <button class="btn ghost small" id="saveAsNew" type="button">Save as a copy</button>
       </div>
       <div class="dwrap"><ul class="dlist" id="dlist" aria-label="Saved vouchers"></ul></div>
       <p class="dempty" id="dempty">No saved vouchers yet. Press Save at the top. Downloads are saved too.</p>
@@ -577,15 +731,7 @@ body.fx{font-family:var(--fx-font)}
           </label>
         </div>
       </details>
-      <div class="row two" hidden>
-        <label for="scrSize">Script size
-          <div class="range"><input type="range" id="scrSize" min="40" max="250" step="5"><output id="scrSizeOut" for="scrSize" class="meta">100%</output></div>
-        </label>
-        <label for="scrAngle">Script angle
-          <div class="range"><input type="range" id="scrAngle" min="-180" max="180" step="1"><output id="scrAngleOut" for="scrAngle" class="meta">-6°</output></div>
-        </label>
-      </div>
-      <p class="hint">Empty fields are hidden. Click the headline or script on the preview to move, resize or rotate it.</p>
+      <p class="hint">Empty fields are hidden. Double-click any text on the voucher to type there. To move one line on its own, click the text, press the three dots and choose "Ungroup text".</p>
     </fieldset>
     </section>
 
@@ -642,29 +788,24 @@ body.fx{font-family:var(--fx-font)}
         </select>
       </label>
       <p class="hint" id="stampNote"></p>
-      <div class="row two" hidden>
-        <label for="sSize">Stamp size
-          <div class="range"><input type="range" id="sSize" min="30" max="300" step="5"><output id="sSizeOut" for="sSize" class="meta">100%</output></div>
-        </label>
-        <label for="sAngle">Stamp angle
-          <div class="range"><input type="range" id="sAngle" min="-180" max="180" step="1"><output id="sAngleOut" for="sAngle" class="meta">-12°</output></div>
-        </label>
-      </div>
       <datalist id="stampList"><option value="LIMITED"></option><option value="BEST DEAL"></option><option value="TOP PICK"></option><option value="LAST 3 DAYS"></option><option value="1 DAY ONLY"></option><option value="HOT"></option><option value="WOW!"></option><option value="NEW"></option><option value="HOT DEAL"></option><option value="TODAY ONLY"></option><option value="EXCLUSIVE"></option></datalist>
-      <p class="hint">Choose "No stamp" to leave it off. The official seal and logogram need no text. Click the stamp on the preview to move, resize or rotate it.</p>
+      <p class="hint">Choose "No stamp" to leave it off. The official seal and logogram need no text. Click the stamp on the voucher to move, resize or rotate it.</p>
     </fieldset>
     </section>
 
-    <section class="tabpanel" id="panel-mascot" role="tabpanel" aria-labelledby="tab-mascot" hidden>
+    <section class="tabpanel" id="panel-pics" role="tabpanel" aria-labelledby="tab-pics" hidden>
+    <fieldset>
+      <legend>Pictures</legend>
+      <label class="addtile" id="photoTile" for="photoFile">
+        <span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span><strong>Add a photo</strong><small>Place it anywhere. You can also drop photos on the voucher.</small></span>
+        <input type="file" id="photoFile" class="vh" multiple accept=".png,.webp,.jpg,.jpeg,.svg,image/png,image/webp,image/jpeg,image/svg+xml">
+      </label>
+      <p class="status" id="photoStatus" role="status"></p>
+    </fieldset>
     <fieldset>
       <legend>Mascot</legend>
       <label class="toggle" for="mShow"><input type="checkbox" id="mShow"> Show mascot on the voucher</label>
-      <label for="mOpacity" id="mOpacityWrap">Mascot visibility
-        <div class="range"><input type="range" id="mOpacity" min="10" max="100" step="5"><output id="mOpacityOut" for="mOpacity" class="meta">100%</output></div>
-      </label>
-      <label for="mFade" id="mFadeWrap" hidden>Mascot visibility (faded placement)
-        <div class="range"><input type="range" id="mFade" min="5" max="60" step="1"><output id="mFadeOut" for="mFade" class="meta">14%</output></div>
-      </label>
       <div class="carousel" id="mCarousel">
         <button class="nav" id="mPrev" type="button" aria-label="Previous mascot"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
         <ul class="mlist" id="mascots" aria-label="Mascots"></ul>
@@ -725,18 +866,8 @@ body.fx{font-family:var(--fx-font)}
         <label for="mProp" id="mPropWrap">Takeaway item
           <select id="mProp"><option value="bag">Paper bag</option><option value="box">Food box</option><option value="cup">Drink cup</option></select>
         </label>
-        <div class="stack" id="mSizeWrap">
-          <label for="mSize">Mascot size
-            <div class="range"><input type="range" id="mSize" min="30" max="250" step="5"><output id="mSizeOut" for="mSize" class="meta">100%</output></div>
-          </label>
-          <label for="mAngle">Mascot angle
-            <div class="range"><input type="range" id="mAngle" min="-180" max="180" step="1"><output id="mAngleOut" for="mAngle" class="meta">0°</output></div>
-          </label>
-          <button class="btn ghost small" id="mSizeReset" type="button" style="align-self:flex-start">Reset size and angle</button>
-        </div>
-        <details class="more" id="more-mascot"><summary>Effects and more</summary>
+        <details class="more" id="more-mascot"><summary>Mascot effects</summary>
           <div class="stack">
-            <label class="toggle" for="mFlip"><input type="checkbox" id="mFlip"> Flip horizontally</label>
             <label class="toggle" for="mBack"><input type="checkbox" id="mBack"> Circle behind mascot</label>
             <label class="toggle" for="mShadow"><input type="checkbox" id="mShadow"> Soft shadow</label>
             <label class="toggle" for="mSticker"><input type="checkbox" id="mSticker"> Sticker outline</label>
@@ -761,65 +892,16 @@ body.fx{font-family:var(--fx-font)}
         </div>
       </details>
     </fieldset>
-    </section>
-
-    <section class="tabpanel" id="panel-scene" role="tabpanel" aria-labelledby="tab-scene" hidden>
-    <fieldset>
-      <legend>Background pattern</legend>
-      <div class="pattiles" id="bgPats" role="group" aria-label="Background patterns"></div>
-      <div class="stack">
-        <label for="bgPatAmt">Strength
-          <div class="range"><input type="range" id="bgPatAmt" min="0" max="100" step="5"><output id="bgPatAmtOut" for="bgPatAmt" class="meta">35%</output></div>
-        </label>
-        <label for="bgPatColor">Colour
-          <select id="bgPatColor">
-            <option value="auto">Auto</option>
-            <option value="cream">Crispy Creme</option>
-            <option value="red">Yummy Red</option>
-            <option value="teal">Tasty Teal</option>
-            <option value="pepper">Pepper Gray</option>
-            <option value="white">White</option>
-          </select>
-        </label>
-      </div>
-      <p class="hint">Drawn on the background colour, under the mascot, illustrations and checker strips. Keep it soft so the deal stays easy to read.</p>
-    </fieldset>
-    <fieldset>
-      <legend>Seasonal kits</legend>
-      <div class="chips" id="kits" role="group" aria-label="Seasonal kits"></div>
-      <p class="status" id="kitStatus" role="status"></p>
-      <p class="hint">Sets the colours, pattern and a matching illustration. Text and mascot stay.</p>
-    </fieldset>
     <fieldset>
       <legend>Illustration</legend>
       <div class="chips" id="themes" role="group" aria-label="Illustration themes"></div>
       <button class="link" id="showHiddenThemes" type="button" hidden></button>
-      <details class="more" id="more-illusxf"><summary>Size, angle and position</summary>
-        <div class="stack">
-          <div class="row two">
-            <label for="iLSize">Left size
-              <div class="range"><input type="range" id="iLSize" min="20" max="300" step="5"><output id="iLSizeOut" for="iLSize" class="meta">100%</output></div>
-            </label>
-            <label for="iLAngle">Left angle
-              <div class="range"><input type="range" id="iLAngle" min="-180" max="180" step="1"><output id="iLAngleOut" for="iLAngle" class="meta">0°</output></div>
-            </label>
-            <label for="iRSize">Right size
-              <div class="range"><input type="range" id="iRSize" min="20" max="300" step="5"><output id="iRSizeOut" for="iRSize" class="meta">100%</output></div>
-            </label>
-            <label for="iRAngle">Right angle
-              <div class="range"><input type="range" id="iRAngle" min="-180" max="180" step="1"><output id="iRAngleOut" for="iRAngle" class="meta">0°</output></div>
-            </label>
-          </div>
-          <div class="row two">
-            <label class="toggle" for="iLShow"><input type="checkbox" id="iLShow"> Show left</label>
-            <label class="toggle" for="iRShow"><input type="checkbox" id="iRShow"> Show right</label>
-          </div>
-          <p class="hint">Or click an illustration on the preview: drag to move, pull a corner to resize, turn the round handle to rotate, press Delete to remove that side.</p>
-          <button class="btn ghost small" id="resetIllus" type="button" style="align-self:flex-start">Reset illustrations</button>
-        </div>
-      </details>
+      <div class="row two" id="illusSides">
+        <label class="toggle" for="iLShow"><input type="checkbox" id="iLShow"> Show left</label>
+        <label class="toggle" for="iRShow"><input type="checkbox" id="iRShow"> Show right</label>
+      </div>
       <p class="status" id="illusStatus" role="status"></p>
-      <details class="more" id="more-upload"><summary>Upload illustrations or food photos</summary>
+      <details class="more" id="more-upload"><summary>Upload your own for the two sides</summary>
         <div class="stack">
       <label class="addtile" id="illusTile" for="illusFile">
         <span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -848,7 +930,8 @@ body.fx{font-family:var(--fx-font)}
     </fieldset>
     </section>
 
-    <section class="tabpanel" id="panel-brand" role="tabpanel" aria-labelledby="tab-brand" hidden>
+
+    <section class="tabpanel" id="panel-bg" role="tabpanel" aria-labelledby="tab-bg" hidden>
     <fieldset>
       <legend>Colours</legend>
       <div class="colorgrid" id="colors"></div>
@@ -858,7 +941,34 @@ body.fx{font-family:var(--fx-font)}
       <p class="hint">Picking a background sets matching colours. Foodle CI palette only.</p>
     </fieldset>
     <fieldset>
-      <legend>Logo &amp; pattern</legend>
+      <legend>Background pattern</legend>
+      <div class="pattiles" id="bgPats" role="group" aria-label="Background patterns"></div>
+      <button class="link" id="patAll" type="button" aria-expanded="false">Show all patterns</button>
+      <div class="stack">
+        <label for="bgPatAmt">Strength
+          <div class="range"><input type="range" id="bgPatAmt" min="0" max="100" step="5"><output id="bgPatAmtOut" for="bgPatAmt" class="meta">35%</output></div>
+        </label>
+        <label for="bgPatColor">Colour
+          <select id="bgPatColor">
+            <option value="auto">Auto</option>
+            <option value="cream">Crispy Creme</option>
+            <option value="red">Yummy Red</option>
+            <option value="teal">Tasty Teal</option>
+            <option value="pepper">Pepper Gray</option>
+            <option value="white">White</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Drawn on the background colour, under the mascot, illustrations and checker strips. Keep it soft so the deal stays easy to read.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Seasonal kits</legend>
+      <div class="chips" id="kits" role="group" aria-label="Seasonal kits"></div>
+      <p class="status" id="kitStatus" role="status"></p>
+      <p class="hint">Sets the colours, pattern and a matching illustration. Text and mascot stay.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Logo &amp; checker</legend>
       <div class="row two">
         <label for="logoPos">Logo
           <select id="logoPos">
@@ -871,7 +981,7 @@ body.fx{font-family:var(--fx-font)}
             <option value="off">No logo</option>
           </select>
         </label>
-        <label for="pattern">Pattern
+        <label for="pattern">Checker or band
           <select id="pattern">
             <option value="checkL">Checker strip, left</option>
             <option value="checkR">Checker strip, right</option>
@@ -885,7 +995,7 @@ body.fx{font-family:var(--fx-font)}
           </select>
         </label>
       </div>
-      <details class="more" id="more-logo"><summary>More logo and pattern options</summary>
+      <details class="more" id="more-logo"><summary>More logo and checker options</summary>
         <div class="stack">
           <label for="logoVariant">Logo version
           <select id="logoVariant">
@@ -894,73 +1004,23 @@ body.fx{font-family:var(--fx-font)}
             <option value="creme">Crispy Creme</option>
           </select>
           </label>
-          <label for="logoSize">Logo size
-            <div class="range"><input type="range" id="logoSize" min="60" max="160" step="5"><output id="logoSizeOut" for="logoSize" class="meta">100%</output></div>
-          </label>
           <label class="toggle" for="logoMark"><input type="checkbox" id="logoMark"> Checker mark beside the logo</label>
-          <label for="chkColor">Pattern colour
+          <label for="chkColor">Checker colour
           <select id="chkColor">
             <option value="auto">Auto (by background)</option>
             <option value="red">Yummy Red</option>
             <option value="teal">Tasty Teal</option>
           </select>
           </label>
-          <label for="chkSize">Pattern square size
+          <label for="chkSize">Checker square size
             <div class="range"><input type="range" id="chkSize" min="20" max="80" step="2"><output id="chkSizeOut" for="chkSize" class="meta">40px</output></div>
           </label>
           <p class="hint">The logo keeps a clear space of one smile height and is never boxed, outlined or given effects (CI 1.4, 1.5).</p>
         </div>
       </details>
     </fieldset>
-    <fieldset>
-      <legend>Font</legend>
-      <label for="fontChoice">Typeface
-        <select id="fontChoice">
-          <option value="rubik">Rubik (stand-in for Core Sans M)</option>
-          <option value="custom" id="fontCustomOpt" hidden disabled>Core Sans M (uploaded)</option>
-        </select>
-      </label>
-      <details class="more" id="more-font"><summary>More font options</summary>
-        <div class="stack">
-          <label for="textFont">Small print
-            <select id="textFont">
-              <option value="main">Same typeface, Regular</option>
-              <option value="montserrat">Montserrat (CI alternative)</option>
-            </select>
-          </label>
-          <p class="hint">Headline 85 Heavy, voucher name and detail 55 Medium, validity and small print 45 Regular, script accent Damion Script.</p>
-        </div>
-      </details>
-      <p class="hint">Upload the Core Sans M files once under Brand assets, at the top of the page.</p>
-    </fieldset>
     </section>
 
-    <section class="tabpanel" id="panel-size" role="tabpanel" aria-labelledby="tab-size" hidden>
-    <fieldset>
-      <legend>Size</legend>
-      <div class="row two">
-        <label for="W">Width (px)<input type="number" id="W" min="400" max="6000" step="10"></label>
-        <label for="H">Height (px)<input type="number" id="H" min="200" max="4000" step="10"></label>
-      </div>
-      <label for="Srange">Safe zone width (px)
-        <div class="range">
-          <input type="range" id="Srange" min="100" max="2000" step="10" aria-label="Safe zone width slider">
-          <input type="number" id="S" min="100" max="6000" step="10" aria-label="Safe zone width">
-        </div>
-      </label>
-      <label for="cScale">Middle content size
-        <div class="range"><input type="range" id="cScale" min="40" max="250" step="5"><output id="cScaleOut" for="cScale" class="meta">100%</output></div>
-      </label>
-      <p class="status" id="cFit" role="status"></p>
-      <details class="more" id="more-size"><summary>More size options</summary>
-        <div class="stack">
-          <label class="toggle" for="cLink"><input type="checkbox" id="cLink"> Resize content with the safe zone</label>
-          <label class="toggle" for="guide"><input type="checkbox" id="guide"> Show safe zone in preview</label>
-          <div class="resetwrap"><button class="btn ghost small" id="resetSize" type="button" aria-describedby="resetSizeNote">Change to default size</button><span class="hint" id="resetSizeNote">2000 × 800 px · 800 px safe zone</span></div>
-        </div>
-      </details>
-    </fieldset>
-    </section>
   </form>
 
   <dialog class="dlg dlg-wide" id="mAllDlg" aria-labelledby="mAllTitle">
@@ -975,20 +1035,62 @@ body.fx{font-family:var(--fx-font)}
       <li>It stays in this browser on this device. Colleagues on other devices can't see it.</li>
       <li>If you clear this browser's data, the saved voucher is deleted.</li>
     </ul>
-    <p style="margin-top:10px;font-weight:400">Download the PNG to keep or share a copy.</p></div>
+    <p style="margin-top:10px;font-weight:400">Download the PNG to keep or share a copy. To move saved vouchers to another computer, use Back up saved vouchers in the ⋯ menu.</p></div>
     <form method="dialog" class="note-ok"><button class="btn primary" type="submit" autofocus>OK, got it</button></form>
   </dialog>
+  <dialog class="dlg" id="leaveDlg" aria-labelledby="leaveTitle" aria-describedby="leaveBody">
+    <div class="dlg-head"><h2 id="leaveTitle">Save this voucher first?</h2></div>
+    <p id="leaveBody" style="margin:0">It has changes that are not saved. If you don't save, they are gone for good.</p>
+    <div class="dlg-acts">
+      <button class="btn ghost" type="button" id="leaveCancel">Cancel</button>
+      <button class="btn ghost danger" type="button" id="leaveDrop">Don't save</button>
+      <button class="btn primary" type="button" id="leaveSave">Save, then continue</button>
+    </div>
+  </dialog>
+  <dialog class="dlg" id="helpDlg" aria-labelledby="helpTitle">
+    <div class="dlg-head"><h2 id="helpTitle">How to edit</h2><button class="btn ghost small" id="helpClose" type="button">Close</button></div>
+    <dl class="keys">
+      <dt>Select</dt><dd>Click anything on the voucher</dd>
+      <dt>Move</dt><dd>Drag, or use the arrow keys. Hold Shift for bigger steps</dd>
+      <dt>Resize</dt><dd>Pull a corner, or press + and &minus;</dd>
+      <dt>Rotate</dt><dd>Turn the round handle, or press [ and ]. Hold Shift to rotate in steps</dd>
+      <dt>Type</dt><dd>Double-click the text. Enter to finish, Esc to cancel</dd>
+      <dt>Delete</dt><dd>Delete or Backspace</dd>
+      <dt>Copy, paste</dt><dd><kbd data-mod>Ctrl</kbd> C, <kbd data-mod>Ctrl</kbd> V</dd>
+      <dt>Duplicate</dt><dd><kbd data-mod>Ctrl</kbd> D</dd>
+      <dt>Forward, back</dt><dd><kbd data-mod>Ctrl</kbd> ] and <kbd data-mod>Ctrl</kbd> [</dd>
+      <dt>Undo, redo</dt><dd><kbd data-mod>Ctrl</kbd> Z, <kbd data-mod>Ctrl</kbd> Shift Z</dd>
+      <dt>Zoom</dt><dd><kbd data-mod>Ctrl</kbd> and scroll. Drag an empty spot to look around</dd>
+      <dt>Add a photo</dt><dd>Drop it on the voucher, or paste it</dd>
+      <dt>Save</dt><dd><kbd data-mod>Ctrl</kbd> S</dd>
+    </dl>
+  </dialog>
   <dialog class="dlg" id="assetsDlg" aria-labelledby="assetsTitle">
-    <div class="dlg-head"><h2 id="assetsTitle">Brand assets</h2><button class="btn ghost small" id="assetsClose" type="button">Close</button></div>
-    <p class="hint">One-time setup. Files are stored in this Studio and used for every voucher.</p>
+    <div class="dlg-head"><h2 id="assetsTitle">Brand assets and fonts</h2><button class="btn ghost small" id="assetsClose" type="button">Close</button></div>
+    <p class="hint">One-time setup. Files are kept in this browser and used for every voucher.</p>
     <section class="dlg-sec">
-      <h3>Core Sans M font files</h3>
+      <h3>Fonts</h3>
+      <p class="hint">Upload the three Core Sans M files once.</p>
       <div class="fontrow">
         <span class="btn ghost small filebtn">85 Heavy<input type="file" id="fontHeavy" accept=".otf,.ttf,.woff,.woff2" aria-label="Upload Core Sans M 85 Heavy"></span>
         <span class="btn ghost small filebtn">55 Medium<input type="file" id="fontMedium" accept=".otf,.ttf,.woff,.woff2" aria-label="Upload Core Sans M 55 Medium"></span>
         <span class="btn ghost small filebtn">45 Regular<input type="file" id="fontRegular" accept=".otf,.ttf,.woff,.woff2" aria-label="Upload Core Sans M 45 Regular"></span>
       </div>
       <p class="hint" id="fontSlots"></p>
+      <div class="row two">
+      <label for="fontChoice">Typeface
+        <select id="fontChoice">
+          <option value="rubik">Rubik (stand-in for Core Sans M)</option>
+          <option value="custom" id="fontCustomOpt" hidden disabled>Core Sans M (uploaded)</option>
+        </select>
+      </label>
+          <label for="textFont">Small print
+            <select id="textFont">
+              <option value="main">Same typeface, Regular</option>
+              <option value="montserrat">Montserrat (CI alternative)</option>
+            </select>
+          </label>
+      </div>
       <button class="btn ghost small" id="fontReset" type="button" hidden>Use Rubik instead</button>
       <p class="status" id="fontStatus" role="status"></p>
     </section>
@@ -1007,7 +1109,7 @@ body.fx{font-family:var(--fx-font)}
 <footer class="fx-foot vie-foot" id="fx-foot"></footer>
 </div></div>
 
-<script src="local-shim.js?v=2"></script>
+<script src="local-shim.js?v=3"></script>
 <script>
 (() => {
 /* Foodle CI palette (Brand Guidelines 1.3) */
@@ -1237,8 +1339,14 @@ function renderKits(){
   });
 }
 
+/* New vouchers start valid until the end of next month, never in the past */
+function defaultValidity(){
+  const n = new Date(), d = new Date(n.getFullYear(), n.getMonth() + 2, 0);
+  return `VALID TILL ${d.getDate()} ${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]} ${d.getFullYear()}`;
+}
+const OLD_VALIDITY = 'VALID TILL 30 NOV 2026';
 const DEFAULTS = {
-  name:'KOL SPECIAL VOUCHER', prefix:'RM', main:'20', suffix:'OFF', detail:'MIN. SPEND RM50', validity:'VALID TILL 30 NOV 2026', strike:'', stamp:'', stampStyle:'dashed', stampRing:'FOODLE · KOL EXCLUSIVE', stampCorner:'szTR', sAngle:-12, sSize:100, fontChoice:'rubik', textFont:'main', script:'Just for you!', scrSize:100, scrAngle:-6, scrOffX:0, scrOffY:0, tc:'*T&Cs apply. Redeem in the Foodle app.', logoPos:'tr', logoVariant:'auto', logoSize:100, logoMark:false, pattern:'checkL', chkColor:'auto', chkSize:40, cScale:100, cLink:true, hStyle:'extrude', tOffX:0, tOffY:0, mOffX:0, mOffY:0, sOffX:0, sOffY:0,
+  name:'KOL SPECIAL VOUCHER', prefix:'RM', main:'20', suffix:'OFF', detail:'MIN. SPEND RM50', validity:defaultValidity(), strike:'', stamp:'', stampStyle:'dashed', stampRing:'FOODLE · KOL EXCLUSIVE', stampCorner:'szTR', sAngle:-12, sSize:100, fontChoice:'rubik', textFont:'main', script:'Just for you!', scrSize:100, scrAngle:-6, scrOffX:0, scrOffY:0, tc:'*T&Cs apply. Redeem in the Foodle app.', logoPos:'tr', logoVariant:'auto', logoSize:100, logoMark:false, pattern:'checkL', chkColor:'auto', chkSize:40, cScale:100, cLink:true, hStyle:'extrude', tOffX:0, tOffY:0, mOffX:0, mOffY:0, sOffX:0, sOffY:0,
   bg:C.red, a1:C.cream, a2:C.teal, text:C.cream, W:2000, H:800, S:800, guide:true, themeId:'none', preset:'rm',
   mascotId:'first', mPos:'peekL', lineColor:'auto', mSize:100, mFlip:false, mBack:true, mShadow:true,
   mAngle:0, mProp:'bag', mSticker:false, mBurst:false, mConfetti:false, mPattern:false, mBubble:false, mBubbleText:'Yay! Just for you!',
@@ -1248,7 +1356,8 @@ const DEFAULTS = {
 const state = { ...DEFAULTS };
 try { const d = JSON.parse(localStorage.getItem('voucher-studio-draft') || 'null'); if (d && typeof d === 'object') Object.assign(state, d); } catch (e) {}
 migrateState(state);
-
+// an unsaved draft that still carries the old starting date gets the new one; saved vouchers keep theirs
+try { const c = JSON.parse(localStorage.getItem('voucher-studio-current') || 'null'); if (!(c && c.id) && state.validity === OLD_VALIDITY) state.validity = DEFAULTS.validity; } catch (e) {}
 if (state.mPos === 'badge') state.mPos = 'badgeBR';
 let saved = [];
 let generated = null;
@@ -1260,21 +1369,19 @@ const canvas = $('voucher'), ctx = canvas.getContext('2d');
 const TEXT_KEYS = ['name','strike','prefix','main','suffix','detail','validity','script','tc','stamp'];
 function syncForm(){
   $('iLShow').checked = !state.iLHidden; $('iRShow').checked = !state.iRHidden;
-  ['iLSize','iRSize'].forEach(k => { $(k).value = state[k] == null ? 100 : state[k]; $(k + 'Out').textContent = $(k).value + '%'; }); ['iLAngle','iRAngle'].forEach(k => { $(k).value = state[k] || 0; $(k + 'Out').textContent = $(k).value + '°'; });
-  $('mShow').checked = state.mShow !== false; $('mOpacity').value = state.mOpacity == null ? 100 : state.mOpacity; $('mOpacityOut').textContent = $('mOpacity').value + '%'; $('mFade').value = state.mFade == null ? 14 : state.mFade; $('mFadeOut').textContent = $('mFade').value + '%'; mShowVis();
+  $('mShow').checked = state.mShow !== false; mShowVis();
   $('bgPatAmt').value = state.bgPatAmt == null ? 35 : state.bgPatAmt; $('bgPatAmtOut').textContent = $('bgPatAmt').value + '%'; $('bgPatColor').value = state.bgPatColor || 'auto'; renderBgPats(true);
   TEXT_KEYS.forEach(k => $(k).value = state[k]);
-  applyFontChoice(); $('preset').value = state.preset || ''; $('hStyle').value = state.hStyle || 'plain'; $('stampStyle').value = state.stampStyle || 'dashed'; $('stampRing').value = state.stampRing || ''; $('stampCorner').value = state.stampCorner || 'szTR'; stampOptVis(); $('sAngle').value = state.sAngle; $('sAngleOut').textContent = state.sAngle + '°'; $('sSize').value = state.sSize; $('sSizeOut').textContent = state.sSize + '%';
+  applyFontChoice(); $('preset').value = state.preset || ''; $('hStyle').value = state.hStyle || 'plain'; $('stampStyle').value = state.stampStyle || 'dashed'; $('stampRing').value = state.stampRing || ''; $('stampCorner').value = state.stampCorner || 'szTR'; stampOptVis();
   $('W').value = state.W; $('H').value = state.H; $('S').value = state.S;
   $('Srange').max = state.W; $('Srange').value = state.S;
   $('guide').checked = state.guide;
-  $('scrSize').value = state.scrSize || 100; $('scrSizeOut').textContent = (state.scrSize || 100) + '%'; $('scrAngle').value = state.scrAngle != null ? state.scrAngle : -6; $('scrAngleOut').textContent = (state.scrAngle != null ? state.scrAngle : -6) + '°';
-  $('logoPos').value = state.logoPos || 'tr'; $('logoVariant').value = state.logoVariant || 'auto'; $('logoSize').value = state.logoSize || 100; $('logoSizeOut').textContent = (state.logoSize || 100) + '%'; $('logoMark').checked = !!state.logoMark;
+  $('logoPos').value = state.logoPos || 'tr'; $('logoVariant').value = state.logoVariant || 'auto'; $('logoMark').checked = !!state.logoMark;
   $('pattern').value = state.pattern || 'none'; $('chkColor').value = state.chkColor || 'auto'; $('chkSize').value = state.chkSize || 40; $('chkSizeOut').textContent = (state.chkSize || 40) + 'px';
-  $('cScale').value = state.cScale; $('cScaleOut').textContent = state.cScale + '%'; $('cLink').checked = state.cLink !== false;
-  $('mPos').value = state.mPos; $('mSize').value = state.mSize; $('mSizeOut').textContent = state.mSize + '%';
-  $('mFlip').checked = state.mFlip; $('mBack').checked = state.mBack; $('mShadow').checked = state.mShadow;
-  $('lineColor').value = state.lineColor || 'auto'; $('mAngle').value = state.mAngle; $('mAngleOut').textContent = state.mAngle + '°'; $('mProp').value = state.mProp;
+  $('cLink').checked = state.cLink !== false;
+  $('mPos').value = state.mPos;
+  $('mBack').checked = state.mBack; $('mShadow').checked = state.mShadow;
+  $('lineColor').value = state.lineColor || 'auto'; $('mProp').value = state.mProp;
   ['mSticker','mBurst','mConfetti','mPattern','mBubble'].forEach(k => $(k).checked = !!state[k]);
   $('mBubbleText').value = state.mBubbleText; mascotOptVis();
   renderColors();
@@ -1283,12 +1390,9 @@ function mascotOptVis(){ $('mPropWrap').hidden = !/^pop/.test(state.mPos); $('mB
 $('mPos').addEventListener('change', e => { state.mPos = e.target.value; mascotOptVis(); schedule(); });
 $('mProp').addEventListener('change', e => { state.mProp = e.target.value; schedule(); });
 $('lineColor').addEventListener('change', e => { state.lineColor = e.target.value; renderMascots(); schedule(); });
-$('mAngle').addEventListener('input', e => { state.mAngle = clampInt(e.target.value, -180, 180, 0); $('mAngleOut').textContent = state.mAngle + '°'; schedule(); });
 ['mSticker','mBurst','mConfetti','mPattern','mBubble'].forEach(k => $(k).addEventListener('change', e => { state[k] = e.target.checked; mascotOptVis(); schedule(); }));
 $('mBubbleText').addEventListener('input', e => { state.mBubbleText = e.target.value; schedule(); });
-$('mSizeReset').addEventListener('click', () => { state.mSize = 100; state.mAngle = 0; $('mSize').value = 100; $('mSizeOut').textContent = '100%'; $('mAngle').value = 0; $('mAngleOut').textContent = '0°'; schedule(); });
-$('mSize').addEventListener('input', e => { state.mSize = clampInt(e.target.value, 30, 250, 100); $('mSizeOut').textContent = state.mSize + '%'; schedule(); });
-['mFlip','mBack','mShadow'].forEach(k => $(k).addEventListener('change', e => { state[k] = e.target.checked; schedule(); }));
+['mBack','mShadow'].forEach(k => $(k).addEventListener('change', e => { state[k] = e.target.checked; schedule(); }));
 TEXT_KEYS.forEach(k => $(k).addEventListener('input', e => {
   state[k] = e.target.value;
   if (['strike','prefix','main','suffix','detail'].includes(k)) { state.preset = ''; $('preset').value = ''; }
@@ -1299,23 +1403,16 @@ function stampOptVis(){
   const st = state.stampStyle || 'dashed';
   const off = st === 'none'; $('stamp').closest('label').hidden = off;
   $('stampRingWrap').hidden = off || st !== 'ring'; $('stampCornerWrap').hidden = off || st !== 'sash';
-  $('stampNote').textContent = off ? 'No stamp on this voucher. Pick a design to add one.' : st === 'ciseal' ? 'Official CI seal artwork. Stamp text is not used; size, angle and dragging still work.' : st === 'logogram' ? 'Official Foodie logogram, coloured by background as in CI 1.6. Stamp text is not used.' : st === 'sash' ? 'The sash stays in its corner, so angle and dragging do not apply.' : st === 'glasses' ? 'Two words go one in each lens. One word gets a star in the right lens.' : st === 'countdown' ? 'Numbers in the text are highlighted.' : st === 'hang' ? 'The first word is large; the rest goes underneath in small text.' : '';
+  $('stampNote').textContent = off ? 'No stamp on this voucher. Pick a design to add one.' : st === 'ciseal' ? 'Official CI seal artwork. Stamp text is not used.' : st === 'logogram' ? 'Official Foodie logogram, coloured by background as in CI 1.6. Stamp text is not used.' : st === 'sash' ? 'The sash stays in a corner. Drag it to switch between left and right.' : st === 'glasses' ? 'Two words go one in each lens. One word gets a star in the right lens.' : st === 'countdown' ? 'Numbers in the text are highlighted.' : st === 'hang' ? 'The first word is large; the rest goes underneath in small text.' : '';
   $('stampNote').hidden = !$('stampNote').textContent;
 }
-function mShowVis(){ const on = state.mShow !== false, wm = state.mPos === 'watermark'; $('mSizeWrap').hidden = !on || state.mPos === 'off'; $('mOpacityWrap').hidden = !on || wm; $('mFadeWrap').hidden = !on || !wm; $('mCarousel').hidden = !on; }
-$('mFade').addEventListener('input', e => { state.mFade = clampInt(e.target.value, 5, 60, 14); $('mFadeOut').textContent = state.mFade + '%'; schedule(); });
+function mShowVis(){ $('mCarousel').hidden = $('mAll').hidden = state.mShow === false; }
 $('mPos').addEventListener('change', () => setTimeout(mShowVis));
 $('mShow').addEventListener('change', e => { state.mShow = e.target.checked; mShowVis(); schedule(); });
-$('mOpacity').addEventListener('input', e => { state.mOpacity = clampInt(e.target.value, 10, 100, 100); $('mOpacityOut').textContent = state.mOpacity + '%'; schedule(); });
-['iLSize','iRSize'].forEach(k => $(k).addEventListener('input', e => { state[k] = clampInt(e.target.value, 20, 300, 100); $(k + 'Out').textContent = state[k] + '%'; schedule(); }));
-['iLAngle','iRAngle'].forEach(k => $(k).addEventListener('input', e => { state[k] = clampInt(e.target.value, -180, 180, 0); $(k + 'Out').textContent = state[k] + '°'; schedule(); }));
 [['iLShow','iLHidden'],['iRShow','iRHidden']].forEach(([id, k]) => $(id).addEventListener('change', e => { state[k] = !e.target.checked; if (state[k] && sel === (k === 'iLHidden' ? 'illusL' : 'illusR')) selectItem(null); schedule(); }));
-$('resetIllus').addEventListener('click', () => { ['L','R'].forEach(s => { state['i' + s + 'Hidden'] = false; state['i' + s + 'Size'] = 100; state['i' + s + 'Angle'] = 0; state['i' + s + 'OffX'] = 0; state['i' + s + 'OffY'] = 0; }); syncForm(); schedule(); });
 $('stampStyle').addEventListener('change', e => { state.stampStyle = e.target.value; stampOptVis(); schedule(); });
 $('stampRing').addEventListener('input', e => { state.stampRing = e.target.value; schedule(); });
 $('stampCorner').addEventListener('change', e => { state.stampCorner = e.target.value; schedule(); });
-$('sSize').addEventListener('input', e => { state.sSize = clampInt(e.target.value, 30, 300, 100); $('sSizeOut').textContent = state.sSize + '%'; schedule(); });
-$('sAngle').addEventListener('input', e => { state.sAngle = clampInt(e.target.value, -180, 180, -12); $('sAngleOut').textContent = state.sAngle + '°'; schedule(); });
 $('preset').addEventListener('change', e => {
   state.preset = e.target.value;
   const p = PRESETS[e.target.value];
@@ -1327,17 +1424,10 @@ $('W').addEventListener('change', e => { state.W = clampInt(e.target.value, 400,
 $('H').addEventListener('change', e => { state.H = clampInt(e.target.value, 200, 4000, 800); syncForm(); schedule(); });
 $('S').addEventListener('change', e => { state.S = clampInt(e.target.value, 100, state.W, 600); syncForm(); schedule(); });
 $('Srange').addEventListener('input', e => { state.S = clampInt(e.target.value, 100, state.W, 600); $('S').value = state.S; schedule(); });
-$('cScale').addEventListener('input', e => { state.cScale = clampInt(e.target.value, 40, 250, 100); $('cScaleOut').textContent = state.cScale + '%'; focusKey = 'group'; schedule(); });
 $('cLink').addEventListener('change', e => { state.cLink = e.target.checked; schedule(); });
-['focus','pointerdown'].forEach(ev => $('cScale').addEventListener(ev, () => { focusKey = 'group'; placeHighlight(); }));
-$('cScale').addEventListener('blur', () => { if (focusKey === 'group') { focusKey = null; placeHighlight(); } });
 $('guide').addEventListener('change', e => { state.guide = e.target.checked; schedule(); });
 ['logoPos','logoVariant','pattern','chkColor'].forEach(id => $(id).addEventListener('change', e => { state[id] = e.target.value; schedule(); }));
-$('scrSize').addEventListener('input', e => { state.scrSize = clampInt(e.target.value, 40, 250, 100); $('scrSizeOut').textContent = state.scrSize + '%'; focusKey = 'script'; schedule(); });
-$('scrAngle').addEventListener('input', e => { state.scrAngle = clampInt(e.target.value, -180, 180, -6); $('scrAngleOut').textContent = state.scrAngle + '°'; focusKey = 'script'; schedule(); });
-['scrSize','scrAngle'].forEach(id => $(id).addEventListener('blur', () => { if (focusKey === 'script') { focusKey = null; placeHighlight(); } }));
 $('logoMark').addEventListener('change', e => { state.logoMark = e.target.checked; schedule(); });
-$('logoSize').addEventListener('input', e => { state.logoSize = clampInt(e.target.value, 60, 160, 100); $('logoSizeOut').textContent = state.logoSize + '%'; schedule(); });
 $('chkSize').addEventListener('input', e => { state.chkSize = clampInt(e.target.value, 20, 80, 40); $('chkSizeOut').textContent = state.chkSize + 'px'; schedule(); });
 $('resetSize').addEventListener('click', () => { state.W = 2000; state.H = 800; state.S = 800; state.cScale = 100; state.cLink = true; syncForm(); schedule(); });
 $('form').addEventListener('submit', e => e.preventDefault());
@@ -1713,15 +1803,15 @@ function containerHeight(type, cw){ return type === 'cup' ? cw * 1.15 : type ===
 function drawBubble(anchor, W, H, k){
   curRole = 'sub';
   const text = (state.mBubbleText || '').trim(); if (!text || !anchor) return;
-  const fs = 30 * k, maxW = Math.min(380 * k, W * 0.3), lineH = fs * 1.25, padX = 26 * k, padY = 18 * k;
+  const bz = (state.bubSize || 100) / 100, fs = 30 * k * bz, maxW = Math.min(380 * k, W * 0.3) * bz, lineH = fs * 1.25, padX = 26 * k * bz, padY = 18 * k * bz;
   setFont(fs, 0);
   const words = text.split(/\s+/), lines = []; let cur = '';
   words.forEach(wd => { const t = cur ? cur + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = wd; } else cur = t; });
   if (cur) lines.push(cur);
   const ls = lines.slice(0, 3), bw = Math.max(...ls.map(l => ctx.measureText(l).width)) + padX * 2, bh = ls.length * lineH + padY * 2 - (lineH - fs);
   const dir = anchor.cx < W / 2 ? -1 : 1;
-  const bx = Math.max(16 * k, Math.min(W - bw - 16 * k, anchor.head.x - bw / 2 + dir * bw * 0.22));
-  const by = Math.max(16 * k, anchor.head.y - bh - 46 * k);
+  const bx = Math.max(16 * k, Math.min(W - bw - 16 * k, anchor.head.x - bw / 2 + dir * bw * 0.22)) + (state.bubOffX || 0) * H;
+  const by = Math.max(16 * k, anchor.head.y - bh - 46 * k) + (state.bubOffY || 0) * H;
   const fill = stickerColor();
   const tx = Math.max(bx + 24 * k, Math.min(bx + bw - 24 * k, anchor.head.x));
   ctx.save();
@@ -1732,22 +1822,22 @@ function drawBubble(anchor, W, H, k){
   ctx.fillStyle = state.bg; ctx.textAlign = 'center';
   ls.forEach((l, i) => ctx.fillText(l, bx + bw / 2, by + padY + fs * 0.78 + i * lineH));
   ctx.textAlign = 'left';
+  geo.bubble = { cx: bx + bw / 2, cy: by + bh / 2, w: bw + 8 * k, h: bh + 8 * k, ang: 0, fs };
 }
-let mAnchor = null, mHits = [];
+let mAnchor = null, mHits = [];   // mHits: { cx, cy, w, h, ang } per drawn mascot
 let geo = {};
 function groupBox(keys){
   const bs = keys.map(k => boxes[k]).filter(Boolean); if (!bs.length) return null;
   const x = Math.min(...bs.map(b => b.x)), y = Math.min(...bs.map(b => b.y));
   return { x, y, w: Math.max(...bs.map(b => b.x + b.w)) - x, h: Math.max(...bs.map(b => b.y + b.h)) - y };
 }
-function drawMascot(img, side, S, W, H, phase){
+function drawMascot(img, side, S, W, H){
   const pos = state.mPos === 'badge' ? 'badgeBR' : state.mPos;
   if (pos === 'off') return;
   const sz = state.mSize / 100, k = H / 800, ang = (state.mAngle || 0) * Math.PI / 180;
   const src = stickerSource(img);
   const [iw, ih] = dimsOf(src);
-  const isBadge = pos.startsWith('badge'), isTop = isBadge || TOP_POS.includes(pos);
-  if (isTop !== (phase === 'top')) return;
+  const isBadge = pos.startsWith('badge');
   // width limits scale with the size setting, so making the mascot bigger always shows
   const fit = (h, maxW) => { let dh = h, dw = dh * iw / ih; if (maxW && dw > maxW * sz) { dw = maxW * sz; dh = dw * ih / iw; } return [dw, dh]; };
   const placeC = (cx, cy, w, h, rot, opts = {}) => {
@@ -1766,9 +1856,7 @@ function drawMascot(img, side, S, W, H, phase){
     if (opts.crop) ctx.drawImage(src, 0, 0, iw, ih * opts.crop, -w / 2, -h / 2, w, h);
     else ctx.drawImage(src, -w / 2, -h / 2, w, h);
     ctx.restore();
-    { const c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r)), bw = w * c + h * sn, bh = w * sn + h * c;
-      const nb = { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh };
-      if (opts.alpha == null) mHits.push(nb); }
+    if (opts.hit !== false) mHits.push({ cx, cy, w, h, ang: r, flip, crop: opts.crop, back: !!opts.back });
     if (!mAnchor && opts.anchor !== false) {
       const hx = 0, hy = -h / 2 + h * 0.04;
       mAnchor = { cx, cy, head: { x: cx + hx * Math.cos(r) - hy * Math.sin(r), y: cy + hx * Math.sin(r) + hy * Math.cos(r) } };
@@ -1786,7 +1874,8 @@ function drawMascot(img, side, S, W, H, phase){
     const cx = right ? side + S - d / 2 - 18 * k : side + d / 2 + 18 * k;
     const cy = top ? d / 2 + 26 * k : H - d / 2 - 26 * k;
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.fillStyle = state.a1; ctx.fill(); ctx.clip();
-    const w = d * 1.3, h = w * ih / iw; placeC(cx, cy - d / 2 + d * 0.08 + h / 2, w, h, 0, { fx: false, anchor: false }); ctx.restore();
+    const w = d * 1.3, h = w * ih / iw; placeC(cx, cy - d / 2 + d * 0.08 + h / 2, w, h, 0, { fx: false, anchor: false, hit: false }); ctx.restore();
+    mHits.push({ cx, cy, w: d, h: d, ang, flip: state.mFlip, back: true, pic: w });
     ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.lineWidth = 6 * k; ctx.strokeStyle = state.a2; ctx.stroke();
     return;
   }
@@ -2291,6 +2380,7 @@ function drawSash(raw, side, S, k, fs){
   ctx.restore();
   const ext = (d + t) * Math.SQRT2;
   box('stamp', right ? cx - ext : cx, cy, ext, ext, 0);
+  geo.stamp = { cx: right ? cx - ext / 2 : cx + ext / 2, cy: cy + ext / 2, w: ext, h: ext, ang: 0, sash: { cx, cy, right, d, t }, fs };
 }
 function drawStamp(side, S, k){
   curRole = 'head';
@@ -2310,13 +2400,126 @@ function drawStamp(side, S, k){
   if (['ciseal','logogram'].includes(style) && side > bw * 1.05) { cx = side + S + side * 0.5; cy = H * 0.56; }
   else cx = Math.min(cx, side + S - bw / 2 - 6 * k);
   cx += (state.sOffX || 0) * H; cy += (state.sOffY || 0) * H;
-  geo.stamp = { cx, cy, w: spec.w + 8 * k, h: spec.h + 8 * k, ang: rot };
+  geo.stamp = { cx, cy, w: spec.w + 8 * k, h: spec.h + 8 * k, ang: rot, fs: fs0 * Math.min(1, fitS) };
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.lineJoin = 'round';
   spec.draw();
   ctx.restore();
   resetLS();
   box('stamp', cx - bw / 2, cy - bh / 2, bw, bh, 4 * k);
 }
+/* ---------- text lines, layers and added items ---------- */
+const LINES = ['name','strike','head','detail','validity'];
+const LINE_KEYS = { name: ['name'], strike: ['strike'], head: ['prefix','main','suffix'], detail: ['detail'], validity: ['validity'] };
+const LINE_NAMES = { name: 'voucher name', strike: 'original price', head: 'headline', detail: 'detail line', validity: 'validity line' };
+const textKeys = () => LINES.flatMap(l => LINE_KEYS[l]);
+let lastText = { k: 1, avail: 540 };
+function drawLine(it){
+  const l = it.key !== 'script' && state.ln && state.ln[it.key];
+  if (!l || !(l.x || l.y || (l.s && l.s !== 100))) { it.draw(it.y); return; }
+  // moved or resized on its own: same drawing, shifted and scaled about the middle of the line
+  const H = canvas.height, f = (l.s || 100) / 100, mx = it.cx, my = it.y + it.h / 2, dx = (l.x || 0) * H, dy = (l.y || 0) * H;
+  ctx.save(); ctx.translate(mx + dx, my + dy); ctx.scale(f, f); ctx.translate(-mx, -my); it.draw(it.y); ctx.restore();
+  LINE_KEYS[it.key].forEach(q => { const b = boxes[q]; if (b) boxes[q] = { x: mx + dx + (b.x - mx) * f, y: my + dy + (b.y - my) * f, w: b.w * f, h: b.h * f }; });
+}
+/* See-through: fade between the picture before and after this item, so any drawing can be faded as one piece */
+const fadeCv = []; let fadeDepth = 0;
+function withOpacity(op, fn){
+  if (op == null || op >= 100) { fn(); return; }
+  const grab = i => { const c = fadeCv[i] || (fadeCv[i] = document.createElement('canvas')); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); return c; };
+  const d = fadeDepth++, before = grab(d * 2);
+  try { fn(); } finally { fadeDepth--; }
+  const after = grab(d * 2 + 1);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.shadowColor = 'transparent';
+  ctx.globalAlpha = 1; ctx.drawImage(before, 0, 0); ctx.globalAlpha = Math.max(0, op) / 100; ctx.drawImage(after, 0, 0); ctx.restore();
+}
+/* Back to front. Without state.order this is the order vouchers have always been drawn in. */
+function layerOrder(){
+  const top = String(state.mPos).startsWith('badge') || TOP_POS.includes(state.mPos);
+  const base = ['illusL','illusR','pattern', ...(top ? [] : ['mascot']), 'text','stamp', ...(top ? ['mascot'] : []), 'bubble','logo','tc', ...(state.extras || []).map(e => 'x:' + e.id)];
+  if (!Array.isArray(state.order)) return base;
+  const known = new Set([...base, 'script', ...LINES.map(l => 'ln:' + l)]);
+  const out = state.order.filter((id, i, a) => known.has(id) && a.indexOf(id) === i);
+  base.forEach((id, i) => { if (!out.includes(id)) { if (id.startsWith('x:')) out.push(id); else out.splice(i ? out.indexOf(base[i - 1]) + 1 : 0, 0, id); } });
+  const m = out.indexOf('mascot'), b = out.indexOf('bubble');
+  if (b < m) { out.splice(b, 1); out.splice(out.indexOf('mascot') + 1, 0, 'bubble'); }
+  return out;
+}
+/* Added items: photos and copies. x, y: middle, measured from the middle of the voucher in voucher heights */
+const extraOf = id => (state.extras || []).find(e => 'x:' + e.id === id);
+const xParts = new Map();   // added text: where each field sits, for typing on it
+function withState(o, fn){
+  const keep = Object.keys(o).map(k => [k, k in state, state[k]]);
+  Object.assign(state, o);
+  try { return fn(); } finally { keep.forEach(([k, had, v]) => { if (had) state[k] = v; else delete state[k]; }); }
+}
+async function loadExtraPics(){
+  const m = new Map();
+  await Promise.all((state.extras || []).map(async e => {
+    let img = null;
+    if (e.kind === 'photo') img = await loadThemeImg({ name: 'photo', leftAsset: e.asset }, 'left');
+    else if (e.kind === 'mascot') { const c = mascots.find(x => x.id === e.mascotId); img = await loadMascot(c); if (img && c.kind === 'line') img = tinted(img, lineColor()); }
+    else if (e.kind === 'illus') { const th = allThemes().find(t => t.id === e.themeId); if (th) img = th.kind === 'image' ? (await loadThemeImg(th, e.side === 'R' && (th.rightUrl || th.rightAsset) ? 'right' : 'left')) : await svgImage(e.side === 'R' ? th.right : th.left); }
+    if (img) m.set(e.id, img);
+  }));
+  return m;
+}
+function drawPic(img, cx, cy, w, h, ang, flip, key){
+  ctx.save(); ctx.translate(cx, cy); if (ang) ctx.rotate(ang); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
+  const H = canvas.height, cb = contentBounds(img), lx = ((cb.x0 + cb.x1) / 2 - .5) * w * (flip ? -1 : 1), ly = ((cb.y0 + cb.y1) / 2 - .5) * h;
+  geo[key] = { cx: cx + lx * Math.cos(ang) - ly * Math.sin(ang), cy: cy + lx * Math.sin(ang) + ly * Math.cos(ang), w: (cb.x1 - cb.x0) * w + 16 * H / 800, h: (cb.y1 - cb.y0) * h + 16 * H / 800, ang, flip, pic: { cx, cy, w } };
+}
+function drawExtra(e, img, W, H){
+  const cx = W / 2 + e.x * H, cy = H / 2 + e.y * H, f = e.size / 100, ang = e.ang * Math.PI / 180, key = 'x:' + e.id, k = H / 800;
+  if (e.kind === 'photo' || e.kind === 'illus') { if (!img) return; const [iw, ih] = dimsOf(img), w = e.w * H * f; drawPic(img, cx, cy, w, w * ih / iw, ang, e.flip, key); return; }
+  if (e.kind === 'mascot') {
+    if (!img) return;
+    const src = stickerSource(img), [iw, ih0] = dimsOf(src), ih = ih0 * (e.crop || 1), w = e.w * H * f, h = w * ih / iw;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+    if (e.back && state.mBack) { ctx.beginPath(); ctx.arc(0, -h * 0.03, Math.max(w, h) * 0.47, 0, Math.PI * 2); ctx.fillStyle = state.a1; ctx.fill(); }
+    if (state.mShadow) { ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 30 * k; ctx.shadowOffsetY = 8 * k; }
+    if (e.flip) ctx.scale(-1, 1);
+    ctx.drawImage(src, 0, 0, iw, ih, -w / 2, -h / 2, w, h); ctx.restore();
+    geo[key] = { cx, cy, w, h, ang }; return;
+  }
+  if (e.kind === 'stamp') {
+    const raw = (e.f.stamp || '').trim().toUpperCase();
+    withState({ stampRing: e.f.stampRing || '' }, () => {
+      curRole = 'head';
+      const spec = buildStamp(e.f.stampStyle, raw, e.fs * H * f, e.k * k * f);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.lineJoin = 'round'; spec.draw(); ctx.restore(); resetLS();
+      geo[key] = { cx, cy, w: spec.w + 8 * k, h: spec.h + 8 * k, ang };
+    });
+    return;
+  }
+  // text: laid out by the same code as the main text, then turned and centred on its own middle
+  const kb = boxes, kg = geo, kk = e.k * k * f;
+  const blank = { name: '', strike: '', prefix: '', main: '', suffix: '', detail: '', validity: '', script: '', scrSize: 100, scrAngle: 0, scrOffX: 0, scrOffY: 0, ln: null, scrSolo: true };
+  let parts = {}, u = null;
+  withState({ ...blank, ...e.f }, () => {
+    const lay = layout(kk, e.av * kk, 0); let y = 0;
+    lay.items.forEach(it => { it.y = y; it.cx = 0; y += it.h + it.gap; });
+    if (!lay.items.length) return;
+    boxes = {}; geo = {};
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 0, 0); ctx.clip(); lay.items.forEach(drawLine); ctx.restore(); resetLS();
+    parts = { ...boxes }; u = groupBox(Object.keys(boxes));
+    if (!u) return;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.translate(-u.x - u.w / 2, -u.y - u.h / 2); lay.items.forEach(drawLine); ctx.restore(); resetLS();
+  });
+  boxes = kb; geo = kg;
+  if (!u) return;
+  geo[key] = { cx, cy, w: u.w, h: u.h, ang };
+  xParts.set(e.id, { parts, mx: u.x + u.w / 2, my: u.y + u.h / 2 });
+}
+function placeMascotBox(ox, oy, W, H){
+  if (mAnchor) mAnchor = { cx: mAnchor.cx + ox, cy: mAnchor.cy + oy, head: { x: mAnchor.head.x + ox, y: mAnchor.head.y + oy } };
+  mHits = mHits.map(b => ({ ...b, cx: b.cx + ox, cy: b.cy + oy }));
+  if (!mHits.length) return;
+  if (mHits.length === 1) { geo.mascot = { ...mHits[0] }; return; }
+  const bs = mHits.map(aabb), x0 = Math.max(0, Math.min(...bs.map(b => b.x))), y0 = Math.max(0, Math.min(...bs.map(b => b.y)));
+  const x1 = Math.min(W, Math.max(...bs.map(b => b.x + b.w))), y1 = Math.min(H, Math.max(...bs.map(b => b.y + b.h)));
+  geo.mascot = { ...mHits[0], cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, ang: 0, pic: mHits[0].w };
+}
+function aabb(g){ const c = Math.abs(Math.cos(g.ang || 0)), n = Math.abs(Math.sin(g.ang || 0)), w = g.w * c + g.h * n, h = g.w * n + g.h * c; return { x: g.cx - w / 2, y: g.cy - h / 2, w, h }; }
 function layout(k, avail, cx){
   const items = []; let maxW = 0;
   const name = state.name.trim(), pre = state.prefix.trim(), main = state.main.trim(), suf = state.suffix.trim();
@@ -2325,7 +2528,7 @@ function layout(k, avail, cx){
     let fs = 30 * k, ls = 2 * k, padX = 34 * k, m = meas(name, fs, ls, 'sub');
     maxW = Math.max(maxW, m.w + 2 * padX);
     const h = fs * 2.05, ch = capH(fs);
-    items.push({ h, gap: 36 * k, draw(y){
+    items.push({ key: 'name', h, gap: 36 * k, draw(y){
       const w = m.w + 2 * padX; ctx.fillStyle = state.a1; roundRect(cx - w / 2, y, w, h, h / 2); ctx.fill();
       box('name', cx - w / 2, y, w, h, 8 * k);
       setFont(fs, ls, 'sub'); ctx.fillStyle = isLight(state.a1) ? (isLight(state.bg) ? C.red : state.bg) : (isLight(state.bg) ? C.cream : state.bg); ctx.fillText(name, cx - m.w / 2, y + h / 2 + ch / 2);
@@ -2336,7 +2539,7 @@ function layout(k, avail, cx){
     let fs = 52 * k, m = meas(strike, fs, 0, 'sub');
     maxW = Math.max(maxW, m.w);
     const ch = capH(fs);
-    items.push({ h: ch, gap: 22 * k, draw(y){
+    items.push({ key: 'strike', h: ch, gap: 22 * k, draw(y){
       setFont(fs, 0, 'sub'); ctx.globalAlpha = 0.82; ctx.fillStyle = state.text; ctx.fillText(strike, cx - m.w / 2, y + ch); ctx.globalAlpha = 1;
       ctx.save(); ctx.strokeStyle = state.a2; ctx.lineWidth = Math.max(3, fs * 0.11); ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(cx - m.w / 2 - fs * 0.12, y + ch * 0.62); ctx.lineTo(cx + m.w / 2 + fs * 0.12, y + ch * 0.38); ctx.stroke(); ctx.restore();
@@ -2344,14 +2547,14 @@ function layout(k, avail, cx){
     }});
   }
   const scr = (state.script || '').trim();
-  if (scr && (pre || main || suf)) {
+  if (scr && (pre || main || suf || state.scrSolo)) {
     const fs = 62 * k * (state.scrSize || 100) / 100, m = meas(scr, fs, 0, 'script');
     const shift = Math.max(0, Math.min(avail * 0.14, avail / 2 - m.w / 2));
     maxW = Math.max(maxW, m.w + 2 * shift);
     const col = state.a2.toUpperCase() === state.bg.toUpperCase() ? state.a1 : state.a2;
     const out = col === C.cream ? C.red : C.cream;
     const ang = (state.scrAngle != null ? state.scrAngle : -6) * Math.PI / 180;
-    items.push({ h: fs * 0.55, gap: fs * 0.02, draw(y){
+    items.push({ key: 'script', h: fs * 0.55, gap: fs * 0.02, draw(y){
       const HH = canvas.height, x = cx + shift + (state.scrOffX || 0) * HH, by = y + fs * 0.62 + (state.scrOffY || 0) * HH;
       ctx.save(); ctx.translate(x, by); ctx.rotate(ang);
       setFont(fs, 0, 'script'); ctx.lineJoin = 'round';
@@ -2373,7 +2576,7 @@ function layout(k, avail, cx){
     const big = c.m || c.p || c.s;
     const asc = Math.max(...[c.p, c.m, c.s].filter(Boolean).map(x => x.asc));
     const desc = big.desc;
-    items.push({ h: asc + desc, gap: 32 * k, draw(y){
+    items.push({ key: 'head', h: asc + desc, gap: 32 * k, draw(y){
       let x = cx - tw / 2; const base = y + asc; ctx.fillStyle = state.text;
       const pd = 8 * k;
       if (c.p) { const pb = c.m ? y + c.p.asc + (asc - c.m.asc) : base; styledText(pre, x, pb, c.p.size); box('prefix', x, pb - c.p.asc, c.p.w, c.p.asc + c.p.desc, pd); x += c.p.w + c.g; }
@@ -2385,7 +2588,7 @@ function layout(k, avail, cx){
     let fs = size * k, ls = 2 * k, m = meas(txt, fs, ls, role);
     maxW = Math.max(maxW, m.w);
     const ch = capH(fs);
-    items.push({ h: ch, gap, draw(y){ setFont(fs, ls, role); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillText(txt, cx - m.w / 2, y + ch); ctx.globalAlpha = 1;
+    items.push({ key, h: ch, gap, draw(y){ setFont(fs, ls, role); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillText(txt, cx - m.w / 2, y + ch); ctx.globalAlpha = 1;
       box(key, cx - m.w / 2, y + ch - m.asc, m.w, m.asc + m.desc, 8 * k); } });
   };
   if (det) line('detail', det, 34, state.a1, 1, 18 * k, 'sub');
@@ -2402,7 +2605,10 @@ const brandImgCache = new Map();
 function loadBrandImg(id){
   if (!id) return Promise.resolve(null);
   if (brandImgCache.has(id)) return brandImgCache.get(id);
-  const p = new Promise(res => { const img = new Image(); img.onload = () => { brandReady.set(id, img); res(img); }; img.onerror = () => { brandImgCache.delete(id); res(null); }; img.src = (window.__blobSrc ? __blobSrc(id) : '/_blob/' + id); });
+  const p = new Promise(res => { const img = new Image(); img.onload = () => { brandReady.set(id, img); res(img); }; img.onerror = () => { brandImgCache.delete(id); res(null); };
+    const direct = window.__blobSrc ? __blobSrc(id) : '/_blob/' + id;
+    if (!direct.startsWith('/_blob/')) { img.src = direct; return; }
+    fetch(direct).then(r => { if (!r.ok) throw new Error('fetch'); return r.blob(); }).then(b => { img.src = URL.createObjectURL(b); }).catch(() => { brandImgCache.delete(id); res(null); }); });
   brandImgCache.set(id, p); return p;
 }
 function patternInsets(W, H){
@@ -2453,32 +2659,35 @@ function drawBrandPattern(W, H){
   if (ins.t) drawChecker(0, 0, W, ins.t, sq);
   if (ins.b) drawChecker(0, H - ins.b, W, ins.b, sq);
 }
-async function drawLogo(W, H, side, S){
+function drawLogo(W, H, side, S){
   const pos = state.logoPos || 'tr'; if (pos === 'off') return;
   const v = state.logoVariant === 'full' ? 'full' : state.logoVariant === 'creme' ? 'creme' : (isLight(state.bg) ? 'full' : 'creme');
-  const img = await loadBrandImg(LOGO[v]); if (!img) return;
+  const img = brandReady.get(LOGO[v]); if (!img) return;
   const h = H * 0.115 * (state.logoSize || 100) / 100, w = h * img.naturalWidth / img.naturalHeight;
   const x = h * 0.265, ins = patternInsets(W, H), mark = state.logoMark ? h * 0.62 : 0, gap = mark ? x * 0.7 : 0;
   const total = w + mark + gap, m = Math.max(x, H * 0.045);
   const zx0 = pos.startsWith('sz') ? side : 0, zx1 = pos.startsWith('sz') ? side + S : W;
   const right = pos.endsWith('r'), top = pos.includes('t');
-  const left = right ? zx1 - (pos.startsWith('sz') ? m : Math.max(m, ins.r + x)) - total : zx0 + (pos.startsWith('sz') ? m : Math.max(m, ins.l + x));
-  const y = top ? Math.max(m, ins.t + x) : H - Math.max(m, ins.b + x) - h;
+  const left = (state.logoOffX || 0) * H + (right ? zx1 - (pos.startsWith('sz') ? m : Math.max(m, ins.r + x)) - total : zx0 + (pos.startsWith('sz') ? m : Math.max(m, ins.l + x)));
+  const y = (state.logoOffY || 0) * H + (top ? Math.max(m, ins.t + x) : H - Math.max(m, ins.b + x) - h);
   if (mark) {
     const cell = mark / 3; ctx.fillStyle = v === 'creme' ? C.cream : C.red;
     [[0,0],[2,0],[1,1],[0,2],[2,2]].forEach(([c, r]) => ctx.fillRect(left + c * cell, y + h * 0.04 + r * cell, Math.ceil(cell), Math.ceil(cell)));
   }
   ctx.drawImage(img, left + mark + gap, y, w, h);
   box('logo', left, y, total, h, x * 0.5);
+  geo.logo = { cx: left + total / 2, cy: y + h / 2, w: total + x, h: h + x, ang: 0 };
 }
 function drawSmallPrint(W, H, side, S){
   const t = (state.tc || '').trim(); if (!t) return;
   const ins = patternInsets(W, H), kH = H / 800;
   let fs = Math.max(11, 16 * kH), m = meas(t, fs, 0.3 * kH, 'text');
   if (m.w > S * 0.94) { fs *= S * 0.94 / m.w; m = meas(t, fs, 0.3 * kH, 'text'); }
-  const base = H - ins.b - 22 * kH, cx = side + S / 2;
+  if (state.tcSize && state.tcSize !== 100) { fs *= state.tcSize / 100; m = meas(t, fs, 0.3 * kH, 'text'); }
+  const base = H - ins.b - 22 * kH + (state.tcOffY || 0) * H, cx = side + S / 2 + (state.tcOffX || 0) * H;
   setFont(fs, 0.3 * kH, 'text'); ctx.globalAlpha = 0.85; ctx.fillStyle = state.text; ctx.fillText(t, cx - m.w / 2, base); ctx.globalAlpha = 1;
   box('tc', cx - m.w / 2, base - m.asc, m.w, m.asc + m.desc, 6 * kH);
+  geo.tc = { cx, cy: base - m.asc + (m.asc + m.desc) / 2, w: m.w + 16 * kH, h: m.asc + m.desc + 16 * kH, ang: 0, fs };
   resetLS(); curRole = 'head';
 }
 let renderId = 0;
@@ -2504,11 +2713,13 @@ async function render(){
   const isImg = th.kind === 'image';
   const logoV = state.logoVariant === 'full' ? 'full' : state.logoVariant === 'creme' ? 'creme' : (isLight(state.bg) ? 'full' : 'creme');
   await loadBrandImg(LOGO[logoV]);
-  const cm = currentMascot();
+  const cm = currentMascot(), pics = await loadExtraPics();
   const [L, R0, M0] = await Promise.all(isImg ? [loadThemeImg(th, 'left'), loadThemeImg(th, 'right'), loadMascot(cm)] : [svgImage(th.left), svgImage(th.right), loadMascot(cm)]);
   const M = M0 && cm && cm.kind === 'line' ? tinted(M0, lineColor()) : M0;
   const st0 = state.stampStyle;
-  if (st0 === 'ciseal') await loadBrandImg(SEAL_ID); else if (st0 === 'logogram') await loadBrandImg(LOGOGRAM_ID);
+  const usesStamp = n => st0 === n || (state.extras || []).some(e => e.kind === 'stamp' && e.f.stampStyle === n);
+  if (usesStamp('ciseal')) await loadBrandImg(SEAL_ID);
+  if (usesStamp('logogram')) await loadBrandImg(LOGOGRAM_ID);
   const mirrorR = isImg && !R0; const R = R0 || (isImg ? L : null);
   if (id !== renderId) return;
   const hides = mascotHides(state.mPos);
@@ -2521,23 +2732,17 @@ async function render(){
   drawBgPat(ctx, W, H, side + S / 2, H / 2, state.bgPat, bgPatColor(), bgPatAlpha(), side); renderBgPats();
   mAnchor = null; mHits = []; geo = {};
   const oxM = (state.mOffX || 0) * H, oyM = (state.mOffY || 0) * H;
-  const mAlpha = Math.max(10, Math.min(100, state.mOpacity == null ? 100 : state.mOpacity)) / 100;
-  const drawM = phase => { ctx.save(); ctx.globalAlpha = mAlpha; ctx.translate(oxM, oyM); drawMascot(M, side, S, W, H, phase); ctx.restore(); };
+  const mAlpha = Math.max(0, Math.min(100, state.mOpacity == null ? 100 : state.mOpacity)) / 100;
+  const drawM = () => { ctx.save(); ctx.globalAlpha = mAlpha; ctx.translate(oxM, oyM); drawMascot(M, side, S, W, H); ctx.restore(); };
   if (M && state.mPattern) { ctx.save(); ctx.globalAlpha = mAlpha; drawPattern(M, side, S, W, H, H / 800); ctx.restore(); }
   const drawSide = (img, x, mirror, key) => {
     if (!img || side < 40) return;
     const iw = img.naturalWidth || 700, ih = img.naturalHeight || 800, pad = isImg ? 0.86 : 1;
-    const sc = Math.min(side * pad / iw, H * pad / ih), c = XF['illus' + key];
+    const sc = Math.min(side * pad / iw, H * pad / ih), c = { size: 'i' + key + 'Size', ang: 'i' + key + 'Angle', offX: 'i' + key + 'OffX', offY: 'i' + key + 'OffY' };
     const f = (state[c.size] == null ? 100 : state[c.size]) / 100, ang = (state[c.ang] || 0) * Math.PI / 180;
     const w = iw * sc * f, h = ih * sc * f, cx = x + side / 2 + (state[c.offX] || 0) * H, cy = H / 2 + (state[c.offY] || 0) * H;
-    ctx.save(); ctx.translate(cx, cy); if (ang) ctx.rotate(ang); if (mirror) ctx.scale(-1, 1); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
-    const cb = contentBounds(img), lx0 = ((cb.x0 + cb.x1) / 2 - .5) * w * (mirror ? -1 : 1), ly0 = ((cb.y0 + cb.y1) / 2 - .5) * h;
-    geo['illus' + key] = { cx: cx + lx0 * Math.cos(ang) - ly0 * Math.sin(ang), cy: cy + lx0 * Math.sin(ang) + ly0 * Math.cos(ang), w: (cb.x1 - cb.x0) * w + 16 * H / 800, h: (cb.y1 - cb.y0) * h + 16 * H / 800, ang };
+    drawPic(img, cx, cy, w, h, ang, !!mirror !== !!state['i' + key + 'Flip'], 'illus' + key);
   };
-  if (!hideL && !state.iLHidden) drawSide(L, 0, false, 'L');
-  if (!hideR && !state.iRHidden) drawSide(R, side + S, mirrorR, 'R');
-  drawBrandPattern(W, H);
-  if (M) drawM('under');
   const cx = side + S / 2 + (state.tOffX || 0) * H, avail = S * 0.9;
   const cs = (state.cScale || 100) / 100;
   let k = (state.cLink !== false ? S / 600 : H / 800) * cs;
@@ -2549,44 +2754,45 @@ async function render(){
   const pins = patternInsets(W, H);
   let y = pins.t + (H - pins.t - pins.b - lay.totalH) / 2 + (state.tOffY || 0) * H;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  boxes = {};
-  lay.items.forEach(it => { it.draw(y); y += it.h + it.gap; });
-  resetLS();
-  { const tb = groupBox(Object.keys(boxes).filter(q => !['stamp','logo','tc','script'].includes(q))); if (tb) geo.text = { cx: tb.x + tb.w / 2, cy: tb.y + tb.h / 2, w: tb.w, h: tb.h, ang: 0 }; }
-  drawStamp(side, S, k);
-  if (M) drawM('top');
-  if (mAnchor) { mAnchor = { cx: mAnchor.cx + oxM, cy: mAnchor.cy + oyM, head: { x: mAnchor.head.x + oxM, y: mAnchor.head.y + oyM } }; }
-  mHits = mHits.map(b => ({ x: b.x + oxM, y: b.y + oyM, w: b.w, h: b.h }));
-  if (mHits.length && state.mPos !== 'off') {
-    const x0 = Math.max(0, Math.min(...mHits.map(b => b.x))), y0 = Math.max(0, Math.min(...mHits.map(b => b.y)));
-    const x1 = Math.min(W, Math.max(...mHits.map(b => b.x + b.w))), y1 = Math.min(H, Math.max(...mHits.map(b => b.y + b.h)));
-    geo.mascot = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, ang: 0 };
-  }
-  if (M && state.mBubble && state.mPos !== 'off') drawBubble(mAnchor, W, H, H / 800);
-  await drawLogo(W, H, side, S);
-  if (id !== renderId) return;
-  drawSmallPrint(W, H, side, S);
-  placeHighlight(); placeSel();
+  boxes = {}; lastText = { k, avail };
+  lay.items.forEach(it => { it.y = y; it.cx = cx; y += it.h + it.gap; });
+  // Work out where the text sits before drawing anything, because the stamp and some mascot spots follow it
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 0, 0); ctx.clip(); lay.items.forEach(drawLine); resetLS(); ctx.restore();
+  { const tb = groupBox(textKeys()); if (tb) geo.text = { cx: tb.x + tb.w / 2, cy: tb.y + tb.h / 2, w: tb.w, h: tb.h, ang: 0 }; }
+  LINES.forEach(l => { const b = groupBox(LINE_KEYS[l]); if (b) geo['ln:' + l] = { cx: b.x + b.w / 2, cy: b.y + b.h / 2, w: b.w, h: b.h, ang: 0 }; });
+  const order = layerOrder(), pulled = new Set(order.filter(id => id === 'script' || id.startsWith('ln:')));
+  const lineId = it => it.key === 'script' ? 'script' : 'ln:' + it.key;
+  const lineOp = it => it.key === 'script' ? state.scrOp : ((state.ln || {})[it.key] || {}).op;
+  const drawIt = it => withOpacity(lineOp(it), () => { drawLine(it); resetLS(); });
+  order.forEach(id => {
+    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if (id === 'illusL') { if (!hideL && !state.iLHidden) withOpacity(state.iLOp, () => drawSide(L, 0, false, 'L')); }
+    else if (id === 'illusR') { if (!hideR && !state.iRHidden) withOpacity(state.iROp, () => drawSide(R, side + S, mirrorR, 'R')); }
+    else if (id === 'pattern') drawBrandPattern(W, H);
+    else if (id === 'mascot') { if (M) { drawM(); placeMascotBox(oxM, oyM, W, H); } }
+    else if (id === 'text') withOpacity(state.tOp, () => lay.items.filter(it => !pulled.has(lineId(it))).forEach(drawIt));
+    else if (pulled.has(id)) withOpacity(state.tOp, () => lay.items.filter(it => lineId(it) === id).forEach(drawIt));
+    else if (id === 'stamp') withOpacity(state.sOp, () => drawStamp(side, S, k));
+    else if (id === 'bubble') { if (M && state.mBubble && state.mPos !== 'off') withOpacity(state.bubOp, () => drawBubble(mAnchor, W, H, H / 800)); }
+    else if (id === 'logo') drawLogo(W, H, side, S);
+    else if (id === 'tc') withOpacity(state.tcOp, () => drawSmallPrint(W, H, side, S));
+    else if (id.startsWith('x:')) { const e = extraOf(id); if (e) withOpacity(e.op, () => drawExtra(e, pics.get(e.id), W, H)); }
+    ctx.restore(); resetLS(); curRole = 'head';
+  });
+  placeHighlight();
 
   const safe = $('safe');
   safe.style.left = (side / W * 100) + '%'; safe.style.width = (S / W * 100) + '%';
   $('safeLabel').textContent = `Safe zone ${S}px`;
   applyView();
-  $('meta').textContent = `${W} × ${H} px · safe zone ${S} px · ${th.name}`;
+  if (selectSoon) { const t = selectSoon; selectSoon = null; if (cfgOf(t)) selectItem(t); }
+  $('meta').textContent = `${W} × ${H} px`;
   canvas.setAttribute('aria-label', `Voucher preview: ${[state.name, state.prefix, state.main, state.suffix, state.detail, state.validity].filter(s => s.trim()).join(' ')}`);
 }
 /* ---------- drag to reposition ---------- */
 let drag = null;
 const inBox = (b, p) => b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
 function toCanvasPt(e){ const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; }
-function hitAt(p){
-  if (state.stampStyle !== 'sash' && inBox(boxes.stamp, p)) return 'stamp';
-  if (inBox(boxes.script, p)) return 'script';
-  if (currentMascot() && state.mPos !== 'off' && mHits.some(b => inBox(b, p))) return 'mascot';
-  if (inBox(groupBox(Object.keys(boxes).filter(k => !['stamp','logo','tc','script'].includes(k))), p)) return 'text';
-  for (const k of ['illusR', 'illusL']) if (inRot(geo[k], p)) return k;
-  return null;
-}
 function inRot(g, p){
   if (!g) return false;
   const dx = p.x - g.cx, dy = p.y - g.cy, c = Math.cos(-(g.ang || 0)), sn = Math.sin(-(g.ang || 0));
@@ -2642,7 +2848,7 @@ let bgThumbKey = '';
 function renderBgPats(force){
   const box = $('bgPats'); if (!box) return;
   const key = [state.bg, bgPatColor(), state.bgPatAmt].join('|');
-  if (!force && key === bgThumbKey && box.children.length) { box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === (state.bgPat || 'none')))); return; }
+  if (!force && key === bgThumbKey && box.children.length) { box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === (state.bgPat || 'none')))); fewPats(); return; }
   bgThumbKey = key; box.textContent = '';
   BGPATS.forEach(([k, label]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pattile'; b.dataset.k = k;
@@ -2656,14 +2862,23 @@ function renderBgPats(force){
     b.addEventListener('click', () => { state.bgPat = k; renderBgPats(); schedule(); });
     box.appendChild(b);
   });
+  fewPats();
 }
+let allPats = false;
+function fewPats(){
+  const bs = [...$('bgPats').children], at = bs.findIndex(b => b.dataset.k === (state.bgPat || 'none'));
+  const show = new Set(at < 6 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, at]);   // the one in use always shows
+  bs.forEach((b, i) => { b.hidden = !allPats && !show.has(i); });
+  $('patAll').textContent = allPats ? 'Show fewer patterns' : `Show all patterns (${bs.length})`; $('patAll').setAttribute('aria-expanded', String(allPats));
+}
+$('patAll').addEventListener('click', () => { allPats = !allPats; fewPats(); });
 $('bgPatAmt').addEventListener('input', e => { state.bgPatAmt = clampInt(e.target.value, 0, 100, 35); $('bgPatAmtOut').textContent = state.bgPatAmt + '%'; schedule(); });
 $('bgPatColor').addEventListener('change', e => { state.bgPatColor = e.target.value; renderBgPats(); schedule(); });
 
 /* ---------- tabs and brand assets window ---------- */
-const TABS = ['text','stamp','mascot','scene','brand','size'];
+const TABS = ['text','stamp','pics','bg'], OLD_TABS = { mascot: 'pics', scene: 'pics', brand: 'bg', size: 'text' };
 function switchTab(t, focus){
-  if (!TABS.includes(t)) t = 'text';
+  t = OLD_TABS[t] || t; if (!TABS.includes(t)) t = 'text';
   TABS.forEach(x => { const on = x === t; $('tab-' + x).setAttribute('aria-selected', String(on)); $('tab-' + x).tabIndex = on ? 0 : -1; $('panel-' + x).hidden = !on; });
   if (focus) $('tab-' + t).focus();
   try { localStorage.setItem('voucher-studio-tab', t); } catch (e) {}
@@ -2680,41 +2895,316 @@ TABS.forEach((t, i) => {
 $('assetsBtn').addEventListener('click', () => { const d = $('assetsDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
 $('assetsClose').addEventListener('click', () => { const d = $('assetsDlg'); if (d.close) d.close(); else d.removeAttribute('open'); });
 
-/* ---------- select, resize and rotate on the preview ---------- */
-const XF = {
-  text:   { size: 'cScale',  min: 40, max: 250, ang: null,       offX: 'tOffX',   offY: 'tOffY' },
-  script: { size: 'scrSize', min: 40, max: 250, ang: 'scrAngle', offX: 'scrOffX', offY: 'scrOffY' },
-  stamp:  { size: 'sSize',   min: 30, max: 300, ang: 'sAngle',   offX: 'sOffX',   offY: 'sOffY' },
-  mascot: { size: 'mSize',   min: 30, max: 250, ang: 'mAngle',   offX: 'mOffX',   offY: 'mOffY' },
-  illusL: { size: 'iLSize',  min: 20, max: 300, ang: 'iLAngle',  offX: 'iLOffX',  offY: 'iLOffY' },
-  illusR: { size: 'iRSize',  min: 20, max: 300, ang: 'iRAngle',  offX: 'iROffX',  offY: 'iROffY' }
-};
+/* ---------- select, resize, rotate, type and arrange on the voucher ---------- */
+/* One description per kind of item, so every item behaves the same way.
+   o() reads the object that holds the values, w() makes sure it exists before writing. */
+function cfgOf(t){
+  if (!t) return null;
+  const S = extra => ({ o: () => state, w: () => state, d: { size: 100, ang: 0, offX: 0, offY: 0, op: 100, flip: false }, ...extra });
+  if (t === 'text') return S({ name: 'text', tab: 'text', size: 'cScale', min: 40, max: 250, offX: 'tOffX', offY: 'tOffY', op: 'tOp', edit: true });
+  if (t === 'script') return S({ name: 'script accent', tab: 'text', size: 'scrSize', min: 40, max: 250, ang: 'scrAngle', offX: 'scrOffX', offY: 'scrOffY', op: 'scrOp', edit: true, d: { size: 100, ang: -6, offX: 0, offY: 0, op: 100 } });
+  if (t === 'stamp') {
+    const sash = state.stampStyle === 'sash';
+    return S({ name: 'stamp', tab: 'stamp', size: 'sSize', min: 30, max: 300, ang: sash ? null : 'sAngle', offX: sash ? null : 'sOffX', offY: sash ? null : 'sOffY', op: 'sOp', edit: !['ciseal','logogram'].includes(state.stampStyle), sash, d: { size: 100, ang: -12, offX: 0, offY: 0, op: 100 } });
+  }
+  if (t === 'mascot') { const wm = state.mPos === 'watermark'; return S({ name: 'mascot', tab: 'pics', size: 'mSize', min: 30, max: 250, ang: 'mAngle', offX: 'mOffX', offY: 'mOffY', flip: 'mFlip', op: wm ? 'mFade' : 'mOpacity', opMax: wm ? 60 : 100, opMin: wm ? 5 : 0, d: { size: 100, ang: 0, offX: 0, offY: 0, op: wm ? 14 : 100, flip: false } }); }
+  if (t === 'illusL' || t === 'illusR') { const s = 'i' + t.slice(-1); return S({ name: (t === 'illusL' ? 'left' : 'right') + ' illustration', tab: 'pics', size: s + 'Size', min: 20, max: 300, ang: s + 'Angle', offX: s + 'OffX', offY: s + 'OffY', flip: s + 'Flip', op: s + 'Op' }); }
+  if (t === 'bubble') return S({ name: 'speech bubble', tab: 'pics', size: 'bubSize', min: 40, max: 250, offX: 'bubOffX', offY: 'bubOffY', op: 'bubOp', edit: true });
+  if (t === 'logo') return S({ name: 'logo', tab: 'bg', size: 'logoSize', min: 60, max: 160, offX: 'logoOffX', offY: 'logoOffY' });   // no angle or fading: CI 1.5
+  if (t === 'tc') return S({ name: 'small print', tab: 'text', size: 'tcSize', min: 50, max: 300, offX: 'tcOffX', offY: 'tcOffY', op: 'tcOp', edit: true });
+  const base = { size: 100, ang: 0, offX: 0, offY: 0, op: 100, flip: false };
+  if (t.startsWith('ln:')) {
+    const l = t.slice(3); if (!LINES.includes(l)) return null;
+    return { o: () => (state.ln || {})[l], w: () => { if (!state.ln) state.ln = {}; return state.ln[l] || (state.ln[l] = {}); }, name: LINE_NAMES[l], tab: 'text', size: 's', min: 20, max: 300, offX: 'x', offY: 'y', op: 'op', edit: true, d: base };
+  }
+  const e = extraOf(t); if (!e) return null;
+  const pic = !['text','stamp'].includes(e.kind);
+  return { o: () => e, w: () => e, name: { photo: 'photo', mascot: 'mascot copy', illus: 'illustration copy', stamp: 'stamp copy', text: 'text copy' }[e.kind], tab: pic ? 'pics' : e.kind, size: 'size', min: 10, max: 600, ang: 'ang', offX: 'x', offY: 'y', flip: pic ? 'flip' : null, op: 'op', edit: e.kind === 'text' || (e.kind === 'stamp' && !['ciseal','logogram'].includes(e.f.stampStyle)), d: base };
+}
+const getP = (c, p) => { const o = c.o(), v = o && c[p] ? o[c[p]] : null; return v == null ? c.d[p] : v; };
+const setP = (c, p, v) => { if (c[p]) c.w()[c[p]] = v; };
+const normDeg = a => ((Math.round(a) + 540) % 360) - 180;
+const isLine = t => !!t && t.startsWith('ln:');
+
+/* The biggest size at which all the text still fits inside the safe zone */
+function maxTextSize(){
+  const S = Math.min(state.S, state.W), H = state.H, avail = S * 0.9, base = state.cLink !== false ? S / 600 : H / 800;
+  const fits = v => { const l = layout(base * v / 100, avail, 0); return l.maxW <= avail * 1.001 && l.totalH <= H * 0.86 * 1.001; };
+  let lo = 1, hi = 250;
+  if (fits(hi)) hi = lo = 250;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (fits(m)) lo = m; else hi = m; }
+  resetLS(); curRole = 'head'; return lo;
+}
+const TOO_BIG = 'This is as big as the text can go inside the safe zone. Shorten a line or widen the safe zone to go bigger.';
+function sizeOf(t){ const c = cfgOf(t), v = getP(c, 'size'); return t === 'text' ? Math.min(v, maxTextSize()) : v; }
+function setSize(t, v){
+  const c = cfgOf(t); let max = c.max, capped = false;
+  if (t === 'text') { const m = maxTextSize(); if (m < max) { max = m; capped = v > m; } }
+  setP(c, 'size', Math.max(Math.min(c.min, max), Math.min(max, Math.round(v))));
+  if (t === 'text') { if (capped) setStatus('dlStatus', TOO_BIG); else if ($('dlStatus').textContent === TOO_BIG) setStatus('dlStatus', ''); }
+}
+
+/* What is under the pointer: front-most item first. Small things get a little extra room. */
+function hitAt(p){
+  const pad = 5 * canvas.width / (canvas.getBoundingClientRect().width || canvas.width);
+  const near = b => b && inBox({ x: b.x - pad, y: b.y - pad, w: b.w + 2 * pad, h: b.h + 2 * pad }, p);
+  const lines = () => { const l = [...LINES].reverse().find(q => LINE_KEYS[q].some(k => inBox(boxes[k], p))); return l ? (state.ungrouped ? 'ln:' + l : 'text') : null; };
+  const order = layerOrder().reverse(), pulled = order.filter(id => id === 'script' || isLine(id));
+  for (const id of order) {
+    if (id === 'text') { if (!pulled.includes('script') && inRot(geo.script, p)) return 'script'; const t = lines(); if (t && !pulled.includes(t)) return t; continue; }
+    if (isLine(id)) { if (LINE_KEYS[id.slice(3)].some(k => inBox(boxes[k], p))) return state.ungrouped ? id : 'text'; continue; }
+    if (id === 'mascot') { if (state.mPos !== 'watermark' && geo.mascot && mHits.some(b => inRot(b, p))) return 'mascot'; continue; }
+    if (id === 'pattern') continue;
+    const g = geo[id]; if (!g) continue;
+    if (g.sash) { const q = g.sash, u = ((q.right ? q.cx - p.x : p.x - q.cx) + p.y - q.cy) / Math.SQRT2; if (u >= q.d - pad && u <= q.d + q.t + pad) return id; continue; }
+    if (id === 'tc' ? near(aabb(g)) : inRot(g, p)) return id;
+  }
+  if (!state.ungrouped && geo.text && inRot(geo.text, p)) return 'text';
+  if (state.mPos === 'watermark' && mHits.some(b => inRot(b, p))) return 'mascot';
+  return null;
+}
+
 let sel = null, xf = null;
-function syncXfInputs(t){
-  const c = XF[t]; if (!c) return;
-  $(c.size).value = state[c.size]; $(c.size + 'Out').textContent = state[c.size] + '%';
-  if (c.ang) { $(c.ang).value = state[c.ang]; $(c.ang + 'Out').textContent = state[c.ang] + '°'; }
+function selectItem(t){
+  endTyping(true);
+  sel = t && cfgOf(t) ? t : null; closeMenus(); placeSel();
+  if (sel) switchTab(cfgOf(sel).tab);
 }
-function removeIllus(which){
-  const k = which === 'illusL' ? 'iLHidden' : 'iRHidden', sideName = which === 'illusL' ? 'left' : 'right';
-  state[k] = true; $(which === 'illusL' ? 'iLShow' : 'iRShow').checked = false; selectItem(null); schedule();
-  setStatus('dlStatus', `Removed the ${sideName} illustration. Press undo, or turn on Show ${sideName} under Scene, to bring it back.`);
-}
-$('selDel').addEventListener('pointerdown', e => e.stopPropagation());
-$('selDel').addEventListener('click', e => { e.stopPropagation(); if (sel && sel.startsWith('illus')) removeIllus(sel); });
 function placeSel(){
-  const el = $('selbox'), g = sel && geo[sel];
-  if (!g) { el.hidden = true; return; }
-  const sc = canvas.clientWidth / canvas.width;
-  el.style.left = ((g.cx - g.w / 2) * sc) + 'px'; el.style.top = ((g.cy - g.h / 2) * sc) + 'px';
+  const el = $('selbox'), c = sel && cfgOf(sel), g = c && geo[sel];
+  if (!g || typing) { el.hidden = true; $('tb').hidden = true; if (typing) placeTyping(); return; }
+  const r = canvas.getBoundingClientRect(), w = $('wrap').getBoundingClientRect(), sc = r.width / canvas.width;
+  el.style.left = (r.left - w.left + (g.cx - g.w / 2) * sc) + 'px'; el.style.top = (r.top - w.top + (g.cy - g.h / 2) * sc) + 'px';
   el.style.width = (g.w * sc) + 'px'; el.style.height = (g.h * sc) + 'px';
   el.style.transform = `rotate(${g.ang || 0}rad)`;
-  el.querySelector('.rot').hidden = !XF[sel].ang;
-  $('selDel').hidden = !sel.startsWith('illus');
+  el.querySelector('.rot').hidden = !c.ang;
   el.hidden = false;
+  placeBar(c, g, r, w, sc);
 }
-function selectItem(t){ sel = t && XF[t] ? t : null; placeSel(); if (sel) switchTab(sel === 'script' ? 'text' : sel.startsWith('illus') ? 'scene' : sel); }
-window.addEventListener('resize', placeSel);
+const phoneBar = matchMedia('(max-width:640px)');
+function placeBar(c, g, r, w, sc){
+  const tb = $('tb'), dock = phoneBar.matches && !stageEl.classList.contains('big');
+  if (dock !== (tb.parentNode === $('tbdock'))) (dock ? $('tbdock') : $('wrap')).appendChild(tb);
+  tb.hidden = false; tb.classList.toggle('moving', !!(drag && drag.moved || xf) && !dock);
+  const put = (id, v) => { const n = $(id); if (document.activeElement !== n) n.value = v; };
+  put('tbSize', sizeOf(sel)); $('tbSize').min = c.min; $('tbSize').max = c.max;
+  $('tbAngWrap').hidden = !c.ang; put('tbAng', getP(c, 'ang'));
+  $('tbOpWrap').hidden = !c.op; put('tbOp', getP(c, 'op'));
+  $('tbFlip').hidden = !c.flip; $('tbFlip').setAttribute('aria-pressed', String(!!getP(c, 'flip')));
+  $('tbEdit').hidden = !c.edit;
+  $('tbDup').hidden = ['logo','bubble'].includes(sel) || !!c.sash;
+  $('tbGroup').hidden = !(sel === 'text' || isLine(sel)); $('tbGroup').textContent = isLine(sel) ? 'Group text' : 'Ungroup text';
+  tb.setAttribute('aria-label', 'Selected: ' + c.name);
+  if (dock) { tb.style.left = tb.style.top = ''; return; }
+  // below the item when there is room, above it otherwise, always on the voucher's own area
+  const b = aabb(g), ox = r.left - w.left, oy = r.top - w.top, top = oy + b.y * sc, bot = oy + (b.y + b.h) * sc, tw = tb.offsetWidth, th = tb.offsetHeight;
+  const area = $('canvasarea').getBoundingClientRect(), under = w.height + $('belowbar').offsetHeight + 16;
+  let y = bot + 14;
+  if (y + th > w.height + 46) y = w.top + under + th + 6 <= area.bottom ? under : top - th - (c.ang ? 50 : 14);   // free space under the voucher first, so nothing on it is covered
+  if (y < -50) y = Math.max(6, w.height - th - 8);
+  let x = ox + g.cx * sc - tw / 2; x = Math.max(0, Math.min(Math.max(0, w.width - tw), x));
+  tb.style.left = x + 'px'; tb.style.top = y + 'px';
+  $('tbMenu').classList.toggle('up', y > w.height * .5);
+}
+window.addEventListener('resize', () => placeSel());
+
+/* ---------- the small toolbar ---------- */
+const onNum = (id, fn) => {
+  $(id).addEventListener('change', e => { const v = parseFloat(e.target.value); if (sel && !isNaN(v)) { fn(v); schedule(); } const n = e.target; requestAnimationFrame(() => { const c = sel && cfgOf(sel); if (c) n.value = id === 'tbSize' ? sizeOf(sel) : getP(c, id === 'tbAng' ? 'ang' : 'op'); }); });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.target.blur(); canvas.focus({ preventScroll: true }); } });
+};
+onNum('tbSize', v => setSize(sel, v));
+onNum('tbAng', v => setP(cfgOf(sel), 'ang', normDeg(v)));
+onNum('tbOp', v => { const c = cfgOf(sel); setP(c, 'op', Math.max(c.opMin || 0, Math.min(c.opMax || 100, Math.round(v)))); });
+$('tbFlip').addEventListener('click', () => { const c = cfgOf(sel); if (!c) return; setP(c, 'flip', !getP(c, 'flip')); schedule(); });
+$('tbEdit').addEventListener('click', () => startTyping(sel));
+$('tbDel').addEventListener('click', () => deleteItem(sel));
+$('tbDup').addEventListener('click', () => duplicateItem(sel));
+$('tbFwd').addEventListener('click', () => moveLayer(sel, 1));
+$('tbBack').addEventListener('click', () => moveLayer(sel, -1));
+$('tbGroup').addEventListener('click', () => {
+  if (state.ungrouped) { delete state.ungrouped; selectItem('text'); setStatus('dlStatus', 'The text moves as one block again. Each line keeps its place.'); }
+  else { state.ungrouped = true; const l = ['head', ...LINES].find(q => geo['ln:' + q]); selectItem(l ? 'ln:' + l : null); setStatus('dlStatus', 'Each text line now moves and resizes on its own. To go back, press the three dots and choose "Group text".'); }
+  schedule();
+});
+$('tbReset').addEventListener('click', () => {
+  const c = cfgOf(sel); if (!c) return;
+  if (sel.startsWith('x:')) ['size','ang','op','flip'].forEach(p => setP(c, p, c.d[p]));
+  else if (isLine(sel)) { if (state.ln) delete state.ln[sel.slice(3)]; }
+  else ['size','ang','op','flip','offX','offY'].forEach(p => { if (c[p]) { if (c[p] in DEFAULTS) state[c[p]] = DEFAULTS[c[p]]; else delete state[c[p]]; } });
+  schedule();
+});
+
+/* ---------- delete, duplicate, copy, order ---------- */
+const UNDO = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘Z' : 'Ctrl+Z';
+function clearFields(keys){ keys.forEach(k => { state[k] = ''; if ($(k)) $(k).value = ''; }); if (keys.some(k => ['strike','prefix','main','suffix','detail'].includes(k))) { state.preset = ''; $('preset').value = ''; } }
+function deleteItem(t){
+  const c = cfgOf(t); if (!c) return;
+  if (t === 'text') clearFields(textKeys());
+  else if (isLine(t)) clearFields(LINE_KEYS[t.slice(3)]);
+  else if (t === 'script' || t === 'tc') clearFields([t]);
+  else if (t === 'stamp') { state.stampStyle = 'none'; $('stampStyle').value = 'none'; stampOptVis(); }
+  else if (t === 'mascot') { state.mShow = false; $('mShow').checked = false; mShowVis(); renderMascots(); }
+  else if (t === 'bubble') { state.mBubble = false; $('mBubble').checked = false; mascotOptVis(); }
+  else if (t === 'logo') { state.logoPos = 'off'; $('logoPos').value = 'off'; }
+  else if (t.startsWith('illus')) { const s = 'i' + t.slice(-1); state[s + 'Hidden'] = true; $(s + 'Show').checked = false; }
+  else { state.extras = state.extras.filter(e => 'x:' + e.id !== t); }
+  selectItem(null); schedule(); canvas.focus({ preventScroll: true });
+  setStatus('dlStatus', `Deleted the ${c.name}. Press undo or ${UNDO} to bring it back.`);
+}
+const num = (v, lo, hi, fb) => typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fb;
+const EXTRA_F = ['name','strike','prefix','main','suffix','detail','validity','script','stamp','stampRing','stampStyle'];
+/* A copied item can arrive from another tab through the clipboard, so take only what is expected */
+function cleanExtra(o){
+  if (!o || !['photo','mascot','illus','stamp','text'].includes(o.kind)) return null;
+  const e = { id: newItemId(), kind: o.kind, x: num(o.x, -5, 5, 0), y: num(o.y, -2, 2, 0), size: num(o.size, 10, 600, 100), ang: num(o.ang, -180, 180, 0), op: num(o.op, 0, 100, 100), flip: !!o.flip };
+  if (o.kind === 'photo') { if (!/^[0-9a-f]{32}$/.test(o.asset)) return null; e.asset = o.asset; e.w = num(o.w, .01, 10, .5); }
+  if (o.kind === 'mascot') { e.mascotId = String(o.mascotId); e.w = num(o.w, .01, 10, .5); e.back = !!o.back; if (o.crop) e.crop = num(o.crop, .1, 1, 1); }
+  if (o.kind === 'illus') { e.themeId = String(o.themeId); e.side = o.side === 'R' ? 'R' : 'L'; e.w = num(o.w, .01, 10, .5); }
+  if (o.kind === 'stamp' || o.kind === 'text') {
+    e.k = num(o.k, .02, 20, 1); e.f = {};
+    EXTRA_F.forEach(k => { if (o.f && typeof o.f[k] === 'string') e.f[k] = o.f[k].slice(0, 90); });
+    if (o.kind === 'stamp') e.fs = num(o.fs, .002, 2, .04);
+    else {
+      e.av = num(o.av, 10, 5000, 540);
+      ['scrSize','scrAngle','scrOffX','scrOffY'].forEach(k => { if (o.f && typeof o.f[k] === 'number') e.f[k] = num(o.f[k], -400, 400, 0); });
+      if (o.f && o.f.ln && typeof o.f.ln === 'object') { e.f.ln = {}; LINES.forEach(l => { const q = o.f.ln[l]; if (q) e.f.ln[l] = { x: num(q.x, -5, 5, 0), y: num(q.y, -5, 5, 0), s: num(q.s, 20, 300, 100) }; }); }
+    }
+  }
+  return e;
+}
+function newItemId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+/* The selected item as a free copy of itself, in the same place */
+function toExtra(t){
+  const c = cfgOf(t), g = geo[t]; if (!c || !g) return null;
+  if (t.startsWith('x:')) return JSON.parse(JSON.stringify(extraOf(t)));
+  const H = canvas.height, W = canvas.width, k0 = H / 800, op = getP(c, 'op');
+  const at = (x, y) => ({ x: (x - W / 2) / H, y: (y - H / 2) / H }), deg = a => normDeg((a || 0) * 180 / Math.PI);
+  const base = { ...at(g.cx, g.cy), size: 100, ang: 0, op: op == null ? 100 : op, flip: false };
+  const text = (f, k, more) => ({ kind: 'text', ...base, f, k: k / k0, av: lastText.avail / lastText.k, ...more });
+  const pick = keys => Object.fromEntries(keys.map(k => [k, state[k] || '']));
+  if (t === 'text') return text({ ...pick([...textKeys(), 'script']), scrSize: state.scrSize, scrAngle: state.scrAngle, scrOffX: state.scrOffX, scrOffY: state.scrOffY, ...(state.ln ? { ln: JSON.parse(JSON.stringify(state.ln)) } : {}) }, lastText.k);
+  if (isLine(t)) return text(pick(LINE_KEYS[t.slice(3)]), lastText.k * getP(c, 'size') / 100);
+  if (t === 'script') return text({ script: state.script, scrSize: state.scrSize || 100, scrAngle: 0 }, lastText.k, { ang: state.scrAngle || 0 });
+  if (t === 'tc') return text({ validity: state.tc }, g.fs / 22);
+  if (t === 'stamp' && !c.sash) return { kind: 'stamp', ...base, ang: deg(g.ang), k: lastText.k / k0, fs: g.fs / H, f: { stamp: state.stamp || '', stampRing: state.stampRing || '', stampStyle: state.stampStyle } };
+  if (t === 'mascot') { const m = currentMascot(); return m && { kind: 'mascot', ...base, op: state.mPos === 'watermark' ? 100 : base.op, ...at(mHits[0].cx, mHits[0].cy), ang: deg(mHits[0].ang), flip: !!mHits[0].flip, w: (typeof g.pic === 'number' ? g.pic : g.w) / H, back: !!g.back, mascotId: m.id, ...(g.crop ? { crop: g.crop } : {}) }; }
+  if (t.startsWith('illus')) return { kind: 'illus', ...base, ...at(g.pic.cx, g.pic.cy), ang: deg(g.ang), flip: !!g.flip, w: g.pic.w / H, themeId: state.themeId, side: t.slice(-1) };
+  return null;
+}
+const MAX_EXTRAS = 40;
+function addExtra(o, shift){
+  const e = cleanExtra(o); if (!e) return false;
+  if ((state.extras || []).length >= MAX_EXTRAS) { setStatus('dlStatus', `A voucher can hold up to ${MAX_EXTRAS} added items. Delete one first.`, true); return false; }
+  if (shift) { e.x += .04; e.y += .04; const lim = state.W / state.H / 2; if (e.x > lim) e.x = 0; if (e.y > .5) e.y = 0; }
+  state.extras = [...(state.extras || []), e];
+  schedule(); selectSoon = 'x:' + e.id; return true;
+}
+let selectSoon = null;
+const NO_COPY = { logo: 'The logo appears once on a voucher, so it cannot be copied.', bubble: 'The speech bubble belongs to the mascot, so it cannot be copied.', stamp: 'The corner sash cannot be copied.' };
+function duplicateItem(t){
+  const o = toExtra(t); if (!o) { setStatus('dlStatus', NO_COPY[t] || 'This item cannot be copied.'); return; }
+  if (addExtra(o, true)) setStatus('dlStatus', 'Duplicated. The copy is on top.');
+}
+function moveLayer(t, dir){
+  if (!geo[t]) return;
+  const list = layerOrder(); let i = list.indexOf(t);
+  if (i < 0) { i = list.indexOf('text'); list.splice(dir > 0 ? i + 1 : i, 0, t); state.order = list; schedule(); return; }
+  const me = aabb(geo[t]), hits = b => b && b.x < me.x + me.w && b.x + b.w > me.x && b.y < me.y + me.h && b.y + b.h > me.y;
+  const ins = patternInsets(state.W, state.H), W = state.W, H = state.H;
+  const over = id => id === 'pattern' ? [ins.l && { x: 0, y: 0, w: ins.l, h: H }, ins.r && { x: W - ins.r, y: 0, w: ins.r, h: H }, ins.t && { x: 0, y: 0, w: W, h: ins.t }, ins.b && { x: 0, y: H - ins.b, w: W, h: ins.b }].some(b => b && hits(b))
+    : id === 'text' && !geo.text ? hits(geo.script && aabb(geo.script)) : hits(geo[id] && aabb(geo[id]));
+  // step past the next item it really overlaps, so every press shows a change
+  let j = i + dir; while (j >= 0 && j < list.length && !over(list[j])) j += dir;
+  if (j < 0 || j >= list.length) { setStatus('dlStatus', dir > 0 ? 'It is already in front of everything it touches.' : 'It is already behind everything it touches.'); return; }
+  list.splice(i, 1); list.splice(j, 0, t);
+  state.order = list; schedule();
+}
+$('resetPos').addEventListener('click', () => {
+  ['tOffX','tOffY','mOffX','mOffY','sOffX','sOffY','scrOffX','scrOffY','iLOffX','iLOffY','iROffX','iROffY'].forEach(k => { state[k] = 0; });
+  ['logoOffX','logoOffY','tcOffX','tcOffY','bubOffX','bubOffY','order'].forEach(k => delete state[k]);
+  if (state.ln) Object.values(state.ln).forEach(l => { delete l.x; delete l.y; });
+  schedule(); setStatus('dlStatus', 'Everything is back in its usual place. Photos and copies stay where you put them.');
+});
+
+/* ---------- type on the voucher ---------- */
+let typing = null;   // { t, field, was, g }
+function fieldsOf(t){
+  if (t === 'text') return textKeys().filter(k => (state[k] || '').trim());
+  if (isLine(t)) return LINE_KEYS[t.slice(3)].filter(k => (state[k] || '').trim());
+  if (t === 'bubble') return ['mBubbleText'];
+  const e = extraOf(t); if (e) return e.kind === 'stamp' ? ['stamp'] : [...textKeys(), 'script'].filter(k => (e.f[k] || '').trim());
+  return [t];
+}
+const readField = (t, f) => { const e = extraOf(t); return (e ? e.f[f] : state[f]) || ''; };
+function writeField(t, f, v){
+  const e = extraOf(t);
+  if (e) e.f[f] = v;
+  else { state[f] = v; $(f).value = v; if (['strike','prefix','main','suffix','detail'].includes(f)) { state.preset = ''; $('preset').value = ''; } }
+  schedule();
+}
+/* Where a field sits on the voucher, in voucher pixels */
+function fieldGeo(t, f){
+  const e = extraOf(t);
+  if (e && e.kind === 'text') {
+    const x = xParts.get(e.id), b = x && x.parts[f], g = geo[t]; if (!b || !g) return null;
+    const lx = b.x + b.w / 2 - x.mx, ly = b.y + b.h / 2 - x.my, c = Math.cos(g.ang), n = Math.sin(g.ang);
+    return { cx: g.cx + lx * c - ly * n, cy: g.cy + lx * n + ly * c, w: b.w, h: b.h, ang: g.ang };
+  }
+  if (e || ['script','stamp','tc'].includes(t)) { const g = geo[t]; return g && g.sash ? { ...g, h: g.fs * 1.75, w: g.w * .7 } : g; }
+  if (t === 'bubble') return geo.bubble;
+  const b = boxes[f]; return b && { cx: b.x + b.w / 2, cy: b.y + b.h / 2, w: b.w, h: b.h, ang: 0 };
+}
+function fieldAt(t, p){
+  const fs = fieldsOf(t); if (fs.length < 2) return fs[0];
+  let best = null;
+  fs.forEach(f => { const g = fieldGeo(t, f); if (!g) return; const d = inRot(g, p) ? 0 : Math.hypot(g.cx - p.x, g.cy - p.y); if (!best || d < best.d) best = { f, d }; });
+  return best ? best.f : fs[0];
+}
+function startTyping(t, p){
+  const c = cfgOf(t); if (!c || !c.edit) return;
+  const fs = fieldsOf(t), f = p ? fieldAt(t, p) : fs.includes('main') ? 'main' : fs[0]; if (!f) return;
+  endTyping(true); closeMenus(); sel = t; switchTab(c.tab);
+  const n = $('ined'); typing = { t, field: f, was: readField(t, f), g: fieldGeo(t, f) };
+  n.maxLength = ($(f) && $(f).maxLength > 0) ? $(f).maxLength : 60; n.value = typing.was;
+  const lab = $(f) && $(f).closest('label'); n.setAttribute('aria-label', lab ? lab.firstChild.textContent.trim() : 'Text');
+  n.hidden = false; placeSel(); n.focus({ preventScroll: true }); n.select();
+}
+function placeTyping(){
+  const n = $('ined'), g = fieldGeo(typing.t, typing.field) || typing.g; if (!g) return; typing.g = g;
+  const r = canvas.getBoundingClientRect(), w = $('wrap').getBoundingClientRect(), sc = r.width / canvas.width, f = typing.field;
+  const small = matchMedia('(pointer:coarse)').matches ? 16 : 13, px = Math.max(small, Math.min(90, g.h * sc * (f === 'name' ? .45 : f === 'mBubbleText' ? .4 : .72)));
+  const role = f === 'script' ? 'script' : ['name','strike','detail','mBubbleText'].includes(f) ? 'sub' : ['validity','tc'].includes(f) ? 'text' : 'head';
+  const pill = f === 'name', bub = f === 'mBubbleText', bg = pill ? state.a1 : bub ? stickerColor() : f === 'stamp' ? state.a2 : state.bg;
+  n.style.font = fontString(px, role); n.style.background = bg; n.style.color = isLight(bg) ? C.red : C.cream;
+  const width = Math.max(110, Math.min(w.width - 8, Math.max(g.w * sc + 28, n.value.length * px * .68 + 36)));
+  n.style.width = width + 'px'; const h = n.offsetHeight;
+  n.style.left = Math.max(0, Math.min(w.width - width, r.left - w.left + g.cx * sc - width / 2)) + 'px'; n.style.top = (r.top - w.top + g.cy * sc - h / 2) + 'px';
+  n.style.transform = g.ang ? `rotate(${g.ang}rad)` : '';
+}
+function endTyping(keep){
+  if (!typing) return;
+  const { t, field, was } = typing; typing = null; $('ined').hidden = true;
+  if (!keep && readField(t, field) !== was) writeField(t, field, was);
+  const e = extraOf(t);
+  if (e && !fieldsOf(t).some(f => (e.f[f] || '').trim())) { state.extras = state.extras.filter(x => x !== e); sel = null; schedule(); }
+  placeSel();
+}
+$('ined').addEventListener('input', e => { if (typing) { writeField(typing.t, typing.field, e.target.value); placeTyping(); } });
+$('ined').addEventListener('blur', () => endTyping(true));
+$('ined').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); endTyping(true); saveDesign(false); return; }
+  if (e.isComposing) return;
+  if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); endTyping(e.key === 'Enter'); canvas.focus({ preventScroll: true }); }
+  else if (e.key === 'Tab' && typing) {   // on to the next piece of text
+    const { t, field } = typing, fs = fieldsOf(t), i = fs.indexOf(field), nx = fs[(i + (e.shiftKey ? -1 : 1) + fs.length) % fs.length];
+    if (fs.length > 1) { e.preventDefault(); const g = fieldGeo(t, nx); startTyping(t, g ? { x: g.cx, y: g.cy } : null); }
+  }
+});
+canvas.addEventListener('dblclick', e => { const p = toCanvasPt(e), t = hitAt(p); if (t) { e.preventDefault(); startTyping(t, p); } });
+
+/* ---------- pointer ---------- */
 function centerClient(){
   const g = geo[sel], r = canvas.getBoundingClientRect();
   return { x: r.left + g.cx * r.width / canvas.width, y: r.top + g.cy * r.height / canvas.height };
@@ -2722,64 +3212,166 @@ function centerClient(){
 $('selbox').querySelectorAll('[data-h]').forEach(h => {
   h.addEventListener('pointerdown', e => {
     if (!sel || !geo[sel]) return;
-    e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
-    const c = centerClient(), cfg = XF[sel];
+    e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId); canvas.focus({ preventScroll: true });
+    const c = centerClient(), cfg = cfgOf(sel);
     xf = { kind: h.dataset.h === 'rot' ? 'rot' : 'size', c, d0: Math.hypot(e.clientX - c.x, e.clientY - c.y) || 1,
-      a0: Math.atan2(e.clientY - c.y, e.clientX - c.x), size0: state[cfg.size] || 100, ang0: cfg.ang ? (state[cfg.ang] || 0) : 0 };
+      a0: Math.atan2(e.clientY - c.y, e.clientX - c.x), size0: sizeOf(sel), ang0: getP(cfg, 'ang') };
   });
   h.addEventListener('pointermove', e => {
-    if (!xf) return;
-    const cfg = XF[sel];
-    if (xf.kind === 'size') {
-      const f = Math.hypot(e.clientX - xf.c.x, e.clientY - xf.c.y) / xf.d0;
-      state[cfg.size] = Math.max(cfg.min, Math.min(cfg.max, Math.round(xf.size0 * f)));
-    } else if (cfg.ang) {
+    if (!xf || !sel) return;
+    const cfg = cfgOf(sel);
+    if (xf.kind === 'size') setSize(sel, xf.size0 * Math.hypot(e.clientX - xf.c.x, e.clientY - xf.c.y) / xf.d0);
+    else if (cfg.ang) {
       let a = xf.ang0 + (Math.atan2(e.clientY - xf.c.y, e.clientX - xf.c.x) - xf.a0) * 180 / Math.PI;
       if (e.shiftKey) a = Math.round(a / 15) * 15;
-      a = ((Math.round(a) + 540) % 360) - 180;
-      state[cfg.ang] = a;
+      setP(cfg, 'ang', normDeg(a));
     }
-    syncXfInputs(sel); schedule();
+    schedule();
   });
-  const end = e => { if (!xf) return; xf = null; try { h.releasePointerCapture(e.pointerId); } catch (x) {} };
+  const end = e => { if (!xf) return; xf = null; try { h.releasePointerCapture(e.pointerId); } catch (x) {} placeSel(); };
   h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !stageEl.classList.contains('big')) selectItem(null); });
 canvas.addEventListener('pointerdown', e => {
+  if (e.button) return;
   canvas.focus({ preventScroll: true });
-  const p = toCanvasPt(e), t = hitAt(p); selectItem(t); if (!t) return;
-  const kx = XF[t].offX, ky = XF[t].offY;
-  drag = { t, kx, ky, sx: p.x, sy: p.y, ox: state[kx] || 0, oy: state[ky] || 0, id: e.pointerId, g0: itemBox(t) };
-  canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; e.preventDefault();
+  const p = toCanvasPt(e), t = hitAt(p); selectItem(t);
+  e.preventDefault();
+  if (!t) {   // empty spot: look around when zoomed in
+    if (zoom > 1) { const c = $('clip'); drag = { pan: true, x: e.clientX, y: e.clientY, l: c.scrollLeft, tp: c.scrollTop }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; }
+    return;
+  }
+  const c = cfgOf(t);
+  drag = { t, c, sx: p.x, sy: p.y, px: e.clientX, py: e.clientY, ox: getP(c, 'offX'), oy: getP(c, 'offY'), id: e.pointerId, g0: itemBox(t) };
+  canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
 });
 canvas.addEventListener('pointermove', e => {
+  if (drag && drag.pan) { const c = $('clip'); c.scrollLeft = drag.l + drag.x - e.clientX; c.scrollTop = drag.tp + drag.y - e.clientY; return; }
   const p = toCanvasPt(e), H = canvas.height;
-  if (!drag) { canvas.style.cursor = hitAt(p) ? 'grab' : ''; return; }
+  if (!drag) { canvas.style.cursor = hitAt(p) ? 'grab' : zoom > 1 ? 'move' : ''; return; }
+  if (!drag.moved && Math.hypot(e.clientX - drag.px, e.clientY - drag.py) < 3) return;   // a click is not a move
+  drag.moved = true;
+  if (drag.c.sash) {   // the sash lives in a corner: pull it across to swap sides
+    const q = state.stampCorner || 'szTR', mid = state.W / 2, want = p.x < mid ? 'L' : 'R';
+    if (q.slice(-1) !== want) { state.stampCorner = q.slice(0, -1) + want; $('stampCorner').value = state.stampCorner; schedule(); }
+    return;
+  }
   let nx = drag.ox + (p.x - drag.sx) / H, ny = drag.oy + (p.y - drag.sy) / H;
   if (gridOn) { const r = snapDrag(nx, ny); nx = r.nx; ny = r.ny; drag.act = r.act; drawGrid(r.act); }
   else if (drag.t === 'text') { const snap = 12 / 800; if (Math.abs(nx) < snap) nx = 0; if (Math.abs(ny) < snap) ny = 0; }
-  state[drag.kx] = nx; state[drag.ky] = ny; schedule();
+  setP(drag.c, 'offX', nx); setP(drag.c, 'offY', ny); schedule();
 });
-const endDrag = e => { if (!drag) return; drag = null; drawGrid(null); canvas.style.cursor = ''; try { canvas.releasePointerCapture(e.pointerId); } catch (x) {} };
+const endDrag = e => { if (!drag) return; drag = null; drawGrid(null); canvas.style.cursor = ''; try { canvas.releasePointerCapture(e.pointerId); } catch (x) {} placeSel(); };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
-canvas.addEventListener('keydown', e => {
-  if ((e.key === 'Delete' || e.key === 'Backspace') && sel && sel.startsWith('illus')) { e.preventDefault(); removeIllus(sel); return; }
-  const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  const t = sel || 'text', cfg = XF[t];
-  if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
-    e.preventDefault(); const dlt = (e.key === '+' || e.key === '=' ? 1 : -1) * (e.shiftKey ? 20 : 5);
-    state[cfg.size] = Math.max(cfg.min, Math.min(cfg.max, (state[cfg.size] || 100) + dlt)); syncXfInputs(t); schedule(); return;
+
+/* ---------- keys: they work wherever the focus is, except while typing ---------- */
+const isTyping = n => !!n && (n.tagName === 'TEXTAREA' || n.isContentEditable || (n.tagName === 'INPUT' && !/^(range|checkbox|radio|button|file|color)$/.test(n.type)));
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
+  const n = e.target;
+  if (e.key === 'Escape') { if (closeMenus()) return; if (isTyping(n)) return; if (sel) { selectItem(null); return; } if (stageEl.classList.contains('big')) setBig(false); return; }
+  if (isTyping(n)) return;
+  const mod = e.ctrlKey || e.metaKey, c = sel && geo[sel] && cfgOf(sel);
+  if (n === canvas && e.key === 'Enter' && !mod) { e.preventDefault(); if (c && c.edit) startTyping(sel); else if (!sel) selectItem(state.ungrouped ? 'ln:head' : 'text'); return; }
+  if (!c || e.altKey) return;
+  if (mod) {
+    if (e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateItem(sel); }
+    else if (e.code === 'BracketRight' || e.key === ']') { e.preventDefault(); moveLayer(sel, 1); }
+    else if (e.code === 'BracketLeft' || e.key === '[') { e.preventDefault(); moveLayer(sel, -1); }
+    return;
   }
-  if ((e.key === '[' || e.key === ']' || e.key === '{' || e.key === '}') && cfg.ang) {
-    e.preventDefault(); const dlt = (e.key === ']' || e.key === '}' ? 1 : -1) * (e.shiftKey ? 15 : 5);
-    state[cfg.ang] = (((state[cfg.ang] || 0) + dlt + 540) % 360) - 180; syncXfInputs(t); schedule(); return;
-  }
-  const d = dirs[e.key]; if (!d) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteItem(sel); return; }
+  if (['+','=','-','_'].includes(e.key)) { e.preventDefault(); setSize(sel, sizeOf(sel) + (e.key === '+' || e.key === '=' ? 1 : -1) * (e.shiftKey && e.key !== '+' ? 20 : 5)); schedule(); return; }
+  if (['[',']','{','}'].includes(e.key) && c.ang) { e.preventDefault(); setP(c, 'ang', normDeg(getP(c, 'ang') + (e.key === ']' || e.key === '}' ? 1 : -1) * (e.shiftKey ? 15 : 5))); schedule(); return; }
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!d || !c.offX || n.tagName === 'SELECT' || n.tagName === 'INPUT' || n.getAttribute('role') === 'tab') return;   // those use the arrows themselves
   e.preventDefault();
   const step = (e.shiftKey ? 20 : 4) / 800;
-  state[cfg.offX] = (state[cfg.offX] || 0) + d[0] * step; state[cfg.offY] = (state[cfg.offY] || 0) + d[1] * step; schedule();
+  setP(c, 'offX', getP(c, 'offX') + d[0] * step); setP(c, 'offY', getP(c, 'offY') + d[1] * step); schedule();
 });
-$('resetPos').addEventListener('click', () => { state.tOffX = state.tOffY = state.mOffX = state.mOffY = state.sOffX = state.sOffY = state.scrOffX = state.scrOffY = state.iLOffX = state.iLOffY = state.iROffX = state.iROffY = 0; schedule(); setStatus('dlStatus', 'Positions reset.'); });
+const CLIP = 'foodle-voucher-item:';
+const canClip = e => !isTyping(e.target) && !document.querySelector('dialog[open]') && !String(getSelection());
+document.addEventListener('copy', e => {
+  if (!sel || !canClip(e)) return;
+  const o = toExtra(sel); if (!o) { setStatus('dlStatus', NO_COPY[sel] || 'This item cannot be copied.'); return; }
+  e.preventDefault(); e.clipboardData.setData('text/plain', CLIP + JSON.stringify(o)); setStatus('dlStatus', 'Copied.');
+});
+document.addEventListener('cut', e => {
+  if (!sel || !canClip(e)) return;
+  const o = toExtra(sel); if (!o) { setStatus('dlStatus', NO_COPY[sel] || 'This item cannot be copied.'); return; }
+  e.preventDefault(); e.clipboardData.setData('text/plain', CLIP + JSON.stringify(o)); deleteItem(sel);
+});
+document.addEventListener('paste', e => {
+  if (isTyping(e.target) || document.querySelector('dialog[open]')) return;
+  const t = e.clipboardData.getData('text/plain');
+  if (t.startsWith(CLIP)) { e.preventDefault(); let o = null; try { o = JSON.parse(t.slice(CLIP.length)); } catch (x) {} if (o && addExtra(o, true)) setStatus('dlStatus', 'Pasted.'); return; }
+  const files = Array.from(e.clipboardData.files || []).filter(f => ILLUS_TYPES.test(f.type));
+  if (files.length) { e.preventDefault(); addPhotos(files); }
+});
+
+/* ---------- photos anywhere on the voucher ---------- */
+async function shrinkPhoto(f){
+  // big phone photos are made smaller so saved vouchers stay light; SVG and small files are kept as they are
+  if (f.type === 'image/svg+xml') return f;
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const m = Math.max(img.naturalWidth, img.naturalHeight); if (m <= 2400) return f;
+    const c = document.createElement('canvas'), q = 2400 / m; c.width = Math.round(img.naturalWidth * q); c.height = Math.round(img.naturalHeight * q);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(b => res(b || f), f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .9));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addPhotos(files, at){
+  const say = (m, err, busy) => { setStatus('photoStatus', m, err, busy); setStatus('dlStatus', m, err, busy); };
+  const good = files.filter(f => ILLUS_TYPES.test(f.type));
+  if (!good.length) { say('Choose PNG, JPG, WebP or SVG pictures.', true); return; }
+  if (!assets) { say('Photos cannot be kept in this browser, so none was added.', true); return; }
+  say('Adding…', false, true); let n = 0, bad = 0;
+  for (const f of good) {
+    try {
+      const up = await assets.upload(await shrinkPhoto(f)), img = await loadThemeImg({ name: f.name, leftAsset: up.id }, 'left');
+      if (!img) throw new Error('image');
+      const ar = (img.naturalWidth || 1) / (img.naturalHeight || 1), h = Math.min(.5, state.W / state.H * .3 / ar);
+      if (!addExtra({ kind: 'photo', asset: up.id, w: h * ar, x: (at ? at.x : 0) + n * .05, y: (at ? at.y : 0) + n * .05, size: 100, ang: 0, op: 100 })) return;
+      n++;
+    } catch (e) { bad++; }
+  }
+  say((n ? `Added ${n} photo${n > 1 ? 's' : ''}. Drag to move, pull a corner to resize.` : '') + (bad ? ` ${bad} could not be opened.` : ''), bad > 0);
+}
+$('photoFile').addEventListener('change', e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) addPhotos(f); });
+{ const a = $('canvasarea'), has = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  a.addEventListener('dragover', e => { if (!has(e)) return; e.preventDefault(); a.classList.add('drop'); });
+  a.addEventListener('dragleave', e => { if (!a.contains(e.relatedTarget)) a.classList.remove('drop'); });
+  a.addEventListener('drop', e => {
+    if (!has(e)) return; e.preventDefault(); a.classList.remove('drop');
+    const p = toCanvasPt(e), W = canvas.width, H = canvas.height, inside = p.x >= 0 && p.y >= 0 && p.x <= W && p.y <= H;
+    addPhotos(Array.from(e.dataTransfer.files || []), inside ? { x: (p.x - W / 2) / H, y: (p.y - H / 2) / H } : null);
+  });
+  // a photo that misses the voucher must not make the browser open the file and leave the page
+  ['dragover','drop'].forEach(ev => window.addEventListener(ev, e => { if (has(e)) e.preventDefault(); }));
+  const t = $('photoTile');
+  t.addEventListener('dragover', () => t.classList.add('drag')); t.addEventListener('dragleave', () => t.classList.remove('drag'));
+  t.addEventListener('drop', e => { e.preventDefault(); t.classList.remove('drag'); addPhotos(Array.from((e.dataTransfer && e.dataTransfer.files) || [])); }); }
+
+/* ---------- menus, help and the small ? notes ---------- */
+const MENUS = [['moreBtn','moreMenu'], ['viewBtn','viewMenu'], ['sizeBtn','sizeMenu'], ['tbMore','tbMenu']];
+function closeMenus(but){ let any = false; MENUS.forEach(([b, m]) => { if (m !== but && !$(m).hidden) { any = true; $(m).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }); return any; }
+MENUS.forEach(([b, m]) => {
+  $(b).addEventListener('click', () => { const open = $(m).hidden; closeMenus(m); $(m).hidden = !open; $(b).setAttribute('aria-expanded', String(open)); });
+  $(m).addEventListener('click', e => { if (e.target.closest('button') && m !== 'sizeMenu') closeMenus(); });
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.menuwrap')) closeMenus(); });
+$('helpBtn').addEventListener('click', () => $('helpDlg').showModal());
+$('helpClose').addEventListener('click', () => $('helpDlg').close());
+document.querySelectorAll('.rail fieldset').forEach((fs, i) => {
+  const notes = Array.from(fs.querySelectorAll(':scope > p.hint:not([id])')), lg = fs.querySelector('legend'); if (!notes.length || !lg) return;
+  const b = document.createElement('button'), name = lg.textContent.trim(); b.type = 'button'; b.className = 'legendq'; b.textContent = '?';
+  b.setAttribute('aria-label', 'About ' + name); b.setAttribute('aria-expanded', 'false');
+  notes.forEach((p, j) => { p.id = `note-${i}-${j}`; p.hidden = true; lg.after(p); });
+  b.setAttribute('aria-controls', notes.map(p => p.id).join(' '));
+  b.addEventListener('click', () => { const on = notes[0].hidden; notes.forEach(p => { p.hidden = !on; }); b.setAttribute('aria-expanded', String(on)); });
+  lg.appendChild(b);
+});
 
 /* ---------- grid guides: middle of each of the 3 sections, plus snapping while dragging ---------- */
 let gridOn = false;
@@ -2800,8 +3392,7 @@ function drawGrid(active){
   h.forEach(l => { if (!gridOn && a.h !== l.y) return; const d = document.createElement('span'); d.className = 'gl h ' + l.kind + (a.h === l.y ? ' on' : ''); d.style.top = (l.y / H * 100) + '%'; box.appendChild(d); });
 }
 function itemBox(t){
-  if (geo[t]) return { cx: geo[t].cx, cy: geo[t].cy, w: geo[t].w, h: geo[t].h };
-  if (t === 'text') { const b = groupBox(Object.keys(boxes).filter(k => !['stamp','logo','tc','script'].includes(k))); if (b) return { cx: b.x + b.w / 2, cy: b.y + b.h / 2, w: b.w, h: b.h }; }
+  if (geo[t]) { const b = aabb(geo[t]); return { cx: geo[t].cx, cy: geo[t].cy, w: b.w, h: b.h }; }
   return null;
 }
 function snapDrag(nx, ny){
@@ -2819,10 +3410,10 @@ function snapDrag(nx, ny){
   const act = { v: best ? best.x : null, h: bestY ? bestY.y : null };
   return { nx: best ? nx + best.d / H : nx, ny: bestY ? ny + bestY.d / H : ny, act };
 }
-$('gridBtn').setAttribute('aria-pressed', String(gridOn));
-$('gridBtn').addEventListener('click', () => {
-  gridOn = !gridOn; $('gridBtn').setAttribute('aria-pressed', String(gridOn));
-  try { localStorage.setItem('voucher-studio-grid', gridOn ? '1' : '0'); } catch (e) {}
+$('gridChk').checked = gridOn;
+$('gridChk').addEventListener('change', e => {
+  gridOn = e.target.checked;
+  try { localStorage.setItem('voucher-studio-grid', gridOn ? '1' : '0'); } catch (err) {}
   drawGrid(null);
 });
 
@@ -2831,41 +3422,53 @@ const stageEl = document.querySelector('.stage');
 let viewMode = 'full';
 function applyView(){
   const W = state.W, H = state.H, S = Math.min(state.S, W), side = (W - S) / 2;
-  const safeMode = viewMode === 'safe';
-  $('wrap').style.aspectRatio = safeMode ? `${S} / ${H}` : '';
-  $('layer').style.width = safeMode ? (W / S * 100) + '%' : '';
+  const safeMode = viewMode === 'safe', z = safeMode ? 1 : zoom;
+  $('layer').style.width = safeMode ? (W / S * 100) + '%' : z > 1 ? z * 100 + '%' : '';
   $('layer').style.marginLeft = safeMode ? (-side / S * 100) + '%' : '';
   stageEl.style.setProperty('--ar', String(safeMode ? S / H : W / H));
+  $('clip').classList.toggle('zoomed', z > 1);
+  $('zoom').hidden = safeMode; $('zoomFit').textContent = Math.round(zoom * 100) + '%';
+  $('zoomOut').disabled = zoom <= 1; $('zoomIn').disabled = zoom >= 4;
   $('safe').hidden = safeMode || !state.guide; drawGrid(null);
   $('viewSafe').setAttribute('aria-pressed', String(safeMode));
   $('viewSafeLabel').textContent = safeMode ? 'Full banner' : 'Safe zone view';
   $('downloadSafe').hidden = !safeMode;
-  if (typeof placeSel === 'function') requestAnimationFrame(placeSel);
+  placeSel();
 }
+let zoom = 1;
+function setZoom(z, at){
+  const c = $('clip'), r = c.getBoundingClientRect(), old = zoom;
+  z = Math.max(1, Math.min(4, Math.round(z * 20) / 20)); if (z === old || viewMode === 'safe') return;
+  const px = at ? at.x - r.left : r.width / 2, py = at ? at.y - r.top : r.height / 2, fx = (c.scrollLeft + px) / old, fy = (c.scrollTop + py) / old;
+  zoom = z; applyView();
+  c.scrollLeft = fx * z - px; c.scrollTop = fy * z - py; placeSel();
+}
+$('zoomIn').addEventListener('click', () => setZoom(zoom + .25));
+$('zoomOut').addEventListener('click', () => setZoom(zoom - .25));
+$('zoomFit').addEventListener('click', () => setZoom(1));
+$('clip').addEventListener('scroll', () => placeSel(), { passive: true });
+$('clip').addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), { x: e.clientX, y: e.clientY }); }, { passive: false });
 function setBig(on, mode){
   viewMode = on ? (mode || viewMode) : 'full';
   stageEl.classList.toggle('big', on);
   document.body.classList.toggle('modal-open', on);
-  $('expand').setAttribute('aria-expanded', String(on));
-  $('expandLabel').textContent = on ? 'Close' : 'View larger';
-  $('expandIcon').setAttribute('d', on ? 'M18 6L6 18M6 6l12 12' : 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7');
   if (on) { stageEl.setAttribute('role', 'dialog'); stageEl.setAttribute('aria-modal', 'true'); stageEl.setAttribute('aria-label', viewMode === 'safe' ? 'Safe zone preview' : 'Voucher preview, larger'); }
   else { stageEl.removeAttribute('role'); stageEl.removeAttribute('aria-modal'); stageEl.setAttribute('aria-label', 'Preview'); }
   applyView();
-  $('expand').focus();
+  (on ? $('expand') : $('viewBtn')).focus({ preventScroll: true });
 }
-$('expand').addEventListener('click', () => setBig(!stageEl.classList.contains('big'), 'full'));
+$('expand').addEventListener('click', () => setBig(false));
+$('openLarge').addEventListener('click', () => setBig(true, 'full'));
+$('openSafe').addEventListener('click', () => setBig(true, 'safe'));
 $('viewSafe').addEventListener('click', () => {
-  if (!stageEl.classList.contains('big')) { setBig(true, 'safe'); return; }
-  viewMode = viewMode === 'safe' ? 'full' : 'safe';
+  viewMode = viewMode === 'safe' ? 'full' : 'safe'; selectItem(null);
   stageEl.setAttribute('aria-label', viewMode === 'safe' ? 'Safe zone preview' : 'Voucher preview, larger');
   applyView();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && stageEl.classList.contains('big')) setBig(false); });
 stageEl.addEventListener('click', e => { if (e.target === stageEl) setBig(false); });
 
 function placeHighlight(){
-  const hl = $('hl'), b = focusKey === 'group' ? groupBox(Object.keys(boxes).filter(k => !['logo','tc'].includes(k))) : focusKey && boxes[focusKey];
+  const hl = $('hl'), b = focusKey && boxes[focusKey];
   if (!b) { hl.hidden = true; return; }
   const W = canvas.width, H = canvas.height;
   hl.style.left = (b.x / W * 100) + '%'; hl.style.top = (b.y / H * 100) + '%';
@@ -2896,17 +3499,18 @@ function applySnap(i){
   hist.idx = i;
   syncForm(); renderThemes(); renderMascots(); renderKits(); render(); saveDraft();
   hist.applying = false; updateUndo();
+  if (sel && !cfgOf(sel)) selectItem(null);
 }
 function undo(){ if (hist.timer) recordNow(); if (hist.idx > 0) applySnap(hist.idx - 1); }
 function redo(){ if (hist.timer) recordNow(); if (hist.idx < hist.stack.length - 1) applySnap(hist.idx + 1); }
 $('undoBtn').addEventListener('click', undo);
 $('redoBtn').addEventListener('click', redo);
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-$('undoHint').textContent = isMac ? '⌘Z to undo, ⇧⌘Z to redo' : 'Ctrl+Z to undo, Ctrl+Y to redo';
+if (isMac) document.querySelectorAll('[data-mod]').forEach(k => { k.textContent = '⌘'; });
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   const tg = e.target, tag = tg && tg.tagName;
-  if (tag === 'INPUT' && /^(text|number|search)$/.test(tg.type) || tag === 'TEXTAREA') return;
+  if (tag === 'INPUT' && /^(text|number|search)$/.test(tg.type) || tag === 'TEXTAREA' || document.querySelector('dialog[open]')) return;
   const key = e.key.toLowerCase();
   if (key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
   else if ((key === 'z' && e.shiftKey) || key === 'y') { e.preventDefault(); redo(); }
@@ -2925,11 +3529,27 @@ let designs = [], cur = { id: null, name: '', snap: null };
 try { const c = JSON.parse(localStorage.getItem('voucher-studio-current') || 'null'); if (c && typeof c === 'object') cur = { id: c.id || null, name: String(c.name || ''), snap: c.snap || null }; } catch (e) {}
 function rememberCur(){ try { localStorage.setItem('voucher-studio-current', JSON.stringify(cur)); } catch (e) {} }
 function isDirty(){ return JSON.stringify(state) !== cur.snap || $('designName').value.trim() !== cur.name; }
+/* True when leaving this voucher would lose something: changes since the last save, or work never saved at all */
+function hasUnsavedWork(){
+  if (cur.id) return isDirty();
+  if ($('designName').value.trim()) return true;
+  const skip = new Set(['fontChoice','textFont']);
+  return Object.keys({ ...DEFAULTS, ...state }).some(k => !skip.has(k) && JSON.stringify(state[k]) !== JSON.stringify(DEFAULTS[k]) && !(DEFAULTS[k] === undefined && (state[k] == null || (Array.isArray(state[k]) && !state[k].length))));
+}
+let leaveGo = null;
+function guardLeave(go){
+  if (!hasUnsavedWork()) { go(); return; }
+  leaveGo = go; $('leaveDlg').showModal(); $('leaveSave').focus();
+}
+$('leaveCancel').addEventListener('click', () => $('leaveDlg').close());
+$('leaveDrop').addEventListener('click', () => { const go = leaveGo; $('leaveDlg').close(); if (go) go(); });
+$('leaveSave').addEventListener('click', async () => { const go = leaveGo; $('leaveDlg').close(); if (await saveDesign(false) && go) go(); });
+$('leaveDlg').addEventListener('close', () => { leaveGo = null; });
 function updateSaveState(){
   const el = $('saveState'); if (!el) return;
   const d = isDirty();
   el.classList.toggle('dirty', d && !!cur.id);
-  el.textContent = !cur.id ? (d ? 'Not saved yet' : '') : d ? 'Unsaved changes' : 'Saved';
+  el.textContent = !cur.id ? (hasUnsavedWork() ? 'Not saved yet' : '') : d ? 'Unsaved changes' : 'Saved';
   el.dataset.s = !cur.id ? 'new' : d ? 'dirty' : 'saved';
 }
 function makeThumb(){
@@ -2974,8 +3594,8 @@ function loadDesign(d){
   let o; try { o = JSON.parse(d.state); } catch (e) { setStatus('designStatus', `"${d.name}" could not be opened.`, true); return; }
   Object.keys(state).forEach(k => delete state[k]); Object.assign(state, DEFAULTS, o); migrateState(state);
   cur = { id: d.id, name: d.name, snap: JSON.stringify(state) }; $('designName').value = d.name; rememberCur();
-  syncForm(); renderThemes(); renderMascots(); renderKits(); render(); saveDraft();
-  hist.stack = [JSON.stringify(state)]; hist.idx = 0; updateUndo();
+  selectItem(null); syncForm(); renderThemes(); renderMascots(); renderKits(); render(); saveDraft();
+  clearTimeout(hist.timer); hist.timer = 0; hist.stack = [JSON.stringify(state)]; hist.idx = 0; updateUndo();
   renderDesigns(); setStatus('designStatus', `Opened "${d.name}".`);
 }
 const pendingD = new Map();
@@ -3005,13 +3625,7 @@ function renderDesigns(){
     meta.append(b, sm); row.append(img, meta);
     row.addEventListener('click', () => {
       if (isCur) return;
-      if (isDirty() && cur.snap !== null) {
-        if (pendingD.get('o' + d.id)) { pendingD.delete('o' + d.id); loadDesign(d); return; }
-        pendingD.set('o' + d.id, true); sm.textContent = 'Unsaved changes will be lost. Click again to open.'; sm.style.color = 'var(--warn)';
-        setTimeout(() => { if (pendingD.delete('o' + d.id)) renderDesigns(); }, 4000);
-        return;
-      }
-      loadDesign(d);
+      guardLeave(() => loadDesign(d));
     });
     const more = document.createElement('button'); more.type = 'button'; more.className = 'dmore';
     more.setAttribute('aria-label', `More actions for ${d.name}`); more.setAttribute('aria-expanded', String(openMenu === d.id));
@@ -3053,19 +3667,19 @@ $('saveDesign').addEventListener('click', () => saveDesign(false));
 $('saveAsNew').addEventListener('click', () => saveDesign(true));
 $('designName').addEventListener('input', updateSaveState);
 $('designName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveDesign(false); } });
-$('newDesign').addEventListener('click', e => {
+$('newDesign').addEventListener('click', () => {
   const go = () => {
+    selectItem(null); clearTimeout(hist.timer); hist.timer = 0;
     const keepFont = state.fontChoice;
     Object.keys(state).forEach(k => delete state[k]); Object.assign(state, DEFAULTS, { fontChoice: keepFont });
     cur = { id: null, name: '', snap: null }; $('designName').value = ''; rememberCur();
     syncForm(); renderThemes(); renderMascots(); renderKits(); render(); saveDraft();
     hist.stack = [JSON.stringify(state)]; hist.idx = 0; updateUndo(); renderDesigns();
-    setStatus('designStatus', 'Started a new design.');
+    setStatus('designStatus', 'Started a new voucher.');
   };
-  if (cur.id && isDirty()) { const b = e.currentTarget; if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'New design'; go(); } else { b.dataset.armed = '1'; b.textContent = 'Discard unsaved changes?'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'New design'; }, 4000); } }
-  else go();
+  guardLeave(go);
 });
-document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); saveDesign(false); } });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (document.querySelector('dialog[open]')) return; endTyping(true); saveDesign(false); } });
 function setStatus(id, msg, err, busy){
   const el = $(id); el.textContent = '';
   el.classList.toggle('err', !!err);
@@ -3101,6 +3715,29 @@ $('downloadSafe').addEventListener('click', async () => {
   const cv = document.createElement('canvas'); cv.width = S; cv.height = H;
   cv.getContext('2d').drawImage(canvas, side, 0, S, H, 0, 0, S, H);
   saveCanvas(cv, `${fileBase()} (safe zone).png`);
+});
+
+/* ---------- backup file: move saved vouchers to another computer ---------- */
+let backup = null;
+$('backupBtn').addEventListener('click', async () => {
+  if (!backup || !downloads) return;
+  if (!designs.length) { setStatus('designStatus', 'There are no saved vouchers to back up yet.', true); return; }
+  setStatus('designStatus', 'Making the backup file…', false, true);
+  try {
+    const n = designs.length, d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+    await downloads.save({ filename: `Voucher backup ${day}.json`, data: await backup.make() });
+    setStatus('designStatus', `Backed up ${n} saved voucher${n > 1 ? 's' : ''} with their pictures and fonts. On the other computer, choose "Restore from a backup file" in the ⋯ menu.`);
+  } catch (e) { setStatus('designStatus', 'Could not make the backup file. Try again.', true); }
+});
+$('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+$('restoreFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !backup) return;
+  setStatus('designStatus', 'Restoring…', false, true);
+  try {
+    const r = await backup.restore(f);
+    themeImgCache.clear(); mascotCache.clear(); loadSavedFont(); loadLogoOverrides();
+    setStatus('designStatus', r.added ? `Added ${r.added} voucher${r.added > 1 ? 's' : ''} from the backup.${r.same ? ` ${r.same} already here.` : ''} Nothing was replaced.` : 'Everything in that backup is already here.');
+  } catch (err) { setStatus('designStatus', err && err.code === 'format' ? 'That is not a voucher backup file.' : 'Could not restore that file. Your saved vouchers are unchanged.', true); }
 });
 
 /* ---------- AI generation ---------- */
@@ -3294,6 +3931,7 @@ async function loadSavedFont(){
   claude.use('downloads').then(d => { downloads = d; });
   claude.use('sample').then(s => { sample = s; if (!s) { $('genBtn').disabled = true; setStatus('genStatus', 'AI drawing is not available in this view.'); } });
   claude.use('assets').then(a => { assets = a; });
+  claude.use('backup').then(b => { backup = b; $('backupBtn').disabled = $('restoreBtn').disabled = !b; });
   db = await claude.use('db');
   renderDesigns(); loadHiddenThemes();
   if (db) {
@@ -3342,12 +3980,13 @@ if (document.fonts && document.fonts.load) {
 
 /* Size the voucher preview to the room left in the preview area after the hint row */
 (function () {
-  const ca = document.querySelector('.canvasarea'), ph = ca && ca.querySelector('.poshint');
+  const ca = document.querySelector('.canvasarea'), ph = document.getElementById('belowbar'), studio = document.querySelector('.studio');
   if (!ca || !ph || !window.ResizeObserver) return;
   const fit = () => {
     const cs = getComputedStyle(ca);
     const avail = ca.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 10) - ph.offsetHeight - 4;
     ca.style.setProperty('--avail', Math.max(avail, 110) + 'px');
+    studio.style.setProperty('--ca-h', ca.offsetHeight + 'px');   // phones: the tabs stick right under the voucher
   };
   const ro = new ResizeObserver(() => requestAnimationFrame(fit));
   ro.observe(ca); ro.observe(ph); fit();
