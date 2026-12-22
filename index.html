@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foodle Tools Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="assets/shell.css?v=20261220e">
-<script src="assets/shell.js?v=20261220e"></script>
+<link rel="stylesheet" href="assets/shell.css?v=20261222a">
+<script src="assets/shell.js?v=20261222a"></script>
 <style>
   .hub-count{font-size:13px;color:var(--fx-soft)}
   .hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
@@ -47,7 +47,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var F = window.FoodleTools, TOOLS = F.TOOLS, DEPTS = F.DEPTS;
-  var COLORS = { ops: '#BBEBE7', fin: '#F8BBBD', mkt: '#F8BBBD' };
+  var COLORS = { ops: '#BBEBE7', fin: '#F8BBBD', proc: '#BBEBE7', mkt: '#F8BBBD' };
   var ids = ['all'].concat(DEPTS.map(function (d) { return d.id; }));
   var dept = ids.indexOf(location.hash.slice(1)) > -1 ? location.hash.slice(1) : 'all';
   var q = document.getElementById('fx-q'), grid = document.getElementById('grid');

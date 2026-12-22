@@ -8,15 +8,18 @@ All Foodle team tools in one place, grouped by department. No login needed.
 | --- | --- | --- |
 | Queue Announcer | Operations | https://haikalmhmn.github.io/queue-announcer/ |
 | Sales Data Converter | Finance | https://haikalmhmn.github.io/sales-data-converter/ |
+| Price Update Log | Procurement | https://haikalmhmn.github.io/foodle-tools/price-update-log/ |
 | Voucher Text Editor | Marketing | https://haikalmhmn.github.io/foodle-tools/voucher-text-editor/ |
 | Voucher Image Editor | Marketing | https://haikalmhmn.github.io/foodle-tools/voucher-image-editor/ |
 
 To add a tool, add one entry to `TOOLS` in `assets/shell.js`. The hub and every tool sidebar update together.
 
-Shared look: `assets/shell.css` and `assets/shell.js` are loaded by the hub, the Sales Data Converter and the Voucher Text Editor, so all three stay the same.
+Shared look: `assets/shell.css` and `assets/shell.js` are loaded by the hub, the Sales Data Converter and the Voucher Text Editor, and by every other tool page here, so all pages stay the same.
 
 The Voucher Image Editor here saves designs in each person's own browser. AI drawing only works in the Claude version.
 
-When you change `assets/shell.css` or `assets/shell.js`, change the `?v=` number where they're loaded (hub `index.html`, `voucher-text-editor/index.html`, and the Sales Data Converter's `index.html`) so browsers fetch the new copy straight away.
+When you change `assets/shell.css` or `assets/shell.js`, change the `?v=` number where they're loaded (hub `index.html`, every tool folder's `index.html`, and the Sales Data Converter's `index.html`) so browsers fetch the new copy straight away.
 
 The Voucher Image Editor's `voucher-image-editor/local-shim.js` (browser saving, built-in mascots) is loaded with `?v=`; bump it when that file changes.
+
+The Price Update Log keeps its log, upload template and column mapping in each person's own browser (`localStorage`). This repo is public: never commit real supplier prices or a backup file.
