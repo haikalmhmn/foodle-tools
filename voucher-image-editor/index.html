@@ -2,8 +2,8 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
 </head><body class="fx" data-fx-page="vimage" data-fx-fold="folded">
 <title>Voucher Image Editor · Foodle Tools</title>
-<link rel="stylesheet" href="../assets/shell.css?v=20261222a">
-<script src="../assets/shell.js?v=20261222a"></script>
+<link rel="stylesheet" href="../assets/shell.css?v=20261223a">
+<script src="../assets/shell.js?v=20261223a"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Damion&family=Montserrat:wght@500;600&family=Rubik:wght@400;500;600;700;800;900&display=swap">
 <style>
@@ -59,10 +59,8 @@ button{font:inherit;cursor:pointer}
 .btn.small{height:32px;padding:0 10px;font-size:12.5px;border-radius:8px}
 .btn.icon{width:40px;padding:0}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
-.btn.primary:hover{background:var(--red-h);border-color:var(--red-h);box-shadow:0 6px 18px rgba(236,28,36,.28);transform:translateY(-1px)}
+.btn.primary:hover{background:var(--red-h);border-color:var(--red-h);}
 .btn.primary:active{transform:scale(.97);box-shadow:none}
-.btn.primary:hover svg{animation:nudge .7s ease-in-out infinite}
-@keyframes nudge{50%{transform:translateY(2px)}}
 .btn.danger{color:var(--warn)}
 :focus-visible{outline:2px solid var(--ink-accent);outline-offset:2px}
 
@@ -78,7 +76,7 @@ button{font:inherit;cursor:pointer}
   transition:border-color .15s ease,box-shadow .2s ease,transform .15s ease}
 .pattile canvas{width:100%;height:auto;aspect-ratio:5/2;border-radius:6px;display:block}
 .pattile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-.pattile:hover{border-color:var(--hover-line);transform:translateY(-2px);box-shadow:0 6px 14px var(--shadow)}
+.pattile:hover{border-color:var(--hover-line);background:var(--field-hover)}
 .pattile:active{transform:scale(.97)}
 .pattile[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 3px var(--sel)}
 .ichip{position:relative;display:inline-flex}
@@ -99,11 +97,8 @@ button{font:inherit;cursor:pointer}
   transition:background-color .15s ease,color .15s ease,transform .12s ease}
 .tab svg{width:20px;height:20px;flex:none;transition:transform .2s var(--ease-spring)}
 .tab:hover{background:var(--ghost-hover);color:var(--fg)}
-.tab:hover svg{transform:translateY(-1px)}
 .tab:active{transform:scale(.94)}
-.tab[aria-selected="true"]{background:var(--sel);color:var(--red)}
-.tab::before{content:"";position:absolute;left:-8px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--red);transform:scaleY(0);transition:transform .22s ease}
-.tab[aria-selected="true"]::before{transform:scaleY(1)}
+.tab[aria-selected="true"]{background:var(--sel);color:var(--red-t)}
 
 /* stage */
 .stage{display:flex;flex-direction:column;min-width:0;min-height:0;background-color:var(--stage);background-image:radial-gradient(var(--dot) 1px, transparent 1.2px);background-size:22px 22px}
@@ -159,13 +154,8 @@ button{font:inherit;cursor:pointer}
 .dwrap::before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;border-radius:1px;background:var(--line-strong)}
 .dlist{position:relative;list-style:none;margin:0;padding:16px 8px 20px;display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
 .dlist::-webkit-scrollbar{display:none}
-.ditem{--r:-1deg;position:relative;flex:none;width:164px;padding-top:6px;scroll-snap-align:start;filter:drop-shadow(0 3px 6px var(--shadow));transform:rotate(var(--r));
-  transition:transform .25s var(--ease-spring),filter .2s ease}
-.ditem:nth-child(3n+2){--r:1.2deg}
-.ditem:nth-child(3n){--r:-.4deg}
-.ditem.cur{transform:translateY(5px) rotate(var(--r))}
-.ditem:hover,.ditem:focus-within,.ditem.cur:hover,.ditem.cur:focus-within{transform:translateY(-2px) rotate(0deg) scale(1.08);z-index:2;filter:drop-shadow(0 10px 18px var(--shadow))}
-.ditem:active{transform:translateY(0) rotate(0deg) scale(1.04)}
+.ditem{position:relative;flex:none;width:164px;padding-top:6px;scroll-snap-align:start;filter:drop-shadow(0 3px 6px var(--shadow));transition:filter .2s ease}
+.ditem:hover,.ditem:focus-within{z-index:2;filter:drop-shadow(0 6px 12px var(--shadow))}
 .ditem::after{content:"";position:absolute;left:50%;top:6px;width:24px;height:8px;margin-left:-12px;border-radius:0 0 4px 4px;background:var(--hover-line);pointer-events:none}
 .ditem.cur::after{background:var(--red)}
 .drow{display:flex;flex-direction:column;gap:6px;width:164px;height:120px;padding:15px 8px 14px;border:0;background:var(--panel);color:var(--fg);text-align:left;
@@ -229,7 +219,7 @@ details.more[open] > :not(summary){animation:fadein .2s ease}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:var(--field);color:var(--fg);padding:0 12px;font-size:12.5px;font-weight:600;height:34px;border-radius:999px;
   transition:border-color .15s ease,background-color .15s ease,transform .15s ease,box-shadow .15s ease}
-.chip:hover{border-color:var(--hover-line);transform:translateY(-1px);box-shadow:0 4px 10px var(--shadow)}
+.chip:hover{border-color:var(--hover-line);background:var(--field-hover)}
 .chip:active{transform:scale(.96)}
 .chip[aria-pressed="true"]{border-color:var(--red);background:var(--sel);box-shadow:none}
 .kit{gap:10px}
@@ -240,7 +230,7 @@ details.more[open] > :not(summary){animation:fadein .2s ease}
 
 .swatches{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sw{width:30px;height:30px;border-radius:50%;border:1px solid var(--line-strong);padding:0;transition:transform .15s var(--ease-spring),box-shadow .15s ease}
-.sw:hover{transform:scale(1.12)}
+.sw:hover{border-color:var(--fg)}
 .sw:active{transform:scale(.94)}
 .sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--red)}
 .sw-custom{width:34px;height:34px;border:1px dashed var(--muted);border-radius:50%;padding:0;background:transparent;overflow:hidden}
@@ -254,12 +244,12 @@ input[type=color]{width:30px;height:30px;border:0;padding:0;background:transpare
 .mcard{flex:0 0 96px;width:96px;height:118px;scroll-snap-align:start;scroll-snap-stop:always;position:relative}
 .mpick{width:100%;height:100%;display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line-strong);background:var(--field);border-radius:12px;color:var(--fg);font-size:11.5px;font-weight:600;text-align:center;
   transition:border-color .15s ease,box-shadow .2s ease,transform .15s ease}
-.mpick:hover{border-color:var(--hover-line);transform:translateY(-2px);box-shadow:0 6px 14px var(--shadow)}
+.mpick:hover{border-color:var(--hover-line);background:var(--field-hover)}
 .mpick:active{transform:scale(.97)}
 .mpick[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 3px var(--sel)}
 .mthumb{flex:none;width:100%;height:80px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .mthumb img{width:100%;height:100%;object-fit:contain;padding:8px;display:block}
-.mthumb .none{font-size:11px;font-weight:600;opacity:.75}
+.mthumb .none{font-size:12px;font-weight:600}
 .mname{display:block;min-width:0;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .mdel{position:absolute;top:4px;right:4px;min-width:28px;height:28px;border-radius:99px;border:0;background:rgba(30,30,33,.72);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;font-size:12px;font-weight:600;transition:background-color .15s}
 .mdel:hover{background:rgba(30,30,33,.9)}
@@ -272,7 +262,6 @@ label.addtile{flex-direction:row;align-items:center;gap:12px;padding:12px;border
 label.addtile:hover,label.addtile.drag{border-color:var(--red);background:var(--sel)}
 label.addtile:focus-within{outline:2px solid var(--ink-accent);outline-offset:2px}
 .addtile .plus{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none;transition:transform .25s ease}
-.addtile:hover .plus{transform:rotate(90deg)}
 .addtile strong{display:block;font-size:13px;font-weight:600;color:var(--fg)}
 .addtile small{display:block;font-size:11.5px;line-height:1.4;font-weight:500;color:var(--muted)}
 .fontrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -328,8 +317,6 @@ body.modal-open{overflow:hidden}
   .tools{position:sticky;top:0;z-index:5;flex-direction:row;justify-content:flex-start;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
   .tools .spacer{display:none}
   .tab{flex:none;height:52px}
-  .tab::before{left:14px;right:14px;top:auto;bottom:-8px;width:auto;height:3px;transform:scaleX(0)}
-  .tab[aria-selected="true"]::before{transform:scaleX(1)}
   .stagebar{padding:12px 16px 0}
   .canvasarea{padding:12px 16px 4px}
   .frame{width:100%}
@@ -342,8 +329,8 @@ body.modal-open{overflow:hidden}
 
 /* ===== Foodle Tools hub look (shared sidebar, top bar, dark mode, footer) ===== */
 :root{--bg:var(--fx-bg);--panel:var(--fx-surface);--fg:var(--fx-text);--muted:var(--fx-soft);--line:#F3DFD2;--line-strong:#C9C3BC;
-  --field:#FFFFFF;--field-hover:#FFF6EC;--stage:#FFF6EC;--sel:#FDE4E5;--ink-accent:var(--fx-teal-text);--font:var(--fx-font);--dot:rgba(65,64,66,.09)}
-:root[data-theme="dark"]{--line:#58565B;--line-strong:#66646A;--field:#353436;--field-hover:#4D4B50;--stage:#353436;--sel:#5E2427;--dot:rgba(255,255,255,.07)}
+  --field:#FFFFFF;--field-hover:#FFF6EC;--stage:#FFF8EF;--sel:#FDE4E5;--red-t:#B3141B;--ink-accent:var(--fx-teal-text);--font:var(--fx-font);--dot:rgba(65,64,66,.09)}
+:root[data-theme="dark"]{--line:#58565B;--line-strong:#66646A;--field:#353436;--field-hover:#4D4B50;--stage:#353436;--sel:#5E2427;--red-t:#FFB3B5;--dot:rgba(255,255,255,.07)}
 body.fx{font-family:var(--fx-font)}
 .themebtn{display:none!important}
 /* The editor fills the space under the pinned top bar */
@@ -363,7 +350,7 @@ body.fx{font-family:var(--fx-font)}
 .studio>.stage{grid-column:1;grid-row:1}
 .studio>.rail{grid-column:2;grid-row:1}
 .studio>.tools{grid-column:3;grid-row:1}
-.stage,.rail,.tools{border:1px solid var(--fx-line)!important;border-radius:14px;overflow:hidden}
+.stage,.rail,.tools{border:0!important;border-radius:14px;overflow:hidden}
 .rail{overflow-y:auto}
 .tools{align-self:start;padding:8px 6px;gap:4px}
 .stage.big{border:0!important;border-radius:0}
@@ -440,7 +427,7 @@ body.fx{font-family:var(--fx-font)}
 .tb.moving{opacity:0;pointer-events:none}
 .tb>button,.tb .menuwrap>button{width:32px;height:32px;border:0;border-radius:7px;background:transparent;color:var(--fg);display:grid;place-items:center;padding:0;flex:none}
 .tb>button:hover,.tb .menuwrap>button:hover{background:var(--ghost-hover)}
-.tb>button[aria-pressed="true"]{background:var(--sel);color:var(--red)}
+.tb>button[aria-pressed="true"]{background:var(--sel);color:var(--red-t)}
 .tb>button.danger{color:var(--warn)}
 .tb label{flex-direction:row;align-items:center;gap:5px;padding:0 5px;font-size:11.5px;flex:none}
 .tb .num{position:relative;display:block}
@@ -499,12 +486,10 @@ body.fx{font-family:var(--fx-font)}
   .stage:not(.big) .stagebar{order:1;padding:10px 0;z-index:14}
   .stage:not(.big) .canvasarea{order:2;position:sticky;top:var(--fx-top-h);z-index:11;padding:10px 0 6px;background:var(--fx-bg);min-height:0;display:flex}
   .studio>.tools{order:3;position:sticky;top:calc(var(--fx-top-h) + var(--ca-h,200px));z-index:10;flex-direction:row;justify-content:space-around;align-self:stretch;overflow:visible;padding:4px 6px;border-radius:14px 14px 0 0;border-bottom:0!important}
-  .studio>.rail{order:4;overflow:visible;border:1px solid var(--fx-line)!important;border-radius:0 0 14px 14px}
-  .stage:not(.big) .shelf{order:5;margin-top:14px;padding:10px 14px 4px;border:1px solid var(--fx-line);border-radius:14px;background:var(--stage)}
+  .studio>.rail{order:4;overflow:visible;border-radius:0 0 14px 14px}
+  .stage:not(.big) .shelf{order:5;margin-top:14px;padding:10px 14px 4px;border-radius:14px;background:var(--stage)}
   .stage:not(.big) .frame{width:min(100%, calc(38dvh * var(--ar, 2.5)))}
   .tab{flex:1 1 0;width:auto;max-width:120px;height:52px}
-  .tab::before{left:20%;right:20%;top:auto;bottom:-4px;width:auto;height:3px;transform:scaleX(0)}
-  .tab[aria-selected="true"]::before{transform:scaleX(1)}
   .belowbar{min-height:0}
 }
 @media (max-width:640px){
@@ -540,7 +525,7 @@ body.fx{font-family:var(--fx-font)}
   </div>
   <span class="vline" aria-hidden="true"></span>
   <div class="docname">
-    <label class="vh" for="designName">Design name</label>
+    <label class="vh" for="designName">Voucher name in your saved list</label>
     <input type="text" id="designName" class="dname" maxlength="60" placeholder="Name this voucher">
     <span class="savestate" id="saveState" role="status"></span>
   </div>
@@ -693,13 +678,13 @@ body.fx{font-family:var(--fx-font)}
           <option value="special">Special price</option>
         </select>
       </label>
-      <label for="name">Voucher name (pill)
+      <label for="name">Voucher name
         <input type="text" id="name" maxlength="40">
       </label>
       <div class="row">
-        <label for="prefix">Small before<input type="text" id="prefix" maxlength="8"></label>
+        <label for="prefix">Text before<input type="text" id="prefix" maxlength="8"></label>
         <label for="main">Big text<input type="text" id="main" maxlength="12"></label>
-        <label for="suffix">Small after<input type="text" id="suffix" maxlength="8"></label>
+        <label for="suffix">Text after<input type="text" id="suffix" maxlength="8"></label>
       </div>
       <label for="detail">Detail line
         <input type="text" id="detail" maxlength="48">
@@ -707,7 +692,7 @@ body.fx{font-family:var(--fx-font)}
       <label for="validity">Validity line
         <input type="text" id="validity" maxlength="48">
       </label>
-      <label for="script">Script accent
+      <label for="script">Handwritten line
         <input type="text" id="script" maxlength="28" placeholder="e.g. Just for you!">
       </label>
       <label for="tc">Small print / T&amp;Cs
@@ -856,7 +841,7 @@ body.fx{font-family:var(--fx-font)}
         </label>
         <label for="lineColor" id="lineColorWrap">Line-art colour
           <select id="lineColor">
-            <option value="auto">Auto (Crispy Creme on red, teal or gray; Yummy Red on light)</option>
+            <option value="auto">Automatic</option>
             <option value="cream">Crispy Creme</option>
             <option value="red">Yummy Red</option>
             <option value="teal">Tasty Teal</option>
@@ -1032,7 +1017,7 @@ body.fx{font-family:var(--fx-font)}
     <div class="dlg-head"><h2 id="savedTitle">Saved in this browser only</h2></div>
     <div id="savedBody"><p id="savedName"></p>
     <ul>
-      <li>It stays in this browser on this device. Colleagues on other devices can't see it.</li>
+      <li>You won't see it in another browser or on another device, and colleagues can't see it either.</li>
       <li>If you clear this browser's data, the saved voucher is deleted.</li>
     </ul>
     <p style="margin-top:10px;font-weight:400">Download the PNG to keep or share a copy. To move saved vouchers to another computer, use Back up saved vouchers in the ⋯ menu.</p></div>
@@ -1040,7 +1025,7 @@ body.fx{font-family:var(--fx-font)}
   </dialog>
   <dialog class="dlg" id="leaveDlg" aria-labelledby="leaveTitle" aria-describedby="leaveBody">
     <div class="dlg-head"><h2 id="leaveTitle">Save this voucher first?</h2></div>
-    <p id="leaveBody" style="margin:0">It has changes that are not saved. If you don't save, they are gone for good.</p>
+    <p id="leaveBody" style="margin:0">It has changes that are not saved. You lose them if you don't save now.</p>
     <div class="dlg-acts">
       <button class="btn ghost" type="button" id="leaveCancel">Cancel</button>
       <button class="btn ghost danger" type="button" id="leaveDrop">Don't save</button>
@@ -1109,7 +1094,7 @@ body.fx{font-family:var(--fx-font)}
 <footer class="fx-foot vie-foot" id="fx-foot"></footer>
 </div></div>
 
-<script src="local-shim.js?v=3"></script>
+<script src="local-shim.js?v=4"></script>
 <script>
 (() => {
 /* Foodle CI palette (Brand Guidelines 1.3) */
@@ -2902,7 +2887,7 @@ function cfgOf(t){
   if (!t) return null;
   const S = extra => ({ o: () => state, w: () => state, d: { size: 100, ang: 0, offX: 0, offY: 0, op: 100, flip: false }, ...extra });
   if (t === 'text') return S({ name: 'text', tab: 'text', size: 'cScale', min: 40, max: 250, offX: 'tOffX', offY: 'tOffY', op: 'tOp', edit: true });
-  if (t === 'script') return S({ name: 'script accent', tab: 'text', size: 'scrSize', min: 40, max: 250, ang: 'scrAngle', offX: 'scrOffX', offY: 'scrOffY', op: 'scrOp', edit: true, d: { size: 100, ang: -6, offX: 0, offY: 0, op: 100 } });
+  if (t === 'script') return S({ name: 'handwritten line', tab: 'text', size: 'scrSize', min: 40, max: 250, ang: 'scrAngle', offX: 'scrOffX', offY: 'scrOffY', op: 'scrOp', edit: true, d: { size: 100, ang: -6, offX: 0, offY: 0, op: 100 } });
   if (t === 'stamp') {
     const sash = state.stampStyle === 'sash';
     return S({ name: 'stamp', tab: 'stamp', size: 'sSize', min: 30, max: 300, ang: sash ? null : 'sAngle', offX: sash ? null : 'sOffX', offY: sash ? null : 'sOffY', op: 'sOp', edit: !['ciseal','logogram'].includes(state.stampStyle), sash, d: { size: 100, ang: -12, offX: 0, offY: 0, op: 100 } });
@@ -3587,7 +3572,7 @@ async function saveDesign(asNew, quiet){
     if (isNew) showSavedNote(name);
     return true;
   } catch (e) {
-    setStatus('designStatus', 'Could not save the design. Try again.', true); return false;
+    setStatus('designStatus', 'Could not save the voucher. Try again.', true); return false;
   } finally { $('saveDesign').disabled = false; }
 }
 function loadDesign(d){
@@ -3939,7 +3924,7 @@ async function loadSavedFont(){
       designs = snap.docs.map(d => { const x = d.data() || {}; return { id: d.id, name: String(x.name || 'Untitled').slice(0, 60), state: String(x.state || ''), thumb: String(x.thumb || ''), W: x.W | 0, H: x.H | 0, updatedAt: x.updatedAt || 0 }; });
       if (cur.id && !designs.some(d => d.id === cur.id)) { cur = { id: null, name: '', snap: null }; rememberCur(); $('designName').value = ''; }
       renderDesigns(); updateSaveState();
-    }, () => setStatus('designStatus', 'Saved designs could not be loaded.', true));
+    }, () => setStatus('designStatus', 'Saved vouchers could not be loaded.', true));
     loadSavedFont(); loadLogoOverrides();
     db.collection('mascots').orderBy('createdAt', 'asc').onSnapshot(snap => {
       const local = mascots.filter(m => !m.docId);

@@ -15,19 +15,19 @@
   var TOOLS = [
     { id: 'queue', name: 'Queue Announcer', dept: 'ops', icon: 'queue',
       url: BASE + 'queue-announcer/',
-      desc: 'Calls out ready order numbers at the outlet with a clear voice, so customers know when to collect.' },
+      desc: 'Calls out ready order numbers at the counter.' },
     { id: 'sales', name: 'Sales Data Converter', dept: 'fin', icon: 'sales',
       url: 'https://haikalmhmn.github.io/sales-data-converter/',
-      desc: 'Turns portal Tally Flat File exports into the SalesData file, for every outlet in one upload.' },
+      desc: 'Turns the Tally Flat File from the portal into one SalesData file.' },
     { id: 'pricelog', name: 'Price Update Log', dept: 'proc', icon: 'price',
       url: BASE + 'price-update-log/',
-      desc: 'Paste new supplier prices to see what changed, keep a price history and make the upload file for the system.' },
+      desc: 'Finds changed supplier prices, keeps the history and makes the upload file.' },
     { id: 'vtext', name: 'Voucher Text Editor', dept: 'mkt', icon: 'text',
       url: BASE + 'voucher-text-editor/',
-      desc: 'Edit the wording on Foodle App vouchers.' },
+      desc: 'Write the wording for Foodle App vouchers.' },
     { id: 'vimage', name: 'Voucher Image Editor', dept: 'mkt', icon: 'image',
       url: BASE + 'voucher-image-editor/',
-      desc: 'Make and edit voucher images for the Foodle App.' }
+      desc: 'Make the banner picture for Foodle App vouchers.' }
   ];
 
   var ICONS = {
@@ -40,8 +40,12 @@
     chev: '<path d="m9 6 6 6-6 6"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     out: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
     chevl: '<path d="m15 6-6 6 6 6"/>'
   };
+  /* Where "Need help?" sends people. This page is public, so everyone can see this address. */
+  var HELP_EMAIL = 'it.foodle@foodle.com.my';
+
   function svg(name, size, color, sw) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') +
       '" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
@@ -57,25 +61,24 @@
       '<button type="button" class="fx-fold" id="fx-fold" aria-expanded="true" title="Fold sidebar">' + svg('chevl', 16) + '<span class="fx-lb">Fold sidebar</span></button>' +
       '<nav class="fx-nav" aria-label="Foodle tools">' + navHTML + '</nav>' +
       '<div class="fx-spacer"></div>' +
-      '<div class="fx-help"><img src="' + asset('foochii-hi-creme.png') + '" alt=""><div><strong>Need help?</strong><br>Contact IT &amp; Merchant Support</div></div>' +
+      '<button type="button" class="fx-help" id="fx-help" aria-haspopup="menu" aria-expanded="false" title="Need help? Email IT"><img src="' + asset('foochii-hi-creme.png') + '" alt=""><span class="fx-help-t"><strong>Need help?</strong><span>Email IT &amp; Merchant Support</span></span></button>' +
       '<div class="fx-chk-side"></div>';
   }
 
   /* The one sidebar, the same on every page. current: 'all', 'dept:<id>' or a tool id */
   function navHTML(current) {
-    function item(href, label, count, cls, key, icon) {
+    function item(href, label, cls, key, icon) {
       return '<a class="fx-navitem' + (cls ? ' ' + cls : '') + '" href="' + href + '" data-fx-nav="' + key + '" title="' + esc(label) + '"' +
         (key === current ? ' aria-current="page"' : '') + '>' +
         (icon ? '<span class="fx-ic">' + svg(icon, 18) + '</span>' : '') +
-        '<span class="fx-lb">' + esc(label) + '</span>' +
-        (count != null ? '<span class="fx-badge">' + count + '</span>' : '') + '</a>';
+        '<span class="fx-lb">' + esc(label) + '</span></a>';
     }
-    var h = item(HUB, 'All tools', TOOLS.length, '', 'all', 'grid');
+    var h = item(HUB, 'All tools', '', 'all', 'grid');
     DEPTS.forEach(function (d) {
       var list = TOOLS.filter(function (t) { return t.dept === d.id; });
       if (!list.length) return;
-      h += '<div class="fx-group">' + item(HUB + '#' + d.id, d.label, list.length, 'dept', 'dept:' + d.id);
-      list.forEach(function (t) { h += item(t.url, t.name, null, 'sub', t.id, t.icon); });
+      h += '<div class="fx-group">' + item(HUB + '#' + d.id, d.label, 'dept', 'dept:' + d.id);
+      list.forEach(function (t) { h += item(t.url, t.name, 'sub', t.id, t.icon); });
       h += '</div>';
     });
     return h;
@@ -100,9 +103,72 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { var sh = document.querySelector('.fx-shell'); if (sh) sh.classList.add('fx-anim'); }); });
   }
 
+  /* ---------- Need help: write to IT from Gmail or Outlook ---------- */
+  function helpLinks() {
+    var t = toolOf(document.body.getAttribute('data-fx-page'));
+    var to = encodeURIComponent(HELP_EMAIL), sub = encodeURIComponent('Help with ' + (t ? t.name : 'Foodle Tools Hub'));
+    var list = [
+      { label: 'Gmail', href: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + to + '&su=' + sub, tab: true },
+      { label: 'Outlook', href: 'https://outlook.office.com/mail/deeplink/compose?to=' + to + '&subject=' + sub, tab: true }
+    ];
+    /* On a phone the Gmail and Outlook websites are awkward, so offer the phone's own mail app first */
+    if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) list.unshift({ label: 'Mail app on this phone', href: 'mailto:' + HELP_EMAIL + '?subject=' + sub });
+    return list;
+  }
+  function bindHelp() {
+    var btn = document.getElementById('fx-help'), menu = null;
+    function items() { return menu ? [].slice.call(menu.querySelectorAll('[role="menuitem"]')) : []; }
+    function close(refocus) {
+      if (!menu) return;
+      menu.remove(); menu = null; btn.setAttribute('aria-expanded', 'false');
+      if (refocus) btn.focus();
+    }
+    function place() {
+      if (!menu) return;
+      var b = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight, gap = 8;
+      var top = b.top - h - gap; if (top < gap) top = b.bottom + gap; /* above the button, or under it when it sits at the top (phones) */
+      menu.style.top = Math.max(gap, Math.min(top, window.innerHeight - h - gap)) + 'px';
+      menu.style.left = Math.max(gap, Math.min(b.left, window.innerWidth - w - gap)) + 'px';
+    }
+    function open() {
+      menu = document.createElement('div');
+      menu.className = 'fx-helpmenu'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Email IT and Merchant Support');
+      menu.innerHTML = '<p><strong>Email IT</strong><span>' + esc(HELP_EMAIL) + '</span></p>' +
+        helpLinks().map(function (l) {
+          return '<a role="menuitem" tabindex="-1" href="' + esc(l.href) + '"' + (l.tab ? ' target="_blank" rel="noopener noreferrer"' : '') + '><span>' + l.label + '</span>' + (l.tab ? svg('out', 16) : '') + '</a>';
+        }).join('') +
+        '<button type="button" role="menuitem" tabindex="-1" class="fx-copymail"><span>Copy the address</span>' + svg('copy', 16) + '</button>';
+      document.body.appendChild(menu);
+      btn.setAttribute('aria-expanded', 'true');
+      place(); items()[0].focus();
+      menu.addEventListener('click', function (e) {
+        if (e.target.closest('a')) { close(false); return; }
+        var c = e.target.closest('.fx-copymail'); if (!c) return;
+        var say = function (t) { c.firstChild.textContent = t; };
+        var byHand = function () { /* clipboard blocked: select the address so it can be copied by hand */
+          var r = document.createRange(), sel = window.getSelection(); r.selectNodeContents(menu.querySelector('p span')); sel.removeAllRanges(); sel.addRange(r);
+          var ok = false; try { ok = document.execCommand('copy'); } catch (x) {}
+          say(ok ? 'Address copied' : 'Press Ctrl+C to copy');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(HELP_EMAIL).then(function () { say('Address copied'); }, byHand); else byHand();
+      });
+      menu.addEventListener('keydown', function (e) {
+        var l = items(), i = l.indexOf(document.activeElement);
+        if (e.key === 'Escape') { close(true); e.preventDefault(); }
+        else if (e.key === 'ArrowDown') { l[(i + 1) % l.length].focus(); e.preventDefault(); }
+        else if (e.key === 'ArrowUp') { l[(i - 1 + l.length) % l.length].focus(); e.preventDefault(); }
+        else if (e.key === 'Tab') close(true);
+      });
+    }
+    btn.addEventListener('click', function () { if (menu) close(true); else open(); });
+    document.addEventListener('pointerdown', function (e) { if (menu && !menu.contains(e.target) && !btn.contains(e.target)) close(false); });
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', function () { if (menu && btn.getBoundingClientRect().bottom < 0) close(false); else place(); }, { passive: true });
+  }
+
   function renderSide(current) {
     var side = document.getElementById('fx-side'); if (!side) return;
-    if (!side.querySelector('.fx-nav')) { side.innerHTML = sideHTML(navHTML(current)); bindFold(); }
+    if (!side.querySelector('.fx-nav')) { side.innerHTML = sideHTML(navHTML(current)); bindFold(); bindHelp(); }
     else side.querySelector('.fx-nav').innerHTML = navHTML(current);
     /* On phones the list scrolls sideways: bring the current item into view */
     var nav = side.querySelector('.fx-nav'), cur = nav.querySelector('[aria-current="page"]');
@@ -166,7 +232,7 @@
     if (!isHub) wireSearch(document.getElementById('fx-q'));
   }
 
-  /* On a tool page the search lists matching tools to jump to. (On the hub it filters the cards instead.) */
+  /* On a tool page the search lists matching tools to jump to. (On the hub it filters the list instead.) */
   function wireSearch(q) {
     var box = q.parentNode, panel = null, hits = [], on = 0;
     function close() { if (panel) { panel.remove(); panel = null; } q.setAttribute('aria-expanded', 'false'); }
@@ -177,7 +243,7 @@
       on = Math.min(on, Math.max(hits.length - 1, 0));
       if (!panel) { panel = document.createElement('div'); panel.className = 'fx-results'; panel.id = 'fx-results'; panel.setAttribute('role', 'listbox'); box.appendChild(panel); }
       panel.innerHTML = hits.length ? hits.map(function (t, i) {
-        return '<a role="option" href="' + esc(t.url) + '"' + (i === on ? ' class="on" aria-selected="true"' : '') + '><b>' + esc(t.name) + '</b><small>' + esc(deptOf(t.dept).label.toUpperCase()) + '</small></a>';
+        return '<a role="option" href="' + esc(t.url) + '"' + (i === on ? ' class="on" aria-selected="true"' : '') + '><b>' + esc(t.name) + '</b><small>' + esc(deptOf(t.dept).label) + '</small></a>';
       }).join('') : '<p>No tools match that search.</p>';
       q.setAttribute('aria-expanded', 'true');
     }

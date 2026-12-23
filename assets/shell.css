@@ -11,7 +11,9 @@
   /* Surfaces and text (these switch in dark mode) */
   --fx-bg:#FFF1E0; --fx-surface:#FFFAF3; --fx-field:#FFFFFF; --fx-field-line:#C9C3BC;
   --fx-text:#414042; --fx-soft:#6E6C70; --fx-head:#EC1C24; --fx-teal-text:#0B6E67;
-  --fx-line:#F8BBBD; --fx-line-soft:#F3DFD2; --fx-hover:#F6EFE6;
+  --fx-line:#F0DFD0; --fx-line-soft:#F3E4D8; --fx-hover:#F6EFE6;
+  /* Panels stand out by their colour, not by an outline. --fx-line is for dividers and the top bar;
+     never put an outline on a box that sits inside another box. */
   --fx-card:var(--fx-surface);
   --fx-font:"Montserrat",Arial,sans-serif; --fx-script:"Damion",cursive;
   --fx-side:232px; --fx-r-card:14px; --fx-r-ctl:8px;
@@ -50,32 +52,45 @@ html.fx-theming *,html.fx-theming *::before{transition:background-color .3s,bord
 .fx-lb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .fx-navitem.dept{font-weight:700;font-size:13px;min-height:34px;height:34px}
 .fx-navitem.sub{font-weight:500;font-size:13px;min-height:36px}
-.fx-badge{flex:none;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:rgba(255,241,224,.2);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
-.fx-navitem[aria-current="page"] .fx-badge{background:var(--fx-red);color:var(--fx-creme)}
 .fx-spacer{flex:1 1 auto;min-height:24px}
-.fx-help{margin:0 12px 16px;padding:12px;border-radius:12px;background:rgba(255,241,224,.12);display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.35;color:#fff;overflow:hidden}
+.fx-help{margin:0 12px 16px;padding:10px 0 10px 11px;border:0;border-radius:12px;background:rgba(0,0,0,.14);display:flex;align-items:center;gap:10px;font:500 12px/1.35 var(--fx-font);color:#fff;text-align:left;cursor:pointer;overflow:hidden;flex:none}
+.fx-help:hover,.fx-help[aria-expanded="true"]{background:rgba(0,0,0,.26)}
+.fx-help:focus-visible{outline:2px solid var(--fx-creme);outline-offset:1px}
 .fx-help img{width:40px;height:40px;flex:0 0 40px}
-.fx-help strong{font-weight:700}
+.fx-help-t{flex:none;width:140px;display:grid;gap:1px}
+.fx-help strong{font-size:13px;font-weight:700}
+/* The little menu it opens: Gmail, Outlook or copy the address */
+.fx-helpmenu{position:fixed;z-index:80;width:244px;max-width:calc(100vw - 16px);padding:6px;border-radius:12px;background:var(--fx-surface);color:var(--fx-text);border:1px solid var(--fx-line);box-shadow:0 12px 32px rgba(0,0,0,.2);font:14px/1.35 var(--fx-font)}
+.fx-helpmenu p{margin:0;padding:8px 10px 10px;display:grid;gap:2px}
+.fx-helpmenu p strong{font-size:13px;font-weight:700}
+.fx-helpmenu p span{font-size:12px;color:var(--fx-soft);overflow-wrap:anywhere}
+.fx-helpmenu [role="menuitem"]{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--fx-text);font:600 14px/1.2 var(--fx-font);text-align:left;text-decoration:none;cursor:pointer}
+.fx-helpmenu [role="menuitem"] svg{flex:none;color:var(--fx-soft)}
+.fx-helpmenu [role="menuitem"]:hover,.fx-helpmenu [role="menuitem"]:focus{background:var(--fx-hover);outline:none}
+.fx-helpmenu [role="menuitem"]:focus-visible{outline:2px solid var(--fx-teal);outline-offset:-2px}
 .fx-chk-side{height:16px;flex:0 0 16px;background:url(check-creme-on-red.png) repeat-x;background-size:auto 16px}
 
 /* Folded: a 64px icon rail. Labels fade out, icons stay exactly where they are. */
 .fx-shell.fx-folded{--fx-side:64px}
 .fx-folded .fx-brand{padding-left:10px;padding-right:10px}
 .fx-folded .fx-brand img{width:44px}
-.fx-folded .fx-lb,.fx-folded .fx-badge,.fx-folded .fx-brand span{opacity:0;pointer-events:none}
+.fx-folded .fx-lb,.fx-folded .fx-brand span{opacity:0;pointer-events:none}
 .fx-folded .fx-fold svg{transform:rotate(180deg)}
 .fx-folded .fx-navitem.dept{min-height:0;height:0;opacity:0;overflow:hidden;pointer-events:none}
 .fx-folded .fx-group{margin-top:2px}
-.fx-folded .fx-help{opacity:0;visibility:hidden}
+.fx-folded .fx-help{padding-left:0;background:transparent}
+.fx-folded .fx-help-t{opacity:0}
+.fx-folded .fx-help:hover,.fx-folded .fx-help[aria-expanded="true"]{background:rgba(0,0,0,.26)}
 .fx-folded .fx-navitem[aria-current="page"] .fx-ic{color:var(--fx-red)}
 /* The motion (turned on after the page has drawn) */
 .fx-anim .fx-side{transition:flex-basis .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1)}
 .fx-anim .fx-brand,.fx-anim .fx-brand img{transition:width .32s cubic-bezier(.2,.8,.2,1),padding .32s cubic-bezier(.2,.8,.2,1)}
-.fx-anim .fx-lb,.fx-anim .fx-badge,.fx-anim .fx-brand span{transition:opacity .2s ease .08s}
-.fx-anim.fx-folded .fx-lb,.fx-anim.fx-folded .fx-badge,.fx-anim.fx-folded .fx-brand span{transition:opacity .12s ease}
+.fx-anim .fx-lb,.fx-anim .fx-brand span{transition:opacity .2s ease .08s}
+.fx-anim.fx-folded .fx-lb,.fx-anim.fx-folded .fx-brand span{transition:opacity .12s ease}
 .fx-anim .fx-fold svg{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .fx-anim .fx-navitem.dept{transition:height .28s cubic-bezier(.2,.8,.2,1),min-height .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
-.fx-anim .fx-help{transition:opacity .2s ease,visibility .2s}
+.fx-anim .fx-help{transition:padding .32s cubic-bezier(.2,.8,.2,1),background-color .2s ease}
+.fx-anim .fx-help-t{transition:opacity .2s ease}
 .fx-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
 .fx-chk{height:12px;background:url(check-teal.png) repeat-x;background-size:auto 12px}
 /* Top bar stays pinned while the page scrolls */
@@ -102,7 +117,7 @@ html.fx-theming *,html.fx-theming *::before{transition:background-color .3s,bord
 .fx-results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--fx-surface);border:1px solid var(--fx-line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:6px;display:grid;gap:2px}
 .fx-results a{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--fx-text)}
 .fx-results a b{font-size:13px;font-weight:700}
-.fx-results a small{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--fx-teal-text)}
+.fx-results a small{font-size:12px;font-weight:500;color:var(--fx-soft)}
 .fx-results a:hover,.fx-results a.on{background:var(--fx-hover)}
 .fx-results p{margin:0;padding:8px 10px;font-size:13px;color:var(--fx-soft)}
 
@@ -130,14 +145,19 @@ html.fx-theming *,html.fx-theming *::before{transition:background-color .3s,bord
 /* Tablet and phone: sidebar becomes a band above the pinned top bar */
 @media (max-width:900px){
   .fx-shell{flex-direction:column}
-  .fx-side{position:static;height:auto;flex:none;overflow:visible}
+  .fx-side{position:relative;height:auto;flex:none;overflow:visible}
   .fx-brand{padding:16px 16px 10px}
   .fx-nav{flex-direction:row;overflow-x:auto;padding:2px 12px 12px;gap:6px;scrollbar-width:none}
   .fx-nav::-webkit-scrollbar{display:none}
   .fx-group{display:contents}
-  .fx-spacer,.fx-help,.fx-fold{display:none}
+  .fx-spacer,.fx-fold{display:none}
+  /* Need help sits beside the logo */
+  .fx-help,.fx-folded .fx-help{position:absolute;top:12px;right:12px;margin:0;padding:0 12px;min-height:36px;border-radius:10px;background:rgba(0,0,0,.14)}
+  .fx-help img,.fx-help-t span{display:none}
+  .fx-help-t{width:auto}
+  .fx-folded .fx-help-t{opacity:1}
   .fx-shell.fx-folded{--fx-side:auto}
-  .fx-folded .fx-lb,.fx-folded .fx-badge,.fx-folded .fx-brand span{opacity:1}
+  .fx-folded .fx-lb,.fx-folded .fx-brand span{opacity:1}
   .fx-folded .fx-brand img{width:96px}
   .fx-side{width:auto}
   .fx-ic{display:none}

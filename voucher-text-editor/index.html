@@ -1,395 +1,215 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" type="image/png" href="../assets/favicon.png?v=2">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
-</head><body class="fx" data-fx-page="vtext">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voucher Text Editor · Foodle Tools</title>
-<link rel="stylesheet" href="../assets/shell.css?v=20261222a">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Damion&display=swap">
+<link rel="stylesheet" href="../assets/shell.css?v=20261223a">
+<script src="../assets/shell.js?v=20261223a"></script>
 <style>
-/* Foodle CI: red header + checker strip, creme ground (Pepper Gray in dark mode), three columns:
-   frozen saved-designs sidebar | editor | HTML output. Colours from the Foodle design system. */
-:root {
-  --red: #EC1C24; --teal: #1DBBAF; --creme: #FFF1E0; --ink: #2B2A2C;
-  --ground: #FFF1E0; --card: #FFFAF3; --field: #FFFFFF; --softbg: #FFF1E0;
-  --line: #F0DCC4; --line2: #E8D3BA;
-  --text: #414042; --soft: #6E6C70; --head: #EC1C24; --tealtext: #0B6E67;
-  --sel: #F8BBBD; --seltext: #2B2A2C; --chip: #BBEBE7; --chiptext: #2B2A2C;
-  --code: #414042; --warn: #B7791F;
-  --toast-bg: #414042; --toast-fg: #FFF1E0;
-  --font: "Montserrat", Arial, sans-serif;
-  --script: "Damion", "Brush Script MT", cursive;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+/* Voucher Text Editor. Colours, buttons and page parts come from the hub's shared look (assets/shell.css). */
+.vt{--sel:#FDE9EA;--red-t:#B3141B;--warn:#B7791F;--chip:#D5F2EF;container-type:inline-size}
+:root[data-theme="dark"] .vt{--sel:#5E2427;--red-t:#FFA9AC;--warn:#E0B050;--chip:#24504D}
+.vt [hidden]{display:none!important}
+
+/* Sections on one side, preview and copy button always beside them. One column only when there is no room. */
+.vt-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pane,.card{background:var(--fx-surface);border-radius:var(--fx-r-card);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.vt h2{margin:0;font-size:15px;line-height:1.35;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.hint{font-size:12px;line-height:1.5;color:var(--fx-soft)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@container (min-width:660px){
+  .vt-grid{grid-template-columns:minmax(0,1fr) clamp(290px,38%,460px)}
+  .save{grid-column:1/-1}
+  .out{position:sticky;top:calc(var(--fx-top-h) + 16px);max-height:calc(100dvh - var(--fx-top-h) - 32px);display:flex;flex-direction:column}
+  .out .preview{overflow:auto;min-height:80px}
 }
-:root[data-theme="dark"] {
-  --ground: #2B2A2C; --card: #414042; --field: #353436; --softbg: #2B2A2C;
-  --line: #58565B; --line2: #66646A;
-  --text: #FFF1E0; --soft: #CFC7BC; --head: #F26066; --tealtext: #61CFC7;
-  --sel: #5E2427; --seltext: #FFF1E0; --chip: #1E4B47; --chiptext: #DDF5F2;
-  --code: #1F1E20; --warn: #E0B050;
-  --toast-bg: #FFF1E0; --toast-fg: #2B2A2C;
-  color-scheme: dark;
+
+/* Fields and buttons */
+.vt input[type="text"],.vt textarea,.vt select{font:14px/1.5 var(--fx-font);color:var(--fx-text);background:var(--fx-field);border:1px solid var(--fx-field-line);border-radius:var(--fx-r-ctl);padding:7px 10px;min-width:0}
+.vt select{height:36px;padding:0 8px;font-size:13px}
+.vt input[type="text"],.vt textarea{width:100%}
+.vt textarea{display:block;resize:vertical;min-height:62px}
+.vt ::placeholder{color:var(--fx-soft);opacity:1}
+.vt input:focus-visible,.vt textarea:focus-visible,.vt select:focus-visible{outline:2px solid var(--fx-teal);outline-offset:1px;border-color:var(--fx-teal)}
+.vt button,.saved-note button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--fx-teal);border-radius:var(--fx-r-ctl);background:var(--fx-field);color:var(--fx-teal-text);font:700 13px/1.2 var(--fx-font);cursor:pointer;transition:background-color .15s,border-color .15s}
+.vt button:hover:not(:disabled){background:var(--fx-hover)}
+.vt button:focus-visible,.saved-note button:focus-visible{outline:2px solid var(--fx-teal);outline-offset:2px}
+.vt button:disabled{opacity:.35;cursor:default}
+.vt button.primary,.saved-note button.primary{background:var(--fx-teal);border-color:var(--fx-teal);color:var(--fx-ink)}
+.vt button.primary:hover:not(:disabled),.saved-note button.primary:hover{background:var(--fx-teal-hover)}
+.vt button.sm{min-height:32px;padding:0 12px;font-size:12px}
+.vt button.danger{background:var(--fx-red-dark);border-color:var(--fx-red-dark);color:#fff}
+.vt button.del{border-color:transparent;background:transparent;color:var(--red-t)}
+.vt button.link{min-height:0;padding:4px 0;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600;background:var(--sel);border-radius:10px;padding:10px 14px}
+
+/* Save bar */
+.save-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.save-form h2{margin-right:4px}
+.save-form input{flex:1 1 140px;width:auto!important}
+.save-form select{flex:0 1 104px}
+.status{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12px;color:var(--fx-soft)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fx-field-line);flex:none;align-self:center}
+.status strong{color:var(--fx-text);font-weight:700;overflow-wrap:anywhere}
+.status span{font-variant-numeric:tabular-nums}
+.status[data-s="saved"]::before{background:var(--fx-teal)}
+.status[data-s="dirty"]::before,.status[data-s="saving"]::before{background:var(--warn)}
+.status[data-s="error"]::before{background:var(--fx-red)}
+.status[data-s="error"] span{color:var(--red-t)}
+.saved-box{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border-top:1px solid var(--fx-line);padding-top:10px}
+.tabs{display:flex;gap:4px}
+.vt .tab{border-color:transparent;background:transparent;color:var(--fx-soft);font-weight:600}
+.vt .tab[aria-selected="true"]{background:var(--sel);color:var(--fx-text);font-weight:700}
+.tab .count{font-weight:500;font-variant-numeric:tabular-nums}
+.saved-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px}
+.saved-item{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--fx-field)}
+.saved-item.loaded{background:var(--sel)}
+.saved-item .meta{flex:1 1 150px;min-width:0;display:grid}
+.saved-item .meta strong{font-weight:700;overflow-wrap:anywhere}
+.saved-item .meta span{font-size:12px;color:var(--fx-soft)}
+.empty{font-size:13px;color:var(--fx-soft)}
+
+/* Templates */
+.tpl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.vt .tpl{justify-content:flex-start;padding:8px 12px;border-color:var(--fx-field-line);color:var(--fx-text);font-weight:600;text-align:left}
+.vt .tpl[aria-pressed="true"]{border-color:var(--fx-red);box-shadow:inset 0 0 0 1px var(--fx-red);background:var(--sel);font-weight:700}
+
+/* Sections */
+.card{gap:10px}
+.card-top{display:flex;gap:8px;align-items:center}
+.vt .card-top input.heading{flex:1 1 160px;border-color:transparent;background:transparent;padding:5px 8px;margin-left:-9px;font-size:15px;font-weight:700}
+.vt .card-top input.heading:hover{background:var(--fx-hover)}
+.vt .card-top input.heading:focus{background:var(--fx-field)}
+.icon-btns{display:flex;flex:none}
+.vt .icon-btns button{width:34px;min-height:34px;padding:0;border-color:transparent;background:transparent;color:var(--fx-soft)}
+.vt .icon-btns button:hover:not(:disabled){background:var(--fx-hover);color:var(--fx-text)}
+.vt .icon-btns button.del:hover{color:var(--red-t)}
+.add{display:grid;gap:10px;padding:6px 0 0}
+.vt button.chip{min-height:32px;padding:0 12px;border-color:transparent;background:var(--chip);color:var(--fx-text);font-size:12px;font-weight:600}
+.vt button.chip:hover{border-color:var(--fx-teal)}
+
+@container (max-width:880px){
+  .card-top{flex-wrap:wrap}
+  .vt .card-top input.heading{flex:1 1 100%}
+  .card-top select{flex:1 1 auto}
 }
-* { box-sizing: border-box; }
-body { background: var(--ground); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; }
-html.theming *, html.theming *::before { transition: background-color .3s, border-color .3s, color .3s !important; }
 
-/* Header */
-.top { background: var(--red); }
-.top-in { max-width: 1560px; margin: 0 auto; display: flex; align-items: center; gap: 20px; padding-block: 20px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.top-in img { height: 48px; width: auto; }
-.top .rule { width: 3px; height: 40px; background: var(--creme); opacity: .6; flex: none; }
-.top h1 { margin: 0; font-size: 30px; font-weight: 900; color: var(--creme); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
-.checker { height: 32px; background: repeating-conic-gradient(var(--red) 0 25%, var(--creme) 0 50%) 0 0 / 32px 32px; }
-@media (max-width: 600px) { .top-in { gap: 14px; } .top-in img { height: 34px; } .top h1 { font-size: 20px; } .top .rule { display: none; } }
+/* Preview and the code behind it */
+.preview{background:var(--fx-field);border-radius:10px;padding:16px 18px;font-size:13px;overflow-wrap:anywhere}
+.preview ol{padding-left:1.4em;margin:4px 0}
+.vt textarea.code{font:12px/1.55 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;background:var(--fx-field);min-height:200px;height:200px;flex:none;white-space:pre;overflow:auto}
+#copy{min-width:142px}
 
-/* Dark mode switch */
-.theme-toggle { margin-left: auto; position: relative; width: 84px; height: 44px; flex: none; padding: 0;
-  border-radius: 40px; border: 2px solid var(--creme); background: rgba(255,241,224,.28); cursor: pointer; transition: background-color .3s; }
-.theme-toggle:hover { filter: none; background: rgba(255,241,224,.4); }
-:root[data-theme="dark"] .theme-toggle, :root[data-theme="dark"] .theme-toggle:hover { background: var(--ink); }
-.theme-toggle .knob { position: absolute; top: 3px; left: 3px; width: 34px; height: 34px; border-radius: 50%; background: var(--creme);
-  display: grid; place-items: center; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-:root[data-theme="dark"] .theme-toggle .knob { transform: translateX(40px); }
-.theme-toggle svg { grid-area: 1 / 1; transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .25s; }
-.theme-toggle .moon { opacity: 0; transform: rotate(-90deg) scale(.4); }
-:root[data-theme="dark"] .theme-toggle .sun { opacity: 0; transform: rotate(90deg) scale(.4); }
-:root[data-theme="dark"] .theme-toggle .moon { opacity: 1; transform: none; }
-.theme-toggle:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
-
-/* Layout */
-.wrap { max-width: 1560px; margin: 0 auto; display: grid; gap: 18px; padding-block: 24px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.intro { margin: 0; color: var(--soft); max-width: 75ch; }
-.grid { display: grid; grid-template-columns: 320px minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "side edit out"; gap: 22px; align-items: start; }
-.side { grid-area: side; } .edit { grid-area: edit; } .out { grid-area: out; }
-.side {
-  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
-  max-height: calc(100vh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  overflow-y: auto; overscroll-behavior: contain; align-content: start;
-}
-@media (max-width: 1239px) { .grid { grid-template-columns: 290px minmax(0, 1fr); grid-template-areas: "side edit" "side out"; } }
-@media (max-width: 860px) {
-  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "edit" "out"; }
-  .side { position: static; max-height: none; overflow: visible; }
-}
-.col { display: grid; gap: 16px; min-width: 0; }
-.pane { background: var(--card); border-radius: 28px; padding: 22px; display: grid; gap: 16px; min-width: 0; }
-@media (min-width: 1240px) { .pane.sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); } }
-.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-.bar h2, .pane h2 { font-size: 22px; margin: 0; font-weight: 900; color: var(--head); display: flex; align-items: center; gap: 10px; }
-.bar h2 img { width: 26px; height: 26px; }
-.hint { font-size: 0.8rem; color: var(--soft); }
-.label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tealtext); font-weight: 800; }
-
-/* Controls */
-input[type="text"], textarea, select {
-  font: inherit; color: var(--text); background: var(--field);
-  border: 1.5px solid var(--line2); border-radius: 14px; padding: 9px 12px;
-}
-input[type="text"], textarea { width: 100%; }
-textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
-input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--teal); outline-offset: 1px; }
-button {
-  font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; border-radius: 40px;
-  padding: 7px 16px; border: 1.5px solid var(--teal); background: var(--field); color: var(--tealtext);
-  transition: background-color .15s, color .15s, border-color .15s;
-}
-button:hover:not(:disabled) { filter: brightness(0.96); }
-button:disabled { opacity: 0.35; cursor: default; }
-/* Creme on red needs large bold text to stay readable, so primary buttons are 19px */
-button.primary { background: var(--red); color: var(--creme); border-color: var(--red); font-size: 19px; font-weight: 800; padding: 8px 22px; }
-button.chip { background: var(--chip); border-color: transparent; color: var(--chiptext); padding: 6px 14px; font-size: 0.82rem; }
-button.del { color: var(--head); border-color: transparent; background: transparent; }
-button.sm { padding: 5px 14px; font-size: 0.8rem; }
-button.sm.primary { font-size: 0.95rem; padding: 6px 16px; }
-button.danger { background: var(--red); border-color: var(--red); color: var(--creme); font-weight: 800; }
-.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-/* Section cards */
-.card { background: var(--field); border: 1.5px solid var(--line); border-radius: 24px; padding: 16px 18px; display: grid; gap: 10px; }
-.card-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.card .num { width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: var(--ink); font-weight: 900; display: grid; place-items: center; flex: none; }
-.card-top input.heading { flex: 1 1 160px; min-width: 0; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: transparent; padding: 6px 2px; font-weight: 800; font-size: 17px; }
-.card-top select { border-radius: 40px; background: var(--softbg); padding: 6px 10px; font-size: 0.82rem; font-weight: 600; }
-.card textarea { background: var(--card); border-color: var(--line); }
-.icon-btns { display: flex; gap: 4px; }
-.icon-btns button { width: 34px; height: 34px; padding: 0; border: 0; background: var(--softbg); color: var(--text); font-weight: 800; }
-.icon-btns button.del { background: transparent; color: var(--head); font-size: 1rem; }
-.add { border: 2px dashed var(--line); border-radius: 24px; padding: 16px 18px; display: grid; gap: 10px; }
-
-/* Template picker */
-.templates { display: grid; gap: 12px; }
-.tpl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding-top: 6px; }
-.tpl { position: relative; text-align: left; display: grid; gap: 2px; padding: 12px; border-radius: 18px;
-  background: var(--field); border: 1.5px solid var(--line); color: var(--text);
-  transition: border-color .15s, box-shadow .15s, background-color .15s; }
-.tpl strong { font-size: 0.9rem; font-weight: 800; }
-.tpl span { font-size: 0.76rem; color: var(--soft); font-weight: 500; line-height: 1.35; }
-.tpl.current { border-color: var(--teal); }
-.tpl.active, .tpl.pending { background: var(--sel); border: 2.5px solid var(--red); color: var(--seltext); padding: 11px; }
-.tpl.active span, .tpl.pending span { color: var(--seltext); }
-.tpl.pending { box-shadow: 0 0 0 4px rgba(236,28,36,.28); }
-.tpl .tag { position: absolute; top: -10px; right: 10px; font-style: normal; font-size: 0.62rem; font-weight: 900; letter-spacing: 0.06em;
-  text-transform: uppercase; padding: 2px 8px; border-radius: 40px; background: var(--teal); color: var(--ink); }
-.tpl .tag:empty { display: none; }
-.tpl.pending .tag { background: var(--red); color: var(--creme); }
-.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.86rem; font-weight: 600;
-  background: var(--sel); color: var(--seltext); border-radius: 18px; padding: 10px 14px; }
-
-/* Output */
-.preview { background: var(--field); border-radius: 20px; padding: 18px 20px; font-size: 0.9rem; }
-.preview ol { padding-left: 1.3em; margin: 4px 0; }
-.code {
-  font-family: var(--mono); font-size: 0.78rem; background: var(--code); color: var(--creme);
-  border: 0; border-radius: 20px; padding: 16px 18px; width: 100%; min-height: 300px; line-height: 1.55;
-  white-space: pre; overflow: auto; resize: vertical;
-}
-.tip { display: flex; align-items: flex-end; gap: 12px; }
-.tip img { width: 104px; height: 104px; flex: none; }
-.tip .bubble { background: var(--softbg); border: 2px solid var(--red); border-radius: 22px 22px 22px 6px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.82rem; font-weight: 600; }
-.tip .bubble b { display: block; font-family: var(--script); font-weight: 400; font-size: 26px; color: var(--head); line-height: 1; }
-.fc-dark { display: none; }
-:root[data-theme="dark"] .fc-light { display: none; }
-:root[data-theme="dark"] .fc-dark { display: block; }
-
-/* Saved designs */
-.save-form { display: flex; gap: 8px; flex-wrap: wrap; }
-.save-form input { flex: 1 1 100%; min-width: 0; }
-.save-form select { flex: 1 1 0; min-width: 0; }
-.save-form button { flex: 0 0 auto; white-space: nowrap; font-size: 18px; padding: 8px 18px; }
-.tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--line); }
-.tab { border: 0; border-radius: 0; background: none; padding: 9px 12px; color: var(--soft); font-weight: 600; border-bottom: 4px solid transparent; margin-bottom: -2px; }
-.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--red); font-weight: 800; }
-.tab .count { font-size: 0.72rem; background: var(--line); color: var(--text); border-radius: 40px; padding: 0 8px; margin-left: 6px; font-variant-numeric: tabular-nums; }
-.tab[aria-selected="true"] .count { background: var(--chip); color: var(--chiptext); }
-.saved-list { display: grid; gap: 8px; }
-.saved-item { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 20px; background: var(--field); }
-.saved-item.loaded { background: var(--sel); border-color: var(--sel); color: var(--seltext); }
-.saved-item .meta { flex: 1 1 150px; min-width: 0; display: grid; }
-.saved-item .meta strong { font-weight: 800; overflow-wrap: anywhere; }
-.saved-item .meta span { font-size: 0.75rem; color: var(--soft); }
-.saved-item.loaded .meta span { color: var(--seltext); }
-.empty { font-size: 0.86rem; color: var(--soft); padding: 8px 2px; }
-
-/* Auto-save status */
-.status { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 20px; background: var(--field); border: 2px solid var(--line); font-size: 0.84rem; }
-.status .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--soft); margin-top: 5px; flex: none; }
-.status .txt { display: grid; min-width: 0; }
-.status strong { font-weight: 800; overflow-wrap: anywhere; }
-.status .sub { color: var(--soft); font-weight: 600; font-variant-numeric: tabular-nums; }
-.status[data-s="saved"] { border-color: var(--teal); }
-.status[data-s="saved"] .dot { background: var(--teal); }
-.status[data-s="saved"] .sub { color: var(--tealtext); }
-.status[data-s="dirty"] .dot, .status[data-s="saving"] .dot { background: var(--warn); }
-.status[data-s="saving"] .dot { animation: pulse 1s ease-in-out infinite; }
-.status[data-s="error"] { border-color: var(--red); }
-.status[data-s="error"] .dot { background: var(--red); }
-.status[data-s="error"] .sub { color: var(--head); }
-@keyframes pulse { 50% { opacity: 0.3; } }
-
-/* Copy feedback */
-#copy { min-width: 150px; }
-#copy.done { background: var(--teal); border-color: var(--teal); color: var(--ink); }
-.code.flash { animation: flash .9s ease-out; }
-@keyframes flash { 0% { box-shadow: 0 0 0 4px var(--teal); } 100% { box-shadow: 0 0 0 4px transparent; } }
-.toast {
-  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
-  transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
-  background: var(--toast-bg); color: var(--toast-fg); padding: 11px 20px; border-radius: 40px;
-  font-size: 0.9rem; font-weight: 700; box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
-  transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); text-align: center; z-index: 20;
-}
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
-@media (prefers-reduced-motion: reduce) {
-  .toast, button, .theme-toggle .knob, .theme-toggle svg { transition: none; }
-  .code.flash, .status[data-s="saving"] .dot { animation: none; }
-  html.theming *, html.theming *::before { transition: none !important; }
-}
+.toast{width:max-content;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--fx-ink);color:var(--fx-creme);border:1px solid #66646A;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* "Saved in this browser only" popup */
-.saved-note { border: 0; border-radius: 16px; padding: 22px; background: var(--card); color: var(--text);
-  width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); box-shadow: 0 24px 60px rgba(0,0,0,.25); }
-.saved-note::backdrop { background: rgba(23,23,26,.4); backdrop-filter: blur(2px); }
-.saved-note h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; line-height: 1.2; }
-.saved-note p { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.saved-note ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
-.saved-note .note-ok { display: flex; justify-content: flex-end; margin-top: 18px; }
+.saved-note{border:0;border-radius:16px;padding:22px;background:var(--fx-surface);color:var(--fx-text);width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.saved-note::backdrop{background:rgba(23,23,26,.4)}
+.saved-note h2{margin:0 0 6px;font-size:19px;font-weight:700;line-height:1.2}
+.saved-note p{margin:0;font-weight:600;overflow-wrap:anywhere}
+.saved-note ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+.saved-note .note-ok{display:flex;justify-content:flex-end;margin-top:18px}
 
-/* ===== Foodle Tools shared look (matches the Tools Hub); dark mode switch kept ===== */
-body.fx{background:var(--ground);color:var(--text);font:14px/1.5 var(--fx-font)}
-.wrap{max-width:none;margin:0;padding:0;gap:16px}
-.grid{gap:16px;grid-template-columns:300px minmax(0,1fr) minmax(0,1fr)}
-.col{gap:12px}
-.pane{border-radius:14px;padding:16px;gap:14px;border:1px solid var(--line)}
-.bar h2,.pane h2{font-size:15px;font-weight:700;gap:8px}
-.bar h2 img{width:16px;height:16px}
-.label{font-size:11px;font-weight:700}
-input[type="text"],textarea,select{border:1px solid var(--line2);border-radius:8px;padding:8px 10px}
-input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
-button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-button{font:600 13px/1.2 var(--fx-font);border-radius:8px;padding:0 14px;min-height:36px;border-width:1px}
-button.primary,button.sm.primary,.save-form button{background:var(--teal);border-color:var(--teal);color:var(--ink);font-size:13px;font-weight:700;padding:0 14px}
-button.primary:hover:not(:disabled){filter:none;background:#61CFC7}
-button.chip{border-radius:8px;min-height:32px;font-size:12px;padding:0 12px}
-button.sm{min-height:32px;font-size:12px;padding:0 12px}
-button.danger{background:#C9151C;border-color:#C9151C;color:#fff;font-weight:700}
-.card{border-radius:14px;border-width:1px;padding:14px}
-.card .num{width:26px;height:26px;font-size:12px;font-weight:800}
-.card-top input.heading{font-size:15px;font-weight:700;border-bottom-width:1px}
-.card-top select{border-radius:8px;font-size:12px}
-.icon-btns button{width:32px;height:32px;min-height:32px;border-radius:8px}
-.add{border-width:1px;border-radius:14px;padding:14px}
-.tpl{border-radius:10px;border-width:1px;padding:10px 12px}
-.tpl strong{font-size:13px;font-weight:700}
-.tpl span{font-size:12px}
-.tpl.active,.tpl.pending{border-width:2px;padding:9px 11px}
-.tpl .tag{font-size:10px;font-weight:800}
-.confirm{border-radius:10px;font-size:13px}
-.preview{border-radius:10px;font-size:13px;border:1px solid var(--line)}
-.code{border-radius:10px;font-size:12px}
-.tip img{width:64px;height:64px}
-.tip .bubble{border-width:1px;border-radius:14px 14px 14px 4px;font-size:12px;margin-bottom:10px}
-.tip .bubble b{font-size:20px}
-.tabs{border-bottom-width:1px}
-.tab{padding:0 10px;min-height:36px;border-bottom-width:2px;margin-bottom:-1px;font-size:13px}
-.tab .count{font-size:11px}
-.saved-item{border-radius:10px;border-width:1px;padding:10px 12px}
-.saved-item .meta strong{font-weight:700}
-.status{border-radius:10px;border-width:1px;padding:10px 12px;font-size:13px}
-.status .dot{width:9px;height:9px}
-#copy{min-width:120px}
-/* Dark mode switch, sized for the top bar */
-.fx-top .theme-toggle{margin-left:0;width:60px;height:32px;min-height:32px;border:1px solid #C9C3BC;background:#fff;border-radius:16px}
-.fx-top .theme-toggle:hover{background:#F6EFE6}
-.fx-top .theme-toggle .knob{top:2px;left:2px;width:26px;height:26px;background:var(--creme)}
-.fx-top .theme-toggle .knob svg{width:16px;height:16px}
-:root[data-theme="dark"] .fx-top .theme-toggle .knob{transform:translateX(28px)}
-.fx-top .theme-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-/* The shared page parts follow dark mode too */
-:root[data-theme="dark"] .fx-top{background:var(--card);border-color:var(--line)}
-:root[data-theme="dark"] .fx-top .theme-toggle{background:var(--ink);border-color:var(--line2)}
-:root[data-theme="dark"] .fx-crumbs,:root[data-theme="dark"] .fx-crumbs a,:root[data-theme="dark"] .fx-lead,:root[data-theme="dark"] .fx-foot,:root[data-theme="dark"] .fx-foot a{color:var(--soft)}
-:root[data-theme="dark"] .fx-crumbs b{color:var(--text)}
-:root[data-theme="dark"] .fx-crumbs svg{stroke:var(--soft)}
-:root[data-theme="dark"] .fx-h1{color:var(--head)}
-:root[data-theme="dark"] .fx-foot{border-color:var(--line)}
-/* Clear the pinned top bar */
-.side{top:calc(var(--fx-top-h) + 16px);max-height:calc(100vh - var(--fx-top-h) - 32px)}
-@media (min-width:1480px){.pane.sticky{top:calc(var(--fx-top-h) + 16px)}}
-@media (max-width:1479px){
-  .grid{grid-template-columns:280px minmax(0,1fr);grid-template-areas:"side edit" "side out"}
-  .pane.sticky{position:static}
+@media (max-width:640px){
+  .vt input[type="text"],.vt textarea:not(.code),.vt select{font-size:16px} /* stops phones zooming in on tap */
+  .save-form h2,.save-form input{flex:1 1 100%}
+  .save-form select{flex:1 1 100px}
 }
-@media (max-width:1099px){
-  .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "edit" "out"}
-  .side{position:static;max-height:none;overflow:visible}
-}
+@media (prefers-reduced-motion:reduce){.toast,.vt button{transition:none}}
 </style>
-<script>
-/* Apply the saved theme (or the device's setting) before the page draws */
-(function () {
-  var t = null;
-  try { t = localStorage.getItem("foodle-theme"); } catch (e) {}
-  if (t !== "dark" && t !== "light") t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-  document.documentElement.dataset.theme = t;
-})();
-</script>
-
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=2">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
+</head>
+<body class="fx" data-fx-page="vtext">
 <div class="fx-shell">
 <aside class="fx-side" id="fx-side"></aside>
 <div class="fx-main">
 <div class="fx-chk"></div>
-<div class="fx-top" id="fx-top"><div id="fx-crumbs"></div>
-<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
-      <span class="knob">
-        <svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EC1C24" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
-        <svg class="moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" fill="#414042"/></svg>
-      </span>
-    </button>
-</div>
+<div class="fx-top" id="fx-top"></div>
 <div class="fx-page">
 <header class="fx-head"><div>
   <h1 class="fx-h1">Voucher Text Editor</h1>
-  <p class="fx-lead">Start from a template or a saved design, then edit, add, remove or reorder sections. Save it for next time, and copy the HTML when you're done.</p>
+  <p class="fx-lead">Pick a template, change the wording, then copy it into the voucher.</p>
 </div></header>
-<div class="wrap">
 
-  <div class="grid">
-    <aside class="pane saved side" aria-label="Saved designs">
-      <div class="bar"><h2><img src="../assets/mark-red.png" alt="">Saved designs</h2><span class="hint" id="saved-where"></span></div>
-      <div class="status" id="save-status" data-s="none" role="status" aria-live="polite">
-        <span class="dot"></span>
-        <div class="txt"><strong id="st-title">Not saved</strong><span class="sub" id="st-text">Name it and click Save design to start auto-saving.</span></div>
-      </div>
-      <form class="save-form" id="save-form" autocomplete="off">
-        <input type="text" id="save-name" placeholder="Name, e.g. Raya Free Latte" aria-label="Design name" maxlength="80">
-        <select id="save-cat" aria-label="Category">
-          <option value="voucher">Voucher</option>
-          <option value="mission">Mission</option>
-        </select>
-        <button type="submit" class="primary" id="save-btn">Save design</button>
-      </form>
-      <div class="confirm" id="save-confirm" hidden></div>
-      <div class="tabs" role="tablist" aria-label="Saved design categories">
-        <button type="button" class="tab" role="tab" id="tab-voucher" data-cat="voucher">Voucher<span class="count">0</span></button>
-        <button type="button" class="tab" role="tab" id="tab-mission" data-cat="mission">Mission<span class="count">0</span></button>
+<div class="vt"><div class="vt-grid">
+  <section class="pane save" aria-label="Save this wording">
+    <form class="save-form" id="save-form" autocomplete="off">
+      <h2>Save this wording</h2>
+      <input type="text" id="save-name" placeholder="Name, e.g. Raya Free Latte" aria-label="Name" maxlength="80">
+      <select id="save-cat" aria-label="Category">
+        <option value="voucher">Voucher</option>
+        <option value="mission">Mission</option>
+      </select>
+      <button type="submit" class="primary" id="save-btn">Save</button>
+      <button type="button" id="open-saved" aria-expanded="false" aria-controls="saved-box">Open a saved one</button>
+    </form>
+    <div class="status" id="save-status" data-s="none" role="status" aria-live="polite"><strong id="st-title"></strong><span id="st-text"></span></div>
+    <div class="confirm" id="save-confirm" hidden></div>
+    <div class="saved-box" id="saved-box" hidden>
+      <div class="bar">
+        <div class="tabs" role="tablist" aria-label="Saved wording">
+          <button type="button" class="tab" role="tab" id="tab-voucher" aria-controls="saved-list">Voucher <span class="count">0</span></button>
+          <button type="button" class="tab" role="tab" id="tab-mission" aria-controls="saved-list">Mission <span class="count">0</span></button>
+        </div>
+        <span class="hint" id="saved-where"></span>
       </div>
       <div class="saved-list" id="saved-list" role="tabpanel"></div>
-    </aside>
-
-    <div class="col edit">
-      <div class="pane templates">
-        <div class="bar"><h2>Template</h2><span class="hint">Example values in brackets: replace them</span></div>
-        <div class="tpl-list" id="tpl-list" role="group" aria-label="Voucher templates"></div>
-        <div class="confirm" id="tpl-confirm" hidden></div>
-      </div>
-
-      <div id="sections" class="col"></div>
-
-      <div class="add">
-        <span class="label">Add a section</span>
-        <div class="btns" id="presets"></div>
-        <div class="btns"><button type="button" id="add-blank">+ Blank section</button></div>
-      </div>
     </div>
+  </section>
 
-    <div class="pane sticky out">
-      <div class="bar">
-        <h2>HTML</h2>
-        <button type="button" class="primary" id="copy">Copy HTML</button>
-      </div>
-      <textarea class="code" id="code" readonly spellcheck="false" aria-label="Generated HTML"></textarea>
-      <div class="bar"><h2>Preview</h2></div>
-      <div class="preview" id="preview"></div>
-      <div class="tip">
-        <img class="fc-light" src="../assets/foochii-hi.png" alt="Foochii">
-        <img class="fc-dark" src="../assets/foochii-hi-creme.png" alt="Foochii">
-        <p class="bubble"><b>Tip!</b>Copy the HTML, then paste it into the voucher’s text section.</p>
-      </div>
+  <div class="col">
+    <section class="pane">
+      <div class="bar"><h2>Template</h2><span class="hint">Change anything in [brackets]</span></div>
+      <div class="tpl-list" id="tpl-list" role="group" aria-label="Templates"></div>
+      <div class="confirm" id="tpl-confirm" hidden></div>
+    </section>
+
+    <div id="sections" class="col"></div>
+
+    <div class="add">
+      <h2>Add a section</h2>
+      <div class="btns" id="presets"></div>
+      <div class="btns"><button type="button" id="add-blank">Blank section</button></div>
     </div>
   </div>
-</div>
+
+  <section class="pane out" aria-label="Preview">
+    <div class="bar">
+      <h2>Preview</h2>
+      <button type="button" class="primary" id="copy">Copy for voucher</button>
+    </div>
+    <div class="preview" id="preview" tabindex="0" role="region" aria-label="Preview of the voucher wording"></div>
+    <div class="bar">
+      <span class="hint">Paste it into the voucher’s text section.</span>
+      <button type="button" class="link" id="code-btn" aria-expanded="false" aria-controls="code">Show the code</button>
+    </div>
+    <textarea class="code" id="code" readonly spellcheck="false" aria-label="Voucher code" hidden></textarea>
+  </section>
+</div></div>
 <footer class="fx-foot" id="fx-foot"></footer>
 </div></div></div>
 <dialog class="saved-note" id="saved-note" aria-labelledby="saved-note-title" aria-describedby="saved-note-body">
   <h2 id="saved-note-title">Saved in this browser only</h2>
   <div id="saved-note-body"><p id="saved-note-name"></p>
     <ul>
-      <li>It stays in this browser on this device. Colleagues on other devices can't see it.</li>
-      <li>If you clear this browser's data, the saved design is deleted.</li>
+      <li>You won't see it in another browser or on another device, and colleagues can't see it either.</li>
+      <li>If you clear this browser's data, the saved wording is deleted.</li>
     </ul>
-    <p style="margin-top:10px;font-weight:400">Copy the HTML to keep or share a copy.</p></div>
+    <p style="margin-top:10px;font-weight:400">To keep or share a copy, click Copy for voucher and paste it somewhere safe.</p></div>
   <form method="dialog" class="note-ok"><button type="submit" class="primary" autofocus>OK, got it</button></form>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const FORMATS = {
-  text:    { name: "Text",          hint: "Each line becomes its own line in the voucher." },
-  bullets: { name: "Bullet list",   hint: "One item per line. The “• ” is added for you." },
-  numbers: { name: "Numbered list", hint: "One item per line. Numbering is added for you." }
+  text:    { name: "Text",          hint: "" },
+  bullets: { name: "Bullet list",   hint: "One item per line. The bullets are added for you." },
+  numbers: { name: "Numbered list", hint: "One item per line. The numbers are added for you." }
 };
 
 /* ---------- Shared building blocks ---------- */
@@ -506,15 +326,8 @@ function renderTemplates() {
   list.innerHTML = "";
   TEMPLATES.forEach(t => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "tpl";
-    const isPending = t.key === pendingTpl, isCurrent = t.key === currentTpl && !pendingTpl;
-    if (isPending) b.classList.add("pending");
-    if (t.key === currentTpl) b.classList.add("current");
-    if (isCurrent) b.classList.add("active");
-    b.setAttribute("aria-pressed", String(isPending || isCurrent));
-    b.innerHTML = `<em class="tag">${isPending ? "Selected" : t.key === currentTpl ? "In use" : ""}</em><strong></strong><span></span>`;
-    b.querySelector("strong").textContent = t.name;
-    b.querySelector("span").textContent = t.desc;
+    b.type = "button"; b.className = "tpl"; b.textContent = t.name; b.title = t.desc;
+    b.setAttribute("aria-pressed", String(t.key === (pendingTpl || currentTpl)));
     b.addEventListener("click", () => askTemplate(t));
     list.appendChild(b);
   });
@@ -540,12 +353,14 @@ function askTemplate(t) {
     renderSaved();
     renderTemplates();
     box.hidden = true;
-    toast(`Loaded “${t.name}” template`);
+    toast(`Now using the ${t.name} template`);
   });
   $("tpl-no").addEventListener("click", () => { pendingTpl = null; renderTemplates(); box.hidden = true; });
 }
 
 /* ---------- Section cards ---------- */
+const icon = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = { up: icon('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>'), down: icon('<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>'), x: icon('<path d="M6 6l12 12"/><path d="M18 6 6 18"/>') };
 function renderCards(focusId) {
   const box = $("sections");
   box.innerHTML = "";
@@ -554,25 +369,25 @@ function renderCards(focusId) {
     card.className = "card";
     card.innerHTML = `
       <div class="card-top">
-        <span class="num" aria-hidden="true">${i + 1}</span>
         <input class="heading" type="text" id="${s.id}-title" aria-label="Section heading">
         <select id="${s.id}-format" aria-label="Format">
           ${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}">${f.name}</option>`).join("")}
         </select>
         <div class="icon-btns">
-          <button type="button" data-act="up" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
-          <button type="button" data-act="down" aria-label="Move down" ${i === sections.length - 1 ? "disabled" : ""}>↓</button>
-          <button type="button" data-act="del" class="del" aria-label="Remove section">✕</button>
+          <button type="button" data-act="up" aria-label="Move up" title="Move up" ${i === 0 ? "disabled" : ""}>${ICON.up}</button>
+          <button type="button" data-act="down" aria-label="Move down" title="Move down" ${i === sections.length - 1 ? "disabled" : ""}>${ICON.down}</button>
+          <button type="button" data-act="del" class="del" aria-label="Remove section" title="Remove">${ICON.x}</button>
         </div>
       </div>
       <textarea id="${s.id}-content" aria-label="Section content"></textarea>
-      <span class="hint">${FORMATS[s.format].hint}</span>`;
+      <span class="hint"></span>`;
     const t = card.querySelector("input"), f = card.querySelector("select"), c = card.querySelector("textarea"), hint = card.querySelector(".hint");
-    t.value = s.title; f.value = s.format; c.value = s.content;
+    const setHint = () => { hint.textContent = FORMATS[s.format].hint; hint.hidden = !hint.textContent; };
+    t.value = s.title; f.value = s.format; c.value = s.content; setHint();
     c.rows = Math.min(10, Math.max(2, s.content.split("\n").length + 1));
     t.addEventListener("input", () => { s.title = t.value; changed(); });
     c.addEventListener("input", () => { s.content = c.value; changed(); });
-    f.addEventListener("change", () => { s.format = f.value; hint.textContent = FORMATS[s.format].hint; changed(); });
+    f.addEventListener("change", () => { s.format = f.value; setHint(); changed(); });
     card.querySelector('[data-act="up"]').addEventListener("click", () => move(i, -1));
     card.querySelector('[data-act="down"]').addEventListener("click", () => move(i, 1));
     card.querySelector('[data-act="del"]').addEventListener("click", () => { sections.splice(i, 1); renderCards(); changed(); });
@@ -614,26 +429,29 @@ function toast(msg) {
 
 function markCopied() {
   const btn = $("copy");
-  btn.textContent = "✓ Copied!";
-  btn.classList.add("done");
-  const code = $("code");
-  code.classList.remove("flash"); void code.offsetWidth; code.classList.add("flash");
-  const n = lines(code.value).length;
-  toast(`HTML copied to clipboard · ${n} lines`);
+  btn.textContent = "Copied";
+  toast("Copied. Now paste it into the voucher’s text section.");
   clearTimeout(markCopied.t);
-  markCopied.t = setTimeout(() => { btn.textContent = "Copy HTML"; btn.classList.remove("done"); }, 2600);
+  markCopied.t = setTimeout(() => { btn.textContent = "Copy for voucher"; }, 2600);
 }
+
+function showCode(on) {
+  $("code").hidden = !on;
+  $("code-btn").textContent = on ? "Hide the code" : "Show the code";
+  $("code-btn").setAttribute("aria-expanded", String(on));
+}
+$("code-btn").addEventListener("click", () => showCode($("code").hidden));
 
 $("copy").addEventListener("click", () => {
   const code = $("code");
   const text = code.value;
   if (!text.trim()) { toast("Nothing to copy yet. Add some content first."); return; }
   const fallback = () => {
-    code.focus(); code.select();
+    showCode(true); code.focus(); code.select();
     let ok = false;
     try { ok = document.execCommand("copy"); } catch (e) {}
     if (ok) markCopied();
-    else toast("HTML selected. Press Ctrl+C (⌘C on Mac) to copy.");
+    else toast("The code is selected. Press Ctrl+C (Cmd+C on a Mac) to copy it.");
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(markCopied, fallback);
@@ -663,12 +481,12 @@ function setStatus() {
   const box = $("save-status");
   const d = loadedId && savedDesigns.find(x => x.id === loadedId);
   let s = d ? saveStatus : "none", title, text;
-  if (s === "none") { title = "Not saved"; text = "Name it and click Save design to start auto-saving."; }
+  if (s === "none") { title = "Not saved yet."; text = "Give it a name and click Save. After that, changes save by themselves."; }
   else {
     title = `Editing “${d.name}”`;
-    if (s === "dirty") text = "Unsaved changes…";
+    if (s === "dirty") text = "Saving soon…";
     else if (s === "saving") text = "Saving…";
-    else if (s === "saved") text = lastSavedAt ? `✓ All changes saved · ${fmtTime(lastSavedAt)}` : "✓ All changes saved";
+    else if (s === "saved") text = lastSavedAt ? `All changes saved, ${fmtTime(lastSavedAt)}` : "All changes saved";
     else text = saveErr === "invalid_argument" ? "Not saved: you have view-only access." : "Couldn't save. Retrying…";
   }
   box.dataset.s = s;
@@ -698,7 +516,7 @@ async function runAutosave() {
   } catch (e) {
     saveErr = e && e.code; saveStatus = "error";
     if (saveErr !== "invalid_argument" && saveErr !== "quota_exceeded") setTimeout(() => { if (saveStatus === "error") runAutosave(); }, 5000);
-    if (saveErr === "quota_exceeded") toast("Storage is full. Delete some saved designs so changes can be saved.");
+    if (saveErr === "quota_exceeded") toast("Storage is full. Delete some saved wording so changes can be saved.");
   }
   saveBusy = false;
   if (!store) renderSaved(); else setStatus();
@@ -744,9 +562,12 @@ async function removeDesign(id) {
 function saveError(e) {
   const c = e && e.code;
   if (c === "invalid_argument") toast("You can't change saved designs. Ask the page owner for Contributor access.");
-  else if (c === "quota_exceeded") toast("Storage is full. Delete some saved designs and try again.");
+  else if (c === "quota_exceeded") toast("Storage is full. Delete some saved wording and try again.");
   else toast("Couldn't save right now. Check your connection and try again.");
 }
+
+function openSaved(on) { $("saved-box").hidden = !on; $("open-saved").setAttribute("aria-expanded", String(on)); }
+$("open-saved").addEventListener("click", () => openSaved($("saved-box").hidden));
 
 function renderSaved() {
   setStatus();
@@ -758,28 +579,28 @@ function renderSaved() {
   const list = $("saved-list");
   list.innerHTML = "";
   const note = (text) => { const e = document.createElement("div"); e.className = "empty"; e.textContent = text; list.appendChild(e); };
-  if (!savedReady) return note("Loading saved designs…");
+  if (!savedReady) return note("Loading…");
   const items = savedDesigns.filter(d => d.category === savedTab).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  if (!items.length) return note(`No saved ${CATS[savedTab]} designs yet. Type a name above, choose ${CATS[savedTab]}, and click Save design.`);
+  if (!items.length) return note(`No saved ${CATS[savedTab].toLowerCase()} wording yet. Type a name above, choose ${CATS[savedTab]} and click Save.`);
   items.forEach(d => {
     const row = document.createElement("div");
     row.className = "saved-item" + (d.id === loadedId ? " loaded" : "");
     row.innerHTML = `<div class="meta"><strong></strong><span></span></div>
-      <div class="btns"><button type="button" class="sm" data-a="load">Load</button><button type="button" class="sm del" data-a="del">Delete</button></div>`;
+      <div class="btns"><button type="button" class="sm" data-a="load">Open</button><button type="button" class="sm del" data-a="del">Delete</button></div>`;
     row.querySelector("strong").textContent = d.name;
     const n = Array.isArray(d.sections) ? d.sections.length : 0;
-    row.querySelector(".meta span").textContent = `${d.id === loadedId ? "Open now · " : ""}${n} section${n === 1 ? "" : "s"} · Updated ${fmtDate(d.updatedAt || Date.now())}`;
-    row.querySelector('[data-a="load"]').addEventListener("click", () => rowConfirm(row, "Replace current sections?", "Load", false, () => {
+    row.querySelector(".meta span").textContent = `${d.id === loadedId ? "Open now, " : ""}${n} section${n === 1 ? "" : "s"}, updated ${fmtDate(d.updatedAt || Date.now())}`;
+    row.querySelector('[data-a="load"]').addEventListener("click", () => rowConfirm(row, "Replace what is on the page?", "Open", false, () => {
       loadedId = d.id; currentTpl = null; pendingTpl = null;
       clearTimeout(autoTimer); saveStatus = "saved"; saveErr = null; lastSavedAt = d.updatedAt || null;
       $("tpl-confirm").hidden = true;
       load(cleanSections(d.sections));
       renderTemplates();
       $("save-name").value = d.name; $("save-cat").value = d.category;
-      renderSaved();
-      toast(`Loaded “${d.name}”`);
+      renderSaved(); openSaved(false);
+      toast(`Opened “${d.name}”`);
     }));
-    row.querySelector('[data-a="del"]').addEventListener("click", () => rowConfirm(row, store ? "Delete for everyone?" : "Delete this design?", "Delete", true, async () => {
+    row.querySelector('[data-a="del"]').addEventListener("click", () => rowConfirm(row, store ? "Delete for everyone?" : "Delete this one?", "Delete", true, async () => {
       try {
         await removeDesign(d.id);
         if (loadedId === d.id) loadedId = null;
@@ -831,12 +652,12 @@ $("save-form").addEventListener("submit", e => {
   const category = $("save-cat").value;
   const box = $("save-confirm");
   box.hidden = true;
-  if (!name) { toast("Type a name for this design first."); $("save-name").focus(); return; }
+  if (!name) { toast("Type a name first."); $("save-name").focus(); return; }
   if (!sections.length) { toast("Add at least one section before saving."); return; }
   const existing = savedDesigns.find(d => d.category === category && d.name.trim().toLowerCase() === name.toLowerCase());
   if (!existing) return doSave(newId(), name, category);
   box.innerHTML = `<span></span><button type="button" class="primary" id="save-yes">Replace</button><button type="button" id="save-no">Cancel</button>`;
-  box.querySelector("span").textContent = `“${existing.name}” already exists in ${CATS[category]}. Replace it with the current sections?`;
+  box.querySelector("span").textContent = `“${existing.name}” already exists in ${CATS[category]}. Replace it with what is on the page?`;
   box.hidden = false;
   $("save-yes").focus();
   $("save-yes").addEventListener("click", () => { box.hidden = true; doSave(existing.id, name, category); });
@@ -863,7 +684,7 @@ async function initSaved() {
   $("saved-where").textContent = "Loading…";
   const timer = setTimeout(() => {
     savedReady = true;
-    $("saved-where").textContent = "Can't reach saved designs yet. Still trying…";
+    $("saved-where").textContent = "Can't reach your saved wording yet. Still trying…";
     renderSaved();
   }, 10000);
   store.onSnapshot(snap => {
@@ -881,30 +702,10 @@ async function initSaved() {
   }, () => {
     clearTimeout(timer);
     savedReady = true;
-    $("saved-where").textContent = "Saved designs are unavailable right now";
+    $("saved-where").textContent = "Saved wording is unavailable right now";
     renderSaved();
   });
 }
-
-/* ---------- Dark mode switch (remembered in this browser) ---------- */
-function syncThemeToggle() {
-  const dark = document.documentElement.dataset.theme === "dark";
-  const btn = $("theme-toggle"), label = dark ? "Switch to light mode" : "Switch to dark mode";
-  btn.setAttribute("aria-pressed", String(dark));
-  btn.setAttribute("aria-label", label);
-  btn.title = label;
-}
-$("theme-toggle").addEventListener("click", () => {
-  const root = document.documentElement;
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
-  root.classList.add("theming");
-  root.dataset.theme = next;
-  try { localStorage.setItem("foodle-theme", next); } catch (e) {}
-  syncThemeToggle();
-  clearTimeout(syncThemeToggle.t);
-  syncThemeToggle.t = setTimeout(() => root.classList.remove("theming"), 400);
-});
-syncThemeToggle();
 
 /* ---------- Boot ---------- */
 function load(list) { sections = list.map(s => withId({ ...s })); renderCards(); output(); }
@@ -921,6 +722,5 @@ if (saved && Array.isArray(saved.sections)) {
 renderTemplates();
 initSaved();
 </script>
-
-<script src="../assets/shell.js?v=20261222a"></script>
-</body></html>
+</body>
+</html>

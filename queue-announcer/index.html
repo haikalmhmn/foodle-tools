@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Queue Announcer · Foodle Tools</title>
-<link rel="stylesheet" href="../assets/shell.css?v=20261222a">
-<script src="../assets/shell.js?v=20261222a"></script>
+<link rel="stylesheet" href="../assets/shell.css?v=20261223a">
+<script src="../assets/shell.js?v=20261223a"></script>
 <style>
   /* The real Queue Announcer runs inside this page, untouched, at its own counter size */
   .qa-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
-  .qa-frame{flex:0 0 auto;width:min(100%,440px);height:660px;border-radius:var(--fx-r-card);overflow:hidden;border:1px solid var(--fx-line);background:#17181C;box-shadow:0 6px 18px rgba(65,64,66,.10)}
+  .qa-frame{flex:0 0 auto;width:min(100%,440px);height:660px;border-radius:var(--fx-r-card);overflow:hidden;background:#17181C}
   .qa-frame iframe{display:block;width:100%;height:100%;border:0}
   .qa-info{flex:1 1 280px;max-width:460px;display:flex;flex-direction:column;gap:16px}
-  .qa-card{background:var(--fx-surface);border:1px solid var(--fx-line);border-radius:var(--fx-r-card);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+  .qa-card{background:var(--fx-surface);border-radius:var(--fx-r-card);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
   .qa-card h2{margin:0;font-size:15px;font-weight:700;color:var(--fx-text)}
   .qa-card p{margin:0;font-size:13px;line-height:1.5;color:var(--fx-soft)}
   .qa-card ol{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--fx-soft)}
@@ -33,7 +33,7 @@
     <div class="fx-page">
       <header class="fx-head"><div>
         <h1 class="fx-h1">Queue Announcer</h1>
-        <p class="fx-lead">Key in an order code and the app plays the Foodle bell, then reads the code out. Try it right here, or open it on its own at the counter.</p>
+        <p class="fx-lead">Key in an order code and the app plays the Foodle bell, then reads the code out. You can try it here.</p>
       </div></header>
 
       <div class="qa-row">
@@ -44,20 +44,20 @@
         <div class="qa-info">
           <section class="qa-card">
             <h2>At the outlet counter</h2>
-            <p>Counter PCs should run the app on its own, so it can install, update itself and pop out over other windows.</p>
+            <p>Counter PCs should use the app in its own window. Once installed there, it updates itself and can stay on top of other windows.</p>
             <ol>
-              <li>Open it on its own in Microsoft Edge.</li>
+              <li>In Microsoft Edge, click <b>Open in its own window</b>.</li>
               <li>Choose <b>⋯ › Apps › Install this site as an app</b>.</li>
             </ol>
             <div class="qa-btns">
-              <a class="fx-btn fx-btn-primary" href="https://haikalmhmn.github.io/queue-announcer/" target="_blank" rel="noopener">Open on its own
+              <a class="fx-btn fx-btn-primary" href="https://haikalmhmn.github.io/queue-announcer/" target="_blank" rel="noopener">Open in its own window
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2A2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
               </a>
             </div>
           </section>
           <section class="qa-card">
             <h2>Staff guide</h2>
-            <p>Step-by-step guide for outlet staff, in English and Bahasa Melayu.</p>
+            <p>For outlet staff, in English and Bahasa Melayu.</p>
             <div class="qa-btns">
               <a class="fx-btn fx-btn-secondary" id="qa-guide" href="https://haikalmhmn.github.io/queue-announcer/guide/Queue-Announcer-Staff-Guide-v1.5.0.pdf" target="_blank" rel="noopener">Open the guide (PDF)</a>
             </div>

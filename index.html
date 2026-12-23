@@ -5,22 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foodle Tools Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="assets/shell.css?v=20261222a">
-<script src="assets/shell.js?v=20261222a"></script>
+<link rel="stylesheet" href="assets/shell.css?v=20261223a">
+<script src="assets/shell.js?v=20261223a"></script>
 <style>
-  .hub-count{font-size:13px;color:var(--fx-soft)}
-  .hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
-  .hub-card{background:var(--fx-surface);border-radius:var(--fx-r-card);border:1px solid var(--fx-line);padding:18px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}
-  .hub-card:hover{border-color:#F68E92;box-shadow:0 6px 18px rgba(65,64,66,.08)}
-  .hub-ct{display:flex;align-items:center;gap:12px}
-  .hub-icon{width:40px;height:40px;flex:0 0 40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
-  .hub-card h2{margin:0;font-size:16px;line-height:1.25;font-weight:700;color:var(--fx-text)}
-  .hub-dept{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--fx-teal-text)}
-  .hub-card p{margin:0;font-size:13px;line-height:1.5;color:var(--fx-soft);flex:1 1 auto}
-  .hub-cf{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--fx-line-soft)}
-  .hub-cf small{font-size:12px;color:var(--fx-soft)}
-  .hub-empty{font-size:14px;color:var(--fx-soft)}
-  @media (prefers-reduced-motion:reduce){.hub-card{transition:none}}
+  /* One list, grouped by department. The whole row opens the tool. */
+  .hub-list{background:var(--fx-surface);border-radius:var(--fx-r-card);padding:0 12px;max-width:980px}
+  .hub-list:empty{display:none}
+  .hub-group{display:grid;grid-template-columns:148px minmax(0,1fr);column-gap:12px;padding:8px 0}
+  .hub-group+.hub-group{border-top:1px solid var(--fx-line)}
+  .hub-group h2{margin:0;padding:19px 0 0 12px;font-size:13px;line-height:1.4;font-weight:600;color:var(--fx-soft)}
+  .hub-one{grid-template-columns:minmax(0,1fr)}
+  .hub-row{display:grid;grid-template-columns:24px minmax(0,1fr) 18px;column-gap:16px;align-items:center;padding:14px 12px;border-radius:10px;color:var(--fx-text);text-decoration:none;transition:background-color .15s}
+  .hub-row>svg:first-child{color:var(--fx-head)}
+  .hub-row>svg:last-child{color:var(--fx-soft)}
+  .hub-row strong{display:block;font-size:16px;line-height:1.35;font-weight:700}
+  .hub-row span{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--fx-soft)}
+  .hub-row:hover{background:var(--fx-hover)}
+  .hub-row:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .hub-row:focus-visible{outline:2px solid var(--fx-teal);outline-offset:-2px}
+  .hub-empty{margin:0;font-size:14px;color:var(--fx-soft)}
+  @media (max-width:640px){
+    .hub-group{grid-template-columns:minmax(0,1fr);padding:14px 0 6px}
+    .hub-group h2{padding-top:0}
+    .hub-one{padding-top:6px}
+  }
+  @media (prefers-reduced-motion:reduce){.hub-row{transition:none}}
 </style>
 <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
@@ -35,11 +44,11 @@
       <header class="fx-head">
         <div>
           <h1 class="fx-h1" id="heading">All tools</h1>
-          <p class="fx-lead">Tools built for Foodle teams. Pick a department, then open the tool you need. No login needed.</p>
+          <p class="fx-lead">Pick a tool to open it. No login needed.</p>
         </div>
-        <span class="hub-count" id="count"></span>
       </header>
-      <div class="hub-grid" id="grid"></div>
+      <div class="hub-list" id="list"></div>
+      <p class="hub-empty" id="none" role="status" hidden>No tools match that search.</p>
       <footer class="fx-foot" id="fx-foot"></footer>
     </div>
   </div>
@@ -47,13 +56,11 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var F = window.FoodleTools, TOOLS = F.TOOLS, DEPTS = F.DEPTS;
-  var COLORS = { ops: '#BBEBE7', fin: '#F8BBBD', proc: '#BBEBE7', mkt: '#F8BBBD' };
   var ids = ['all'].concat(DEPTS.map(function (d) { return d.id; }));
   var dept = ids.indexOf(location.hash.slice(1)) > -1 ? location.hash.slice(1) : 'all';
-  var q = document.getElementById('fx-q'), grid = document.getElementById('grid');
+  var q = document.getElementById('fx-q'), list = document.getElementById('list');
 
   function label(k) { return k === 'all' ? 'All tools' : F.deptOf(k).label; }
-  function count(k) { return k === 'all' ? TOOLS.length : TOOLS.filter(function (t) { return t.dept === k; }).length; }
 
   document.getElementById('fx-foot').innerHTML = F.footHTML();
 
@@ -74,19 +81,19 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('heading').textContent = label(dept);
     F.setCrumb(label(dept));
     var term = q.value.trim().toLowerCase();
-    var list = TOOLS.filter(function (t) {
+    var hits = TOOLS.filter(function (t) {
       return (dept === 'all' || t.dept === dept) && (!term || (t.name + ' ' + t.desc + ' ' + F.deptOf(t.dept).label).toLowerCase().indexOf(term) > -1);
     });
-    document.getElementById('count').textContent = list.length + (list.length === 1 ? ' tool' : ' tools');
-    grid.innerHTML = list.length ? list.map(function (t) {
-      return '<article class="hub-card">' +
-        '<div class="hub-ct"><div class="hub-icon" style="background:' + COLORS[t.dept] + '">' + F.svg(t.icon, 20, '#2B2A2C') + '</div>' +
-        '<div><h2>' + F.esc(t.name) + '</h2><span class="hub-dept">' + F.esc(F.deptOf(t.dept).label.toUpperCase()) + '</span></div></div>' +
-        '<p>' + F.esc(t.desc) + '</p>' +
-        '<div class="hub-cf">' +
-        '<a class="fx-btn fx-btn-primary" href="' + F.esc(t.url) + '">Open ' + F.svg('chev', 14, '#2B2A2C', 2.5) + '<span class="sr-only"> ' + F.esc(t.name) + '</span></a></div>' +
-        '</article>';
-    }).join('') : '<p class="hub-empty">No tools match that search.</p>';
+    list.innerHTML = DEPTS.map(function (d) {
+      var rows = hits.filter(function (t) { return t.dept === d.id; });
+      if (!rows.length) return '';
+      /* One department picked: the page title already names it */
+      return '<section class="hub-group' + (dept === 'all' ? '' : ' hub-one') + '" aria-label="' + F.esc(d.label) + '">' + (dept === 'all' ? '<h2>' + F.esc(d.label) + '</h2>' : '') + '<div>' +
+        rows.map(function (t) {
+          return '<a class="hub-row" href="' + F.esc(t.url) + '">' + F.svg(t.icon, 24) + '<div><strong>' + F.esc(t.name) + '</strong><span>' + F.esc(t.desc) + '</span></div>' + F.svg('chev', 18) + '</a>';
+        }).join('') + '</div></section>';
+    }).join('');
+    document.getElementById('none').hidden = hits.length > 0;
   }
   q.addEventListener('input', render);
   render();
