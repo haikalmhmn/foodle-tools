@@ -11,6 +11,7 @@ All Foodle team tools in one place, grouped by department. No login needed.
 | Price Update Log | Procurement | https://haikalmhmn.github.io/foodle-tools/price-update-log/ |
 | Voucher Text Editor | Marketing | https://haikalmhmn.github.io/foodle-tools/voucher-text-editor/ |
 | Voucher Image Editor | Marketing | https://haikalmhmn.github.io/foodle-tools/voucher-image-editor/ |
+| Voucher Sales Report | Marketing | https://haikalmhmn.github.io/foodle-tools/voucher-sales-report/ |
 
 To add a tool, add one entry to `TOOLS` in `assets/shell.js`. The hub and every tool sidebar update together.
 
@@ -23,3 +24,7 @@ When you change `assets/shell.css` or `assets/shell.js`, change the `?v=` number
 The Voucher Image Editor's `voucher-image-editor/local-shim.js` (browser saving, built-in mascots) is loaded with `?v=`; bump it when that file changes.
 
 The Price Update Log keeps its log, upload template and column mapping in each person's own browser (`localStorage`). This repo is public: never commit real supplier prices or a backup file.
+
+The Voucher Sales Report reads the Xilnex sales export in the browser and saves nothing. This repo is public: never commit a real sales file.
+
+Its staff guide is `voucher-sales-report/guide/`. After a change to the tool, retake the pictures (`source/crops.py`), raise the version in `source/build_guide.py`, print it with `source/print_guide.js`, and point the "How to use" button at the new PDF.

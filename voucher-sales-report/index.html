@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voucher Sales Report · Foodle Tools</title>
+<link rel="stylesheet" href="../assets/shell.css?v=20261228a">
+<script src="../assets/shell.js?v=20261228a"></script>
+<style>
+/* Voucher Sales Report. Colours come from the hub's shared tokens (assets/shell.css). */
+.vs{--bar:#12968C;--track:#F1E6DA;--err:#A8141A;--err-bg:#FDE1DE;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+:root[data-theme="dark"] .vs{--bar:#1DBBAF;--track:#58565B;--err:#FFB0B0;--err-bg:#5C3236}
+[hidden]{display:none!important}
+.vs-acts{display:flex;flex-wrap:wrap;gap:8px}
+.vs h2{margin:0;font-size:16px;line-height:1.25;font-weight:700}
+.vs .note{margin:4px 0 0;font-size:13px;color:var(--fx-soft)}
+.vs .panel{background:var(--fx-surface);border-radius:var(--fx-r-card);padding:18px;min-width:0}
+.vs .err{margin:0;padding:12px 14px;border-radius:8px;background:var(--err-bg);color:var(--err);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+
+/* Choose a file */
+.vs .drop{position:relative;display:grid;justify-items:center;gap:12px;padding:44px 20px;border:2px dashed var(--fx-teal);border-radius:10px;text-align:center}
+.vs .drop.over{background:var(--fx-hover)}
+.vs .drop p{margin:0}
+.vs .drop .big{font-size:16px;font-weight:700}
+.vs .drop .small{font-size:13px;color:var(--fx-soft);max-width:56ch}
+.vs progress{width:min(320px,100%);height:8px;accent-color:var(--fx-teal)}
+
+/* Result and downloads */
+.vs .result{display:flex;flex-wrap:wrap;gap:14px 20px;justify-content:space-between;align-items:center}
+.vs .result>div:first-child{min-width:0;flex:1 1 320px}
+.vs .btns{display:flex;flex-wrap:wrap;gap:8px}
+.vs .fx-btn:disabled{opacity:.5;cursor:not-allowed}
+.vs .note.file{overflow-wrap:anywhere}
+
+/* Filters */
+.vs .filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.vs .filters label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--fx-soft);min-width:0}
+.vs .filters input,.vs .filters select{height:36px;padding:0 10px;font:13px var(--fx-font);color:var(--fx-text);background:var(--fx-field);border:1px solid var(--fx-field-line);border-radius:var(--fx-r-ctl);min-width:0;max-width:100%}
+.vs .filters select{width:220px}
+.vs .filters :focus-visible{outline:2px solid var(--fx-teal);outline-offset:1px}
+
+/* Main figures */
+.vs .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px;padding:16px 0}
+.vs .kpi{padding:2px 18px;border-left:1px solid var(--fx-line)}
+.vs .kpi:nth-child(3n+1){border-left:0}
+.vs .kpi b{display:block;font-size:22px;line-height:1.3;font-weight:800;white-space:nowrap}
+.vs .kpi span{display:block;font-size:12px;line-height:1.4;color:var(--fx-soft)}
+
+/* Tables */
+.vs .scroll{overflow-x:auto;margin-top:12px}
+.vs table{width:100%;border-collapse:collapse;font-size:13px}
+.vs th,.vs td{padding:9px 12px 9px 0;text-align:left;border-bottom:1px solid var(--fx-line);vertical-align:middle}
+.vs td{white-space:nowrap}
+.vs th{font-size:12px;font-weight:600;color:var(--fx-soft);white-space:nowrap}
+.vs tbody tr:last-child td{border-bottom:0}
+.vs .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs th:last-child,.vs td:last-child{padding-right:0}
+.vs .name{font-weight:600}
+.vs .barcell{width:24%;min-width:110px}
+.vs .bar{display:block;height:10px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.vs .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px 32px;margin-top:16px;font-size:13px}
+.vs .items h3{margin:0;padding-bottom:6px;font-size:13px;font-weight:700;border-bottom:1px solid var(--fx-line)}
+.vs .items ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.vs .items li{display:flex;justify-content:space-between;gap:12px}
+.vs .items li b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs .capped{max-height:360px;overflow:auto}
+.vs .capped th{position:sticky;top:0;background:var(--fx-surface)}
+.vs .rows td,.vs .rows th{padding:6px 12px 6px 0;white-space:nowrap;font-size:12px}
+
+/* Day chart */
+.vs .chart{margin-top:14px;position:relative}
+.vs .chart svg{display:block;width:100%;height:220px;overflow:visible}
+.vs .chart text{font:12px var(--fx-font);fill:var(--fx-soft)}
+.vs .chart .grid{stroke:var(--fx-line);stroke-width:1}
+.vs .chart .col{fill:var(--bar)}
+.vs .chart g.hit:hover .col,.vs .chart g.hit:focus .col{opacity:.75}
+.vs .chart g.hit:focus{outline:none}
+.vs .chart g.hit:focus-visible .bg{stroke:var(--fx-teal);stroke-width:2}
+.vs .tip{position:absolute;z-index:5;pointer-events:none;padding:8px 10px;border-radius:8px;background:var(--fx-ink);color:#FFF1E0;font-size:12px;line-height:1.45;white-space:nowrap}
+.vs .tip b{display:block;font-size:13px}
+.vs summary{cursor:pointer;font-size:16px;font-weight:700}
+.vs summary:focus-visible{outline:2px solid var(--fx-teal);outline-offset:4px;border-radius:4px}
+
+@media (max-width:640px){
+  .vs .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vs .kpi{padding:2px 14px}
+  .vs .kpi:nth-child(odd){border-left:0}
+  .vs .kpi:nth-child(even){border-left:1px solid var(--fx-line)}
+  .vs .kpi b{font-size:19px}
+  #tV :is(th,td):nth-child(3),#tS :is(th,td):nth-child(3){display:none} /* the bars, to leave room for the figures */
+  .vs .filters label{flex:1 1 40%}
+  .vs .filters label.wide{flex-basis:100%}
+  .vs .filters select,.vs .filters input{width:100%}
+}
+</style>
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=2">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
+</head>
+<body class="fx" data-fx-page="vsales">
+<div class="fx-shell">
+  <aside class="fx-side" id="fx-side"></aside>
+  <div class="fx-main">
+    <div class="fx-chk"></div>
+    <div class="fx-top" id="fx-top"></div>
+    <div class="fx-page">
+      <header class="fx-head">
+        <div>
+          <h1 class="fx-h1">Voucher Sales Report</h1>
+          <p class="fx-lead">Upload the Xilnex sales file to get only the app orders that used a voucher, with every item in those orders.</p>
+        </div>
+        <div class="vs-acts">
+          <button type="button" class="fx-btn fx-btn-secondary" id="again" hidden>Use another file</button>
+          <a class="fx-btn fx-btn-secondary" id="guide" href="guide/Voucher-Sales-Report-Staff-Guide-v1.0.pdf" target="_blank" rel="noopener">How to use</a>
+        </div>
+      </header>
+      <div class="vs">
+        <input type="file" id="file" accept=".xlsx" hidden aria-label="Choose the sales file">
+        <p class="err" id="err" role="alert" hidden></p>
+
+        <section class="panel" id="start">
+          <div class="drop" id="drop">
+            <div id="pick" style="display:grid;justify-items:center;gap:12px">
+              <p class="big">Drop the sales file here</p>
+              <button type="button" class="fx-btn fx-btn-primary" id="choose">Choose file</button>
+              <p class="small">Excel (.xlsx) from the Xilnex report Redeemed Voucher Sales Data. The file stays on this computer.</p>
+            </div>
+            <div id="busy" role="status" style="display:grid;justify-items:center;gap:12px;width:100%" hidden>
+              <p class="big">Reading the file</p>
+              <progress id="prog" max="1" value="0" aria-label="Reading the file"></progress>
+              <p class="small" id="busyT"></p>
+            </div>
+          </div>
+        </section>
+
+        <div id="out" style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px" hidden>
+          <section class="panel result">
+            <div><h2 id="resT" role="status"></h2><p class="note file" id="resN"></p></div>
+            <div class="btns">
+              <button type="button" class="fx-btn fx-btn-primary" id="dlX">Download Excel</button>
+              <button type="button" class="fx-btn fx-btn-secondary" id="dlC">Download CSV</button>
+            </div>
+          </section>
+
+          <div>
+            <div class="filters">
+              <label>From<input type="date" id="fFrom"></label>
+              <label>To<input type="date" id="fTo"></label>
+              <label class="wide">Voucher<select id="fV"></select></label>
+              <label class="wide">Outlet<select id="fS"></select></label>
+              <button type="button" class="fx-btn fx-btn-secondary" id="fX" hidden>Clear filters</button>
+            </div>
+            <p class="note">Filters also change what you download.</p>
+          </div>
+
+          <section class="panel" id="none" hidden><h2>No voucher orders match these filters</h2></section>
+
+          <div id="dash" style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px">
+            <section class="panel kpis" aria-label="Totals" id="kpis"></section>
+
+            <section class="panel">
+              <h2>By voucher</h2>
+              <div class="scroll"><table id="tV"></table></div>
+            </section>
+
+            <section class="panel" id="zero" hidden>
+              <h2 id="zeroT"></h2>
+              <p class="note">The voucher shows on the order but the discount is RM0. Look up the Sales No in Xilnex to see why.</p>
+              <div class="scroll capped"><table id="tZ"></table></div>
+            </section>
+
+            <section class="panel">
+              <h2 id="dayT"></h2>
+              <div class="chart" id="chart"></div>
+            </section>
+
+            <section class="panel">
+              <h2>By outlet</h2>
+              <div class="scroll"><table id="tS"></table></div>
+            </section>
+
+            <section class="panel">
+              <h2>Items bought most</h2>
+              <p class="note">Number of orders with the item. Packaging, remarks and items priced at RM0 are left out.</p>
+              <div class="items" id="tI"></div>
+            </section>
+
+            <details class="panel">
+              <summary>See the rows in the download</summary>
+              <p class="note" id="rowsN"></p>
+              <div class="scroll capped"><table class="rows" id="tR"></table></div>
+            </details>
+          </div>
+        </div>
+      </div>
+      <footer class="fx-foot" id="fx-foot"></footer>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var SOURCE='XILNEXAPPSALES';
+/* The columns this tool needs, as named in the Xilnex export */
+var NEED={store:'Store',date:'Date',source:'Order Source',no:'Sales No',cat:'Category',item:'Item Name',type:'Stock Type',price:'Sold Item Price',disc:'Total Discount Amount',net:'Net Sold Price'};
+var DATA=null; /* the file that is open */
+var VIEW=[];   /* its voucher orders after the filters */
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(n){return Number(n).toLocaleString('en-MY')}
+function rm(n){n=Math.round(n*100)/100;return (n<0?'-':'')+'RM'+Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function many(n,one,more){return num(n)+' '+(n===1?one:more)}
+function Stop(msg){this.message=msg} /* a problem we can explain to the person */
+
+/* ---------- Zip: read and write .xlsx with the browser's own compression ---------- */
+async function zipOpen(file){
+  var tail=new DataView(await file.slice(Math.max(0,file.size-65557)).arrayBuffer()),i=tail.byteLength-22;
+  while(i>=0&&tail.getUint32(i,true)!==0x06054b50)i--;
+  if(i<0)throw new Stop('This is not an Excel .xlsx file. Open it in Excel, save it as .xlsx, then try again.');
+  var count=tail.getUint16(i+10,true),size=tail.getUint32(i+12,true),at=tail.getUint32(i+16,true);
+  var d=new DataView(await file.slice(at,at+size).arrayBuffer()),p=0,parts={},td=new TextDecoder();
+  for(var k=0;k<count;k++){
+    var nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true);
+    var name=td.decode(new Uint8Array(d.buffer,p+46,nl));
+    parts[name]={method:d.getUint16(p+10,true),csize:d.getUint32(p+20,true),size:d.getUint32(p+24,true),at:d.getUint32(p+42,true)};
+    p+=46+nl+xl+cl;
+  }
+  return {
+    names:Object.keys(parts),
+    has:function(n){return !!parts[n]},
+    size:function(n){return parts[n].size},
+    stream:async function(n){
+      var e=parts[n],h=new DataView(await file.slice(e.at,e.at+30).arrayBuffer());
+      var from=e.at+30+h.getUint16(26,true)+h.getUint16(28,true),s=file.slice(from,from+e.csize).stream();
+      return e.method===8?s.pipeThrough(new DecompressionStream('deflate-raw')):s;
+    },
+    bytes:async function(n){return new Uint8Array(await new Response(await this.stream(n)).arrayBuffer())},
+    text:async function(n){return new TextDecoder().decode(await this.bytes(n))}
+  };
+}
+var CRC=(function(){var t=new Uint32Array(256);for(var i=0;i<256;i++){var c=i;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+function crc(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function zipMake(files){
+  var out=[],dir=[],at=0,te=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var name=te.encode(files[i].name),raw=files[i].bytes;
+    var z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+    var h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,8,true);h.setUint16(12,33,true);
+    h.setUint32(14,crc(raw),true);h.setUint32(18,z.length,true);h.setUint32(22,raw.length,true);h.setUint16(26,name.length,true);
+    var c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);
+    for(var k=4;k<28;k+=2)c.setUint16(k+2,h.getUint16(k,true),true);
+    c.setUint32(42,at,true);
+    out.push(h,name,z);dir.push(c,name);at+=30+name.length+z.length;
+  }
+  var size=0;dir.forEach(function(x){size+=x.byteLength});
+  var e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,at,true);
+  return new Blob(out.concat(dir,[e]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+/* ---------- Reading the workbook ---------- */
+function unx(s){
+  if(s.indexOf('&')>-1)s=s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi,function(m,h,d,n){return h?String.fromCodePoint(parseInt(h,16)):d?String.fromCodePoint(+d):{amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[n.toLowerCase()]});
+  return s.indexOf('_x')>-1?s.replace(/_x([0-9A-F]{4})_/gi,function(m,h){return String.fromCharCode(parseInt(h,16))}):s;
+}
+function textOf(xml){ /* the text of <si> or <is>, without phonetic hints */
+  var s='',m,re=/<t(?:\s[^>]*)?>([^<]*)<\/t>/g;xml=xml.replace(/<rPh[\s\S]*?<\/rPh>/g,'');
+  while((m=re.exec(xml)))s+=unx(m[1]);
+  return s;
+}
+function attr(tag,n){var m=new RegExp('\\s'+n+'="([^"]*)"').exec(tag);return m?m[1]:null}
+function colNo(ref){var n=0;for(var i=0;i<ref.length;i++){var c=ref.charCodeAt(i);if(c<65||c>90)break;n=n*26+c-64}return n-1}
+function cellsOf(row,strings){
+  var out=[],m,re=/<c(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/c>)/g,next=0;
+  while((m=re.exec(row))){
+    var a=m[1]||'',body=m[2]||'',ref=attr(a,'r'),i=ref?colNo(ref):next,t=attr(a,'t'),v='';
+    next=i+1;
+    if(t==='inlineStr')v=textOf(body);
+    else{
+      var x=/<v(?:\s[^>]*)?>([^<]*)<\/v>/.exec(body);
+      if(x)v=t==='s'?strings[+x[1]]:(t==='str'||t==='e'||t==='d')?unx(x[1]):+x[1];
+    }
+    out[i]=v;
+  }
+  return out;
+}
+function norm(s){return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function dayOf(v,d1904){ /* YYYY-MM-DD from an Excel date number or a written date */
+  if(typeof v==='number')return v>0?new Date(Math.round((Math.floor(v)+(d1904?1462:0)-25569)*864e5)).toISOString().slice(0,10):'';
+  var s=String(v||'').trim(),m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s);
+  if(m)return m[0];
+  m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);if(!m)return '';
+  var mo=+m[1]>12?m[2]:m[1],da=+m[1]>12?m[1]:m[2]; /* Xilnex writes the month first: 12/1/2026 is 1 December */
+  return +mo<=12?m[3]+'-'+mo.padStart(2,'0')+'-'+da.padStart(2,'0'):'';
+}
+function money(v){if(typeof v==='number')return v;var n=parseFloat(String(v||'').replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n}
+function findHead(cells){
+  var at={},names=cells.map(norm),miss=[];
+  Object.keys(NEED).forEach(function(k){var i=names.indexOf(norm(NEED[k]));if(i<0)miss.push(NEED[k]);else at[k]=i});
+  return {at:at,miss:miss};
+}
+
+async function readFile(file,tick){
+  var zip=await zipOpen(file);
+  if(!zip.has('xl/workbook.xml'))throw new Stop('This Excel file could not be read. Export it from Xilnex again as .xlsx.');
+  var wb=await zip.text('xl/workbook.xml'),rels=await zip.text('xl/_rels/workbook.xml.rels');
+  var d1904=/date1904="(1|true)"/.test(wb),strings=[],sis=[],m;
+  if(zip.has('xl/sharedStrings.xml')){
+    var sst=await zip.text('xl/sharedStrings.xml'),re=/<si(?:\s[^>]*)?(?:\/>|>[\s\S]*?<\/si>)/g;
+    while((m=re.exec(sst))){sis.push(m[0]);strings.push(textOf(m[0]))}
+  }
+  var target={};(rels.match(/<Relationship\s[^>]*>/g)||[]).forEach(function(r){var t=attr(r,'Target');target[attr(r,'Id')]=t.charAt(0)==='/'?t.slice(1):'xl/'+t});
+  var sheets=(wb.match(/<sheet\s[^>]*>/g)||[]).map(function(s){return target[attr(s,'r:id')]}).filter(function(n){return n&&zip.has(n)});
+  var best=null;
+  for(var i=0;i<sheets.length;i++){
+    var got=await readSheet(zip,sheets[i],strings,d1904,tick);
+    if(got.head)return finish(file,zip,sheets[i],got,strings,sis,d1904);
+    if(!best||got.miss.length<best.length)best=got.miss;
+  }
+  if(!best||best.length>=8)throw new Stop('This does not look like the Xilnex sales file. The first row should have headings such as Store, Date, Order Source and Sales No.');
+  throw new Stop('This file is missing '+(best.length===1?'a column':'some columns')+' the report needs: '+best.join(', ')+'. Export it from Xilnex again with '+(best.length===1?'that column':'those columns')+' included.');
+}
+
+/* Reads the sheet piece by piece so a big file does not freeze the page.
+   Only app orders are kept in memory; the raw row text is kept so the download matches the original. */
+async function readSheet(zip,name,strings,d1904,tick){
+  var total=zip.size(name),done=0,buf='',pre=null,head=null,miss=Object.keys(NEED).map(function(k){return NEED[k]}),tries=0;
+  var headRows='',headAt=0,lastRow=0,rows=0,orders=new Map(),sources=new Map(),others=new Set(),td=new TextDecoder();
+  function row(x){
+    var open=x.slice(0,x.indexOf('>')+1),r=+(attr(open,'r')||lastRow+1),c;
+    lastRow=r;
+    if(!head){
+      c=cellsOf(x,strings);headRows+=x;headAt=r;
+      var f=findHead(c);
+      if(!f.miss.length){head=f.at;head.names=c}
+      else{if(f.miss.length<miss.length)miss=f.miss;tries++}
+      return;
+    }
+    c=cellsOf(x,strings);
+    var no=String(c[head.no]==null?'':c[head.no]).trim(),src=String(c[head.source]||'').trim();
+    if(!no||!src)return; /* blank lines and totals */
+    rows++;sources.set(src,(sources.get(src)||0)+1);
+    if(src.toUpperCase()!==SOURCE){others.add(no);return}
+    var o=orders.get(no);
+    if(!o)orders.set(no,o={no:no,store:String(c[head.store]||'').trim(),day:dayOf(c[head.date],d1904),lines:[]});
+    o.lines.push({x:x,c:c});
+  }
+  function eat(){
+    if(pre===null){
+      var s=/<sheetData(?:\s[^>]*)?>/.exec(buf);if(!s)return;
+      pre=buf.slice(0,s.index+s[0].length);buf=buf.slice(pre.length);
+    }
+    var from=0;
+    for(;;){
+      var a=buf.indexOf('<row',from);if(a<0)break;
+      var g=buf.indexOf('>',a);if(g<0)break;
+      if(buf.charAt(g-1)==='/'){from=g+1;continue} /* empty row */
+      var z=buf.indexOf('</row>',g);if(z<0)break;
+      row(buf.slice(a,z+6));from=z+6;
+      if(!head&&tries>=20)return;
+    }
+    buf=buf.slice(from);
+  }
+  var rd=(await zip.stream(name)).getReader(),hold=[],held=0;
+  for(;;){
+    var p=await rd.read();
+    if(!p.done){buf+=td.decode(p.value,{stream:true});done+=p.value.length;held+=p.value.length;if(held<1<<20)continue}
+    else buf+=td.decode();
+    held=0;eat();tick(done/total,rows);
+    if(!head&&tries>=20){rd.cancel();break}
+    if(p.done)break;
+    await new Promise(function(r){setTimeout(r)});
+  }
+  return {head:head,miss:miss,pre:pre,post:buf,headRows:headRows,headAt:headAt,lastRow:lastRow,rows:rows,orders:orders,sources:sources,others:others};
+}
+
+function finish(file,zip,sheet,g,strings,sis,d1904){
+  var h=g.head,app=0,list=[],appBy=[];
+  if(!g.rows)throw new Stop('The file has the right headings but no sales under them.');
+  if(!g.orders.size)throw new Stop('No Foodle App orders in this file. The report only uses sales where Order Source is '+SOURCE+'. This file has: '+Array.from(g.sources.keys()).slice(0,6).join(', ')+'.');
+  g.orders.forEach(function(o){
+    app++;appBy.push({day:o.day,store:o.store});
+    var v=[];o.price=o.disc=o.net=0;o.items=[];
+    o.lines.forEach(function(l){
+      var c=l.c,cat=String(c[h.cat]||'').trim(),item=String(c[h.item]||'').trim(),price=money(c[h.price]);
+      o.price+=price;o.disc+=money(c[h.disc]);o.net+=money(c[h.net]);
+      if(/^voucher/i.test(cat)||/^voucher/i.test(String(c[h.type]||'').trim())){v.push(item);return}
+      if(price>0&&!/^takeaway packaging/i.test(item)&&!/^request/i.test(cat)&&o.items.indexOf(item)<0)o.items.push(item);
+    });
+    if(!v.length)return;
+    ['price','disc','net'].forEach(function(k){o[k]=Math.round(o[k]*100)/100});
+    o.count=v.length;o.voucher=v.filter(function(x,i){return v.indexOf(x)===i}).join(' + ');
+    list.push(o);
+  });
+  if(!list.length)throw new Stop('None of the '+num(app)+' Foodle App orders in this file used a voucher.');
+  return {file:file.name,zip:zip,sheet:sheet,g:g,strings:strings,sis:sis,d1904:d1904,list:list,appBy:appBy,total:g.orders.size+g.others.size};
+}
+
+/* ---------- Downloads ---------- */
+async function makeXlsx(D,view){
+  var g=D.g,used=new Map(),n=g.headAt,sis=[];
+  function strs(x){return x.replace(/<c(\s[^>]*?)?>([\s\S]*?)<\/c>/g,function(all,a,body){
+    if(attr(a||'','t')!=='s')return all.replace(/<f[\s>][\s\S]*?<\/f>|<f[^>]*\/>/,'');
+    return all.replace(/<v>(\d+)<\/v>/,function(m,i){if(!used.has(i)){used.set(i,sis.length);sis.push(D.sis[+i])}return '<v>'+used.get(i)+'</v>'});
+  })}
+  var body=[strs(g.headRows)],refs=0;
+  view.forEach(function(o){o.lines.forEach(function(l){
+    n++;body.push(strs(l.x.replace(/(<(?:row|c)\s(?:[^>]*?\s)?r=")([A-Z]*)\d+"/g,'$1$2'+n+'"')));
+  })});
+  body.forEach(function(b){refs+=(b.match(/\st="s"/g)||[]).length});
+  /* Ranges that covered the whole table now end at the new last row */
+  function ends(x){return x.replace(/((?:ref|sqref)=")([^"]*)"/g,function(m,a,v){return a+v.replace(/([A-Z]+)(\d+)(?=\s|$)/g,function(q,c,r){return +r===g.lastRow&&g.lastRow>g.headAt?c+n:q})+'"'})}
+  var post=ends(g.post).replace(/<mergeCells[\s\S]*?<\/mergeCells>/,function(m){
+    var keep=(m.match(/<mergeCell\s[^>]*>/g)||[]).filter(function(t){return +/(\d+)"/.exec(t)[1]<=g.headAt});
+    return keep.length?'<mergeCells count="'+keep.length+'">'+keep.join('')+'</mergeCells>':'';
+  });
+  var xml=ends(g.pre)+body.join('')+post,te=new TextEncoder(),files=[];
+  for(var i=0;i<D.zip.names.length;i++){
+    var name=D.zip.names[i];
+    if(/\/$/.test(name)||name==='xl/calcChain.xml')continue;
+    var b;
+    if(name===D.sheet)b=te.encode(xml);
+    else if(name==='xl/sharedStrings.xml')b=te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="'+refs+'" uniqueCount="'+sis.length+'">'+sis.join('')+'</sst>');
+    else{
+      b=await D.zip.bytes(name);
+      if(name==='[Content_Types].xml'||name==='xl/_rels/workbook.xml.rels')b=te.encode(new TextDecoder().decode(b).replace(/<(?:Override|Relationship)\s[^>]*calcChain[^>]*>/g,''));
+      else if(/^xl\/tables\//.test(name))b=te.encode(ends(new TextDecoder().decode(b)));
+    }
+    files.push({name:name,bytes:b});
+  }
+  return zipMake(files);
+}
+function shown(D,c,i){ /* a cell as written in the CSV */
+  var v=c[i];
+  if(v==null||v==='')return '';
+  if(i===D.g.head.date)return dayOf(v,D.d1904)||String(v);
+  return typeof v==='number'?String(Math.round(v*1e6)/1e6):String(v);
+}
+function makeCsv(D,view){
+  function q(v){return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  var names=D.g.head.names,w=names.length,out=[Array.from(names,function(x){return q(String(x==null?'':x))}).join(',')];
+  view.forEach(function(o){o.lines.forEach(function(l){var r=[];for(var i=0;i<w;i++)r.push(q(shown(D,l.c,i)));out.push(r.join(','))})});
+  return new Blob(['\ufeff'+out.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+}
+function span(view){var d=view.map(function(o){return o.day}).filter(Boolean).sort();return d.length?[d[0],d[d.length-1]]:null}
+function saveName(ext){
+  function f(d){return d.split('-').reverse().join('-')}
+  var s=span(VIEW);
+  return 'Redeemed Voucher Sales Data'+(s?'_'+f(s[0])+(s[1]!==s[0]?' to '+f(s[1]):''):'')+'.'+ext;
+}
+function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},60000)}
+async function download(btn,ext,make){
+  var label=btn.textContent;btn.disabled=true;btn.textContent='Preparing the file';fail('');
+  try{save(await make(DATA,VIEW),saveName(ext))}
+  catch(e){console.error(e);fail('The download could not be made. Reload the page and try again.')}
+  btn.textContent=label;btn.disabled=!VIEW.length;
+}
+
+/* ---------- Dashboard ---------- */
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function nice(d){return d?+d.slice(8)+' '+MON[+d.slice(5,7)-1]+' '+d.slice(0,4):'No date'}
+function group(list,key){
+  var m=new Map();
+  list.forEach(function(o){var k=key(o),g=m.get(k);if(!g)m.set(k,g={name:k,n:0,orders:0,disc:0,net:0,list:[]});g.n+=o.count;g.orders++;g.disc+=o.disc;g.net+=o.net;g.list.push(o)});
+  return Array.from(m.values()).sort(function(a,b){return b.n-a.n||(a.name<b.name?-1:1)});
+}
+function shop(s){return s.replace(/^Foodle\s*-\s*/i,'')}
+function inRange(o){var a=$('fFrom').value,b=$('fTo').value;return (!a||o.day>=a)&&(!b||o.day<=b)&&(!$('fS').value||o.store===$('fS').value)}
+
+function barTable(el,first,rows,label){
+  var max=Math.max.apply(null,rows.map(function(r){return r.n}));
+  el.innerHTML='<thead><tr><th>'+first+'</th><th class="r">Redeemed</th><th aria-hidden="true"></th><th class="r">Discount given</th><th class="r">Average discount</th><th class="r">Customers paid</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td class="name">'+esc(label(r.name))+'</td><td class="r">'+num(r.n)+'</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:'+(r.n/max*100).toFixed(1)+'%"></span></td><td class="r">'+rm(r.disc)+'</td><td class="r">'+rm(r.disc/r.orders)+'</td><td class="r">'+rm(r.net)+'</td></tr>'}).join('')+'</tbody>';
+}
+
+function drawDays(){
+  var s=span(VIEW),box=$('chart');
+  if(!s){$('dayT').textContent='Redeemed by day';box.textContent='The file has no dates that can be read.';return}
+  /* Every day in the range gets a column, so days with none show as a gap. Long ranges go by month. */
+  var from=$('fFrom').value>s[0]?s[0]:($('fFrom').value||s[0]),to=$('fTo').value&&$('fTo').value<s[1]?s[1]:($('fTo').value||s[1]);
+  var days=[],t=new Date(from+'T00:00:00Z'),end=new Date(to+'T00:00:00Z'),month=(end-t)/864e5>62,by=new Map();
+  if(month)t.setUTCDate(1);
+  for(;t<=end;month?t.setUTCMonth(t.getUTCMonth()+1):t.setUTCDate(t.getUTCDate()+1)){var k=t.toISOString().slice(0,month?7:10);days.push(k);by.set(k,{n:0,disc:0})}
+  VIEW.forEach(function(o){var g=by.get(o.day.slice(0,month?7:10));if(g){g.n+=o.count;g.disc+=o.disc}});
+  $('dayT').textContent=month?'Redeemed by month':'Redeemed by day';
+  function long(k){if(month)return MON[+k.slice(5)-1]+' '+k.slice(0,4);return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(k+'T00:00:00Z').getUTCDay()]+', '+nice(k)}
+  function short(k){return month?MON[+k.slice(5)-1]:+k.slice(8)+' '+MON[+k.slice(5,7)-1]}
+  var W=Math.max(260,box.clientWidth),H=220,L=36,B=24,T=20,top=Math.max.apply(null,days.map(function(k){return by.get(k).n}))||1;
+  var step=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,10000,20000,50000].find(function(x){return top/x<=4})||100000,max=Math.ceil(top/step)*step;
+  var y=function(v){return T+(H-T-B)*(1-v/max)},cw=(W-L)/days.length,bw=Math.min(36,Math.max(2,cw-(cw>8?3:1))),every=Math.ceil(56/cw),h='',topDone=false;
+  for(var v=0;v<=max;v+=step)h+='<line class="grid" x1="'+L+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+num(v)+'</text>';
+  days.forEach(function(k,i){
+    var g=by.get(k),x=L+cw*i,bx=x+(cw-bw)/2,by0=y(g.n),r=Math.min(4,bw/2,y(0)-by0);
+    h+='<g class="hit" tabindex="0" role="img" data-i="'+i+'" aria-label="'+long(k)+': '+num(g.n)+' redeemed, '+rm(g.disc)+' discount"><rect class="bg" x="'+x+'" y="'+T+'" width="'+cw+'" height="'+(H-T-B)+'" fill="transparent"/>'+
+      (g.n?'<path class="col" d="M'+bx+' '+y(0)+'V'+(by0+r)+'Q'+bx+' '+by0+' '+(bx+r)+' '+by0+'H'+(bx+bw-r)+'Q'+(bx+bw)+' '+by0+' '+(bx+bw)+' '+(by0+r)+'V'+y(0)+'Z"/>':'')+
+      (g.n===top&&!topDone?(topDone=true,'<text x="'+(x+cw/2)+'" y="'+(by0-6)+'" text-anchor="middle" style="fill:var(--fx-text);font-weight:700">'+num(g.n)+'</text>'):'')+'</g>';
+    if(i%every===0&&x+cw/2+22<=W)h+='<text x="'+(x+cw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+short(k)+'</text>';
+  });
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+$('dayT').textContent+'">'+h+'</svg><div class="tip" hidden></div>';
+  var tip=box.lastChild;
+  function show(e){
+    var g=e.target.closest&&e.target.closest('.hit');if(!g){tip.hidden=true;return}
+    var i=+g.dataset.i,d=by.get(days[i]);
+    tip.innerHTML='<b>'+num(d.n)+' redeemed</b>'+rm(d.disc)+' discount<br>'+long(days[i]);tip.hidden=false;
+    tip.style.left=Math.max(0,Math.min(L+cw*(i+.5)-tip.offsetWidth/2,W-tip.offsetWidth))+'px';
+    tip.style.top=Math.max(-10,y(d.n)-tip.offsetHeight-8)+'px';
+  }
+  box.onpointermove=show;box.onclick=show;box.onfocusin=show;box.onpointerleave=box.onfocusout=function(){tip.hidden=true};
+}
+
+function render(){
+  var D=DATA,fv=$('fV').value,rows=0,disc=0,price=0,net=0,used=0;
+  var place=D.list.filter(inRange);
+  VIEW=fv?place.filter(function(o){return o.voucher===fv}):place;
+  VIEW.forEach(function(o){rows+=o.lines.length;disc+=o.disc;price+=o.price;net+=o.net;used+=o.count});
+  var n=VIEW.length,s=span(VIEW);
+  $('resT').textContent=many(n,'voucher order','voucher orders')+' in '+many(rows,'row','rows')+(s?', '+nice(s[0])+(s[1]!==s[0]?' to '+nice(s[1]):''):'');
+  $('resN').textContent=D.file+' has '+many(D.total,'order','orders')+' from all sources. '+num(D.appBy.length)+' came from the Foodle App.';
+  $('fX').hidden=!($('fV').value||$('fS').value||$('fFrom').value!==$('fFrom').min||$('fTo').value!==$('fTo').max);
+  $('dlX').disabled=$('dlC').disabled=!n;$('none').hidden=!!n;$('dash').hidden=!n;
+  if(!n)return;
+
+  var app=D.appBy.filter(inRange).length;
+  $('kpis').innerHTML=[
+    [num(used),'Vouchers redeemed'],[rm(disc),'Discount given'],[rm(price),'Price before discount and tax'],[rm(net),'Customers paid, with tax'],
+    [rm(net/n),'Average paid per order'],[(n/app*100).toFixed(1)+'%','of '+num(app)+' app orders used '+(fv?'this voucher':'a voucher')]
+  ].map(function(k){return '<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join('');
+
+  var gv=group(VIEW,function(o){return o.voucher});
+  barTable($('tV'),'Voucher',gv,String);
+  drawDays();
+  barTable($('tS'),'Outlet',group(VIEW,function(o){return o.store}),shop);
+
+  var keep=gv.length===1?10:3;
+  $('tI').innerHTML=gv.map(function(g){
+    var c=new Map();g.list.forEach(function(o){o.items.forEach(function(i){c.set(i,(c.get(i)||0)+1)})});
+    var l=Array.from(c).sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1)}).slice(0,keep);
+    return '<div><h3>'+esc(g.name)+'</h3><ol>'+(l.map(function(i){return '<li><span>'+esc(i[0])+'</span><b>'+num(i[1])+'</b></li>'}).join('')||'<li>No priced items</li>')+'</ol></div>';
+  }).join('');
+
+  var z=VIEW.filter(function(o){return !o.disc});
+  $('zero').hidden=!z.length;
+  $('zeroT').textContent='To check: '+many(z.length,'order','orders')+' with a voucher but no discount';
+  $('tZ').innerHTML='<thead><tr><th>Sales No</th><th>Date</th><th>Outlet</th><th>Voucher</th><th class="r">Customer paid</th></tr></thead><tbody>'+z.map(function(o){
+    return '<tr><td>'+esc(o.no)+'</td><td>'+nice(o.day)+'</td><td>'+esc(shop(o.store))+'</td><td>'+esc(o.voucher)+'</td><td class="r">'+rm(o.net)+'</td></tr>'}).join('')+'</tbody>';
+
+  var show=[],names=D.g.head.names;
+  for(var i=0;i<n&&show.length<50;i++)VIEW[i].lines.forEach(function(l){if(show.length<50)show.push(l.c)});
+  $('rowsN').textContent=rows>50?'First 50 of '+num(rows)+' rows.':many(rows,'row','rows')+'.';
+  $('tR').innerHTML='<thead><tr>'+Array.from(names,function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+show.map(function(c){
+    var r='';for(var j=0;j<names.length;j++)r+=typeof c[j]==='number'&&j!==D.g.head.date?'<td class="r">'+c[j].toFixed(2)+'</td>':'<td>'+esc(shown(D,c,j))+'</td>';return '<tr>'+r+'</tr>'}).join('')+'</tbody>';
+}
+
+/* ---------- Page ---------- */
+function fail(msg){$('err').textContent=msg;$('err').hidden=!msg}
+function opts(el,all,list,label){el.innerHTML='<option value="">'+all+'</option>'+list.map(function(v){return '<option value="'+esc(v)+'">'+esc(label(v))+'</option>'}).join('')}
+function reset(){$('fFrom').value=$('fFrom').min;$('fTo').value=$('fTo').max;$('fV').value='';$('fS').value=''}
+var busy=false;
+async function open(file){
+  if(!file||busy)return;
+  busy=true;fail('');$('out').hidden=true;$('again').hidden=true;$('start').hidden=false;$('pick').hidden=true;$('busy').hidden=false;$('prog').value=0;$('busyT').textContent=file.name;
+  try{
+    if(!window.DecompressionStream||!window.CompressionStream)throw new Stop('This browser is too old for this tool. Update it, or use the latest Chrome or Edge.');
+    DATA=await readFile(file,function(p,rows){$('prog').value=p;$('busyT').textContent=num(rows)+' rows read'});
+    var days=DATA.appBy.map(function(o){return o.day}).filter(Boolean).sort();
+    ['fFrom','fTo'].forEach(function(id){$(id).min=days[0]||'';$(id).max=days[days.length-1]||''});
+    opts($('fV'),'All vouchers',group(DATA.list,function(o){return o.voucher}).map(function(g){return g.name}),String);
+    opts($('fS'),'All outlets',group(DATA.list,function(o){return o.store}).map(function(g){return g.name}).sort(),shop);
+    reset();$('start').hidden=true;$('out').hidden=false;$('again').hidden=false;render();
+  }catch(e){
+    DATA=null;
+    if(!(e instanceof Stop))console.error(e);
+    fail(e instanceof Stop?e.message:'This file could not be read. It may be damaged or locked with a password. Export it from Xilnex again and retry.');
+  }
+  $('pick').hidden=false;$('busy').hidden=true;busy=false;
+}
+$('choose').onclick=$('again').onclick=function(){$('file').click()};
+$('file').onchange=function(){var f=this.files[0];this.value='';open(f)};
+/* A file can be dropped anywhere on the page */
+document.addEventListener('dragover',function(e){e.preventDefault();$('drop').classList.add('over')});
+document.addEventListener('dragleave',function(e){if(!e.relatedTarget)$('drop').classList.remove('over')});
+document.addEventListener('drop',function(e){e.preventDefault();$('drop').classList.remove('over');open(e.dataTransfer.files[0])});
+['fFrom','fTo','fV','fS'].forEach(function(id){$(id).onchange=function(){if(DATA)render()}});
+$('fX').onclick=function(){reset();render()};
+$('dlX').onclick=function(){download(this,'xlsx',makeXlsx)};
+$('dlC').onclick=function(){download(this,'csv',makeCsv)};
+new ResizeObserver(function(){if(DATA&&VIEW.length&&!$('out').hidden)drawDays()}).observe($('chart'));
+})();
+</script>
+</body>
+</html>

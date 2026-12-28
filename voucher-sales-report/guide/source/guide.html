@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voucher Sales Report Staff Guide v1.0</title>
+<style>
+@page { size: A4; margin: 0; }
+:root {
+  --ink: #15171C; --soft: #4A5160; --muted: #6B7280; --line: #E3E6EB; --wash: #F4F6F8;
+  --teal: #00A896; --teal-bright: #00C7B1; --teal-tint: #E6F8F5; --red: #F9423A; --red-tint: #FEECEB;
+  --dark: #15171C; --dark-2: #23262E;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; color: var(--ink); font-family: Inter, 'DejaVu Sans', sans-serif; font-size: 10.5pt; line-height: 1.45; }
+.page { width: 210mm; height: 297mm; padding: 16mm 17mm 18mm; position: relative; page-break-after: always; overflow: hidden; display: flex; flex-direction: column; gap: 6mm; }
+.page:last-child { page-break-after: auto; }
+h1, h2, h3 { font-family: 'Inter Display', Inter, sans-serif; margin: 0; line-height: 1.15; }
+h2 { font-size: 18pt; font-weight: 700; display: flex; align-items: center; gap: 3mm; }
+h2 .n { width: 8.5mm; height: 8.5mm; border-radius: 50%; background: var(--teal-bright); color: var(--ink); font-size: 11.5pt; display: inline-grid; place-items: center; flex-shrink: 0; }
+h3 { font-size: 11pt; font-weight: 700; }
+p { margin: 0; }
+b { font-weight: 600; }
+.foot { position: absolute; left: 17mm; right: 17mm; bottom: 8mm; display: flex; justify-content: space-between; gap: 4mm; font-size: 8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2mm; }
+svg.i { width: 7mm; height: 7mm; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* Cover */
+.cover { display: flex; align-items: center; gap: 7mm; padding-bottom: 5mm; border-bottom: 2px solid var(--teal-bright); }
+.cover img { width: 30mm; height: 30mm; }
+.cover h1 { font-size: 30pt; font-weight: 800; }
+.cover .sub { color: var(--soft); font-size: 12.5pt; margin-top: 1mm; }
+.tag { display: inline-block; margin-top: 2.5mm; font-size: 8.5pt; font-weight: 600; color: var(--teal); background: var(--teal-tint); padding: 1mm 2.5mm; border-radius: 99px; }
+
+/* Speech bubble */
+.bubble { display: flex; align-items: center; gap: 5mm; background: var(--dark); color: #F5F6F8; border-radius: 4mm; padding: 5mm 6mm; }
+.bubble .ic { width: 13mm; height: 13mm; border-radius: 50%; background: var(--teal-bright); color: var(--ink); display: grid; place-items: center; flex-shrink: 0; }
+.bubble .ic svg { width: 7mm; height: 7mm; }
+.bubble .lines { display: flex; flex-direction: column; gap: 1mm; font-size: 13pt; font-weight: 500; }
+.bubble b { color: var(--teal-bright); font-weight: 700; }
+.bubble .lines span:last-child { color: #A3AAB6; font-size: 11.5pt; }
+
+/* About + TOC */
+.intro { font-size: 12pt; line-height: 1.55; color: var(--ink); }
+.intro-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2.5mm; }
+.intro-list li { display: grid; grid-template-columns: 7mm 1fr; gap: 2.5mm; align-items: center; font-size: 11pt; }
+.intro-list svg { color: var(--teal); width: 6mm; height: 6mm; }
+.toc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.toc li { border-bottom: 1px solid var(--line); }
+.toc a { display: grid; grid-template-columns: 9mm auto 1fr auto; gap: 3mm; align-items: center; padding: 4.5mm 0; color: inherit; text-decoration: none; }
+.toc .t { font-size: 13pt; }
+.toc .t small { font-size: 9.5pt; }
+.foot a { color: var(--teal); text-decoration: none; font-weight: 600; }
+.toc .n { width: 7mm; height: 7mm; border-radius: 50%; background: var(--teal-bright); color: var(--ink); font-weight: 700; font-size: 9.5pt; display: grid; place-items: center; }
+.toc .t { font-weight: 600; font-size: 11.5pt; }
+.toc .t small { display: block; font-weight: 400; color: var(--muted); font-size: 9pt; }
+.toc .dots { border-bottom: 1.5px dotted #C9CED6; height: 0; align-self: end; margin-bottom: 2.4mm; }
+.toc .pg { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--teal); font-size: 11pt; }
+
+/* Icon tiles */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.tile { border: 1px solid var(--line); border-radius: 3.5mm; padding: 4mm; display: flex; flex-direction: column; gap: 2mm; }
+.tile .ib { width: 11mm; height: 11mm; border-radius: 3mm; background: var(--teal-tint); color: var(--teal); display: grid; place-items: center; }
+.tile .ib svg { width: 6.5mm; height: 6.5mm; }
+.tile h3 { font-size: 10.5pt; }
+.tile p { font-size: 9pt; color: var(--soft); }
+
+/* Step flow with pictures */
+.flow { display: grid; gap: 2mm; align-items: stretch; }
+.flow.three { grid-template-columns: 1fr 6mm 1fr 6mm 1fr; }
+.card { background: var(--wash); border-radius: 3.5mm; padding: 3.5mm; display: flex; flex-direction: column; gap: 2.5mm; }
+.card .num { width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 9pt; display: grid; place-items: center; }
+.card .pic { border-radius: 2.5mm; overflow: hidden; background: var(--dark); display: grid; place-items: center; min-height: 20mm; }
+.card .pic img { width: 100%; display: block; }
+.card .pic.text { color: #F5F6F8; padding: 3mm; font-size: 9.5pt; text-align: center; gap: 1.5mm; }
+.card .cap { font-size: 10pt; font-weight: 600; }
+.card .cap small { display: block; font-weight: 400; color: var(--soft); font-size: 8.8pt; margin-top: .5mm; }
+.flow.big .card { padding: 5mm; gap: 3.5mm; }
+.flow.big .card .pic { min-height: 38mm; font-size: 10.5pt; }
+.flow.big .cap { font-size: 11pt; }
+.tiles.big .tile { padding: 5mm; }
+.tiles.big .tile h3 { font-size: 11.5pt; }
+.tiles.big .tile p { font-size: 9.8pt; }
+.arrow { display: grid; place-items: center; color: var(--teal); }
+.arrow svg { width: 6mm; height: 6mm; }
+.menu { display: inline-flex; align-items: center; gap: 1mm; flex-wrap: wrap; justify-content: center; }
+.menu span { background: var(--dark-2); border-radius: 1.2mm; padding: .6mm 1.6mm; font-weight: 600; }
+.url { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.3pt; color: var(--teal-bright); line-height: 1.5; }
+
+/* Annotated screenshots */
+.shotrow { display: grid; grid-template-columns: 78mm 1fr; gap: 10mm; align-items: center; padding-left: 3mm; }
+.shot { position: relative; }
+.shot .frame { position: relative; }
+.shot img { width: 100%; display: block; border-radius: 3mm; box-shadow: 0 0 0 1px #2a2d35; }
+.pin { position: absolute; width: 6mm; height: 6mm; margin: -3mm 0 0 -3mm; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; font-size: 8.5pt; display: grid; place-items: center; box-shadow: 0 0 0 1.3px #fff; }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3mm; }
+.legend li { display: grid; grid-template-columns: 7mm 1fr; gap: 2.5mm; align-items: center; font-size: 10.5pt; }
+.legend .dot { width: 6mm; height: 6mm; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; font-size: 8.5pt; display: grid; place-items: center; }
+
+/* Mini tips row */
+.tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.tip { display: flex; gap: 3mm; align-items: center; background: var(--teal-tint); border-radius: 3mm; padding: 3mm 3.5mm; font-size: 9.3pt; }
+.tip svg { color: var(--teal); width: 6.5mm; height: 6.5mm; }
+.tip.warn { background: var(--red-tint); }
+.tip.warn svg { color: var(--red); }
+kbd { font-family: Inter, sans-serif; font-size: 8.3pt; font-weight: 600; border: 1px solid #C9CED6; border-bottom-width: 2px; border-radius: 1.2mm; padding: 0 1.2mm; background: #fff; }
+
+/* Screen diagram */
+.diagram { display: grid; grid-template-columns: 1fr 52mm; gap: 8mm; align-items: center; }
+.monitor { position: relative; aspect-ratio: 16 / 10; border: 2.2mm solid #2a2d35; border-radius: 3mm; background: linear-gradient(#EEF1F4, #E2E6EB); }
+.monitor::after { content: ""; position: absolute; left: 40%; right: 40%; bottom: -9mm; height: 6mm; background: #2a2d35; border-radius: 0 0 1.5mm 1.5mm; }
+.monitor .other { position: absolute; left: 5%; top: 8%; width: 55%; height: 62%; background: #fff; border-radius: 1.5mm; box-shadow: 0 0 0 1px #D5D9E0; padding: 2mm; font-size: 7.5pt; color: var(--muted); }
+.monitor .other i { display: block; height: 1.6mm; background: #E3E6EB; border-radius: 1mm; margin-top: 1.6mm; }
+.monitor .float { position: absolute; right: 3%; top: 5%; width: 21%; height: 56%; background: var(--dark); border-radius: 1.5mm; box-shadow: 0 0 0 1.2px var(--teal-bright), 0 2mm 5mm rgba(0,0,0,.25); display: flex; flex-direction: column; padding: 1.5mm; gap: 1mm; }
+.monitor .float i { display: block; flex: 1; background: var(--dark-2); border-radius: .8mm; }
+.monitor .float i.a { flex: 0 0 15%; background: var(--teal-bright); }
+.monitor .tab { position: absolute; right: 3%; bottom: 5%; width: 21%; height: 16%; background: var(--dark); border-radius: 1.5mm; box-shadow: 0 0 0 1px #2a2d35; }
+.monitor .lbl { position: absolute; font-size: 7.5pt; font-weight: 700; color: var(--ink); background: #fff; border-radius: 99px; padding: .4mm 2mm; box-shadow: 0 0 0 1px var(--line); white-space: nowrap; }
+.keys { display: flex; flex-direction: column; gap: 3mm; }
+.key { display: grid; grid-template-columns: 7mm 1fr; gap: 2.5mm; align-items: start; font-size: 10pt; }
+.key .sw { width: 6mm; height: 6mm; border-radius: 1.5mm; margin-top: .5mm; }
+
+/* Fix cards */
+.fixes { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.fix { border: 1px solid var(--line); border-radius: 3.5mm; padding: 4mm; display: grid; grid-template-columns: 11mm 1fr; gap: 3.5mm; align-items: start; }
+.fix .ib { width: 11mm; height: 11mm; border-radius: 3mm; background: var(--red-tint); color: var(--red); display: grid; place-items: center; }
+.fix .ib svg { width: 6.5mm; height: 6.5mm; }
+.fix h3 { font-size: 10.5pt; margin-bottom: 1mm; }
+.fix p { font-size: 9.3pt; color: var(--soft); }
+
+/* Quick reference strip */
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+.q { background: var(--dark); color: #F5F6F8; border-radius: 3mm; padding: 3.5mm; display: flex; flex-direction: column; gap: 1.5mm; }
+.q span { font-size: 8.5pt; color: #A3AAB6; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.q b { font-size: 10.5pt; color: var(--teal-bright); }
+
+a.url{color:#00A896;text-decoration:underline;text-underline-offset:1.5px}
+/* Foodle additions: Malay lines, outlined markers, Key boxes */
+.ms { display: block; font-weight: 400; color: var(--muted); font-size: 8.6pt; font-style: italic; margin-top: .4mm; line-height: 1.35; }
+.intro .ms { font-size: 10pt; margin-top: 2mm; }
+h3 .ms, h2 .ms { display: inline; font-size: 10pt; margin-left: 2mm; }
+.mark { position: absolute; border: 2px solid var(--red); border-radius: 2mm; pointer-events: none; }
+.mark.round { border-radius: 50%; }
+.mark.dash { border-style: dashed; }
+.keybox { border: 1.5px solid #D5D9E0; border-radius: 3.5mm; padding: 4mm 4.5mm; background: #FAFBFC; display: flex; flex-direction: column; gap: 3mm; }
+.keybox .kt { font-size: 8.3pt; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding-bottom: 2mm; border-bottom: 1px solid var(--line); }
+.keybox .legend { gap: 2.6mm; }
+.keybox .legend li { align-items: start; font-size: 10pt; }
+.keybox .legend .dot { margin-top: .3mm; }
+.keybox.row .cols { display: grid; gap: 3mm 6mm; }
+.tip .ms { display: inline; }
+.tip span { line-height: 1.35; }
+.fix p .ms { font-size: 8.4pt; }
+.cap { margin: 0; }
+.shotcap { font-size: 8.5pt; color: var(--muted); margin-top: 6mm; text-align: center; }
+.shotcap .ms { font-size: 8pt; }
+.page .fixes { gap: 3mm; }
+.page .fix { padding: 3mm 3.5mm; }
+.pin.sm { width: 4.6mm; height: 4.6mm; margin: -2.3mm 0 0 -2.3mm; font-size: 7pt; }
+.q { padding: 2.8mm 3.5mm; }
+.q .ms { font-size: 7.6pt; color: #8A93A2; text-transform: none; letter-spacing: 0; font-style: italic; font-weight: 400; display: inline; }
+.card .pic.light { background: #F7F7F7; box-shadow: 0 0 0 1px var(--line); }
+.shot img { box-shadow: 0 0 0 1px #D5D9E0; }
+h2 .ms { font-family: Inter, sans-serif; }
+.fix.good .ib { background: var(--teal-tint); color: var(--teal); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></symbol>
+  <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12a10 10 0 0 1 13 0"/><path d="M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="del" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12V5z"/><path d="M17 9l-5 5M12 9l5 5"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="robot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></symbol>
+  <symbol id="window" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<section class="page">
+<div class="cover"><img src="logo.png" alt="Foodle logo" style="height:auto;width:38mm">
+  <div><h1>Voucher Sales Report</h1><p class="sub">Staff guide: from the Xilnex report to the voucher figures<span class="ms">Panduan staf: daripada laporan Xilnex kepada angka baucar</span></p><span class="tag">For the Foodle Tools Hub, under Marketing</span></div></div>
+<h2 style="font-size:15pt">What this guide is about</h2>
+<p class="intro">Voucher Sales Report takes the sales file you export from Xilnex and keeps only the Foodle App orders that used a voucher. You get those orders back as an Excel or CSV file, with every item in each order, and a page that shows how many vouchers were redeemed and how much discount was given.
+<span class="ms">Voucher Sales Report mengambil fail jualan yang anda eksport dari Xilnex dan menyimpan hanya pesanan Foodle App yang menggunakan baucar. Anda dapat semula pesanan itu dalam fail Excel atau CSV, lengkap dengan setiap item, serta halaman yang menunjukkan bilangan baucar ditebus dan jumlah diskaun.</span></p>
+<div class="bubble"><div class="ic"><svg class="i"><use href="#monitor"/></svg></div><div class="lines"><a class="url" href="https://haikalmhmn.github.io/foodle-tools/voucher-sales-report/" style="font-size:11pt;color:#00C7B1">haikalmhmn.github.io/foodle-tools/voucher-sales-report</a><span style="font-size:9pt;color:#A3AAB6;font-style:italic">Click to open the tool. No login needed. · Klik untuk buka. Tidak perlu log masuk.</span></div></div>
+<ul class="intro-list">
+<li><svg class="i"><use href="#info"/></svg><span><b>Who it's for:</b> anyone who needs voucher figures, with access to Xilnex reports.<span class="ms">Untuk: sesiapa yang memerlukan angka baucar dan ada akses kepada laporan Xilnex.</span></span></li>
+<li><svg class="i"><use href="#refresh"/></svg><span><b>Version:</b> guide v1.0. Sales in the tool pictures are made up.<span class="ms">Versi: panduan v1.0. Jualan dalam gambar tool ialah contoh rekaan.</span></span></li>
+<li><svg class="i"><use href="#keyboard"/></svg><span><b>Language:</b> English, with Bahasa Melayu in grey under each step.<span class="ms">Bahasa: Inggeris, dengan Bahasa Melayu (kelabu) di bawah setiap langkah.</span></span></li>
+</ul>
+<div class="foot"><span>Voucher Sales Report · Staff guide · v1.0</span><span>Prepared by: Haikal (IT &amp; Merchant Support) · Created 28 Dec 2026</span><span>1</span></div>
+</section>
+<section class="page" id="contents">
+<h2 style="font-size:20pt">Contents</h2>
+<p class="intro" style="font-size:10.5pt;color:var(--soft)">Tap or click a section to jump straight to it. Every page has a <b>Contents</b> link at the bottom to come back here.<span class="ms">Tekan atau klik bahagian untuk terus ke halaman itu. Setiap halaman ada pautan Contents di bawah untuk kembali ke sini.</span></p>
+<ul class="toc">
+<li><a href="#xilnex"><span class="n">1</span><span class="t">Get the file from Xilnex<small>Find the report, pick outlet and dates, export · Dapatkan fail dari Xilnex</small></span><span class="dots"></span><span class="pg">3</span></a></li>
+<li><a href="#upload"><span class="n">2</span><span class="t">Upload and download<small>Choose the file, then save as Excel or CSV · Muat naik dan muat turun</small></span><span class="dots"></span><span class="pg">4</span></a></li>
+<li><a href="#read"><span class="n">3</span><span class="t">Read the figures<small>Filters, totals, vouchers, days, outlets and items · Baca angka</small></span><span class="dots"></span><span class="pg">5</span></a></li>
+<li><a href="#check"><span class="n">4</span><span class="t">Orders to check<small>Orders with a voucher but no discount · Pesanan untuk disemak</small></span><span class="dots"></span><span class="pg">7</span></a></li>
+<li><a href="#fixes"><span class="n">5</span><span class="t">Quick fixes<small>What to do when a message appears · Penyelesaian pantas</small></span><span class="dots"></span><span class="pg">7</span></a></li>
+</ul>
+<div class="foot"><span>Voucher Sales Report · Staff guide · v1.0</span><span>Prepared by: Haikal (IT &amp; Merchant Support) · Created 28 Dec 2026</span><span>2</span></div>
+</section>
+<section class="page" style="gap:5mm">
+<h2 id="xilnex"><span class="n">1</span>Get the file from Xilnex<span class="ms">Dapatkan fail dari Xilnex</span></h2>
+<div class="flow three"><div class="card"><span class="num">1</span><div class="pic text"><span class="menu"><span>Xilnex</span>›<span>Reports</span></span></div><p class="cap">Open Reports in Xilnex<span class="ms">Buka Reports dalam Xilnex</span></p></div><div class="arrow"><svg class="i"><use href="#arrow"/></svg></div><div class="card"><span class="num">2</span><div class="pic light"><img src="x-search.jpg" alt=""></div><p class="cap">Search for <b>voucher</b><span class="ms">Cari "voucher"</span></p></div><div class="arrow"><svg class="i"><use href="#arrow"/></svg></div><div class="card"><span class="num">3</span><div class="pic light"><img src="x-report.jpg" alt=""></div><p class="cap">Click <b>Redeemed Voucher Sales Data</b><span class="ms">Klik "Redeemed Voucher Sales Data"</span></p></div></div>
+<div class="shotrow" style="grid-template-columns:84mm 1fr;gap:8mm;align-items:start;padding-left:0">
+<div class="shot"><div class="frame"><img src="x-fields.jpg" alt="Xilnex report fields"><span class="mark " style="left:20.83%;top:7.80%;width:42.22%;height:7.56%"></span><span class="pin" style="left:67.50%;top:11.46%">4</span><span class="mark " style="left:20.83%;top:76.10%;width:76.39%;height:8.05%"></span><span class="pin" style="left:59.17%;top:73.66%">5</span><span class="mark " style="left:0.83%;top:90.49%;width:27.78%;height:9.51%"></span><span class="pin" style="left:32.78%;top:95.12%">6</span></div></div>
+<div class="keybox"><span class="kt">Key · Petunjuk</span><ul class="legend"><li><span class="dot">4</span><span><b>Store</b>: pick the outlet<span class="ms">Store: pilih outlet</span></span></li><li><span class="dot">5</span><span><b>From</b> and <b>To</b>: pick the dates<span class="ms">From dan To: pilih tarikh</span></span></li><li><span class="dot">6</span><span>Click <b>QUERY REPORT</b> and wait for the rows to show<span class="ms">Klik "QUERY REPORT" dan tunggu data keluar</span></span></li><li><span class="dot">7</span><span><b>Export To</b>: keep it on <b>Xlsx</b><span class="ms">Export To: kekalkan "Xlsx"</span></span></li><li><span class="dot">8</span><span>Click <b>EXPORT</b>. The file is saved on your computer<span class="ms">Klik "EXPORT". Fail disimpan di komputer anda</span></span></li></ul></div>
+</div>
+<div class="shot"><div class="frame"><img src="x-export.jpg" alt="Xilnex export line"><span class="mark " style="left:9.00%;top:52.38%;width:9.00%;height:32.38%"></span><span class="pin" style="left:13.50%;top:92.38%">7</span><span class="mark " style="left:18.17%;top:50.48%;width:10.50%;height:36.19%"></span><span class="pin" style="left:23.50%;top:92.38%">8</span></div></div>
+<div class="tip"><svg class="i"><use href="#info"/></svg><span><b>Change only the outlet and dates.</b> Leave the other fields as they are. <span class="ms" style="display:block">Ubah outlet dan tarikh sahaja. Biarkan ruangan lain seperti asal.</span></span></div>
+<div class="foot"><span>Voucher Sales Report · Staff guide · v1.0</span><span>Prepared by: Haikal (IT &amp; Merchant Support) · Created 28 Dec 2026</span><span><a href="#contents">Contents</a> · 3</span></div>
+</section>
+<section class="page">
+<h2 id="upload"><span class="n">2</span>Upload and download<span class="ms">Muat naik dan muat turun</span></h2>
+<h3 style="font-size:13pt">Upload the Xilnex file<span class="ms">Muat naik fail Xilnex</span></h3>
+<div class="shot"><div class="frame"><img src="t-start.jpg" alt="Voucher Sales Report start page"><span class="mark " style="left:44.20%;top:54.55%;width:11.60%;height:13.94%"></span><span class="pin" style="left:58.50%;top:61.52%">1</span><span class="mark " style="left:87.20%;top:6.67%;width:12.10%;height:15.15%"></span><span class="pin" style="left:85.60%;top:14.24%">2</span></div></div>
+<div class="keybox row"><span class="kt">Key · Petunjuk</span><div class="cols" style="grid-template-columns:repeat(2,1fr)"><ul class="legend"><li><span class="dot">1</span><span>Click <b>Choose file</b> and pick the file you exported, or drop it on the page<span class="ms">Klik "Choose file" dan pilih fail tadi, atau seret fail ke halaman</span></span></li></ul><ul class="legend"><li><span class="dot">2</span><span><b>How to use</b> opens this guide<span class="ms">"How to use" membuka panduan ini</span></span></li></ul></div></div>
+<h3 style="font-size:13pt;margin-top:3mm">Save the result<span class="ms">Simpan hasil</span></h3>
+<div class="shot"><div class="frame"><img src="t-result.jpg" alt="Result with the download buttons"><span class="mark " style="left:68.50%;top:31.67%;width:14.60%;height:40.00%"></span><span class="pin" style="left:75.80%;top:28.33%">3</span><span class="mark " style="left:83.40%;top:31.67%;width:14.10%;height:40.00%"></span><span class="pin" style="left:90.50%;top:28.33%">4</span></div></div>
+<div class="keybox row"><span class="kt">Key · Petunjuk</span><div class="cols" style="grid-template-columns:repeat(2,1fr)"><ul class="legend"><li><span class="dot">3</span><span><b>Download Excel</b>: same columns and look as the Xilnex file<span class="ms">"Download Excel": lajur dan rupa sama seperti fail Xilnex</span></span></li></ul><ul class="legend"><li><span class="dot">4</span><span><b>Download CSV</b>: the same rows as plain text, for other systems<span class="ms">"Download CSV": data yang sama untuk sistem lain</span></span></li></ul></div></div>
+<div class="tips" style="grid-template-columns:1fr 1fr">
+<div class="tip"><svg class="i"><use href="#monitor"/></svg><span><b>The file stays on your computer.</b> Nothing is saved on the page, so download before you close it. <span class="ms" style="display:block">Fail kekal di komputer anda. Halaman tidak menyimpan data, jadi muat turun sebelum tutup.</span></span></div>
+<div class="tip"><svg class="i"><use href="#refresh"/></svg><span>Click <b>Use another file</b> to start again with a new file. <span class="ms" style="display:block">Klik "Use another file" untuk guna fail baharu.</span></span></div>
+</div>
+<div class="foot"><span>Voucher Sales Report · Staff guide · v1.0</span><span>Prepared by: Haikal (IT &amp; Merchant Support) · Created 28 Dec 2026</span><span><a href="#contents">Contents</a> · 4</span></div>
+</section>
+<section class="page">
+<h2 id="read"><span class="n">3</span>Read the figures<span class="ms">Baca angka</span></h2>
+<div class="shot"><div class="frame"><img src="t-top.jpg" alt="Filters, totals and voucher table"><span class="mark dash" style="left:0.60%;top:18.31%;width:77.00%;height:10.92%"></span><span class="pin" style="left:79.20%;top:24.15%">A</span><span class="mark dash" style="left:1.00%;top:33.85%;width:97.90%;height:24.00%"></span><span class="pin" style="left:99.80%;top:45.85%">B</span><span class="mark dash" style="left:1.00%;top:59.08%;width:97.90%;height:40.77%"></span><span class="pin" style="left:99.80%;top:79.38%">C</span></div></div>
+<div class="keybox row"><span class="kt">Key · Petunjuk</span><div class="cols" style="grid-template-columns:repeat(3,1fr)"><ul class="legend"><li><span class="dot">A</span><span><b>Filters</b>: dates, voucher and outlet. They change the figures <b>and</b> the download<span class="ms">Tapisan: tarikh, baucar dan outlet. Angka dan fail muat turun turut berubah</span></span></li></ul><ul class="legend"><li><span class="dot">B</span><span><b>Totals</b> for the orders shown<span class="ms">Jumlah bagi pesanan yang dipaparkan</span></span></li></ul><ul class="legend"><li><span class="dot">C</span><span><b>By voucher</b>: times redeemed, discount and what customers paid for each one<span class="ms">Mengikut baucar: kali ditebus, diskaun dan bayaran pelanggan</span></span></li></ul></div></div>
+<h3 style="font-size:13pt">What the totals mean<span class="ms">Maksud jumlah</span></h3>
+<div class="fixes">
+<div class="fix good"><div class="ib"><svg class="i"><use href="#info"/></svg></div><div><h3>Discount given</h3><p>All discount on orders with a voucher.<span class="ms">Semua diskaun pada pesanan yang ada baucar.</span></p></div></div>
+<div class="fix good"><div class="ib"><svg class="i"><use href="#info"/></svg></div><div><h3>Price before discount and tax</h3><p>The menu price of the items in those orders.<span class="ms">Harga menu bagi item dalam pesanan itu.</span></p></div></div>
+<div class="fix good"><div class="ib"><svg class="i"><use href="#info"/></svg></div><div><h3>Customers paid, with tax</h3><p>What customers paid after the discount.<span class="ms">Bayaran pelanggan selepas diskaun, termasuk cukai.</span></p></div></div>
+<div class="fix good"><div class="ib"><svg class="i"><use href="#info"/></svg></div><div><h3>App orders that used a voucher</h3><p>Voucher orders out of all Foodle App orders in the file.<span class="ms">Pesanan baucar berbanding semua pesanan Foodle App dalam fail.</span></p></div></div>
+</div>
+<div class="foot"><span>Voucher Sales Report · Staff guide · v1.0</span><span>Prepared by: Haikal (IT &amp; Merchant Support) · Created 28 Dec 2026</span><span><a href="#contents">Contents</a> · 5</span></div>
+</section>
+<section class="page">
+<h2 style="font-size:15pt">Days, outlets and items<span class="ms">Hari, outlet dan item</span></h2>
+<div class="shot"><div class="frame"><img src="t-more.jpg" alt="Chart by day, outlet table and items"><span class="mark dash" style="left:1.00%;top:0.90%;width:97.90%;height:33.48%"></span><span class="pin" style="left:99.80%;top:17.64%">D</span><span class="mark dash" style="left:1.00%;top:35.28%;width:97.90%;height:25.62%"></span><span class="pin" style="left:99.80%;top:48.09%">E</span><span class="mark dash" style="left:1.00%;top:61.69%;width:97.90%;height:37.53%"></span><span class="pin" style="left:99.80%;top:80.45%">F</span></div></div>
+<div class="keybox row"><span class="kt">Key · Petunjuk</span><div class="cols" style="grid-template-columns:repeat(3,1fr)"><ul class="legend"><li><span class="dot">D</span><span><b>Redeemed by day</b>: point at a bar to see its figures. Files longer than two months show by month<span class="ms">Ditebus mengikut hari: halakan pada bar untuk lihat angka. Fail melebihi dua bulan ditunjukkan mengikut bulan</span></span></li></ul><ul class="legend"><li><span class="dot">E</span><span><b>By outlet</b>: compare outlets<span class="ms">Mengikut outlet: bandingkan outlet</span></span></li></ul><ul class="legend"><li><span class="dot">F</span><span><b>Items bought most</b> with each voucher. Pick one voucher in the filter to see its top 10<span class="ms">Item paling banyak dibeli dengan setiap baucar. Pilih satu baucar dalam tapisan untuk lihat 10 teratas</span></span></li></ul></div></div>
+<div class="foot"><span>Voucher Sales Report · Staff guide · v1.0</span><span>Prepared by: Haikal (IT &amp; Merchant Support) · Created 28 Dec 2026</span><span><a href="#contents">Contents</a> · 6</span></div>
+</section>
+<section class="page" style="gap:4mm">
+<h2 id="check"><span class="n">4</span>Orders to check<span class="ms">Pesanan untuk disemak</span></h2>
+<p class="intro" style="font-size:10.5pt">These orders have a voucher on them but the discount is RM0. There can be a good reason, so look before you report a problem.<span class="ms">Pesanan ini ada baucar tetapi diskaunnya RM0. Mungkin ada sebabnya, jadi semak dahulu sebelum melaporkan masalah.</span></p>
+<div class="shot"><div class="frame"><img src="t-check.jpg" alt="Orders with a voucher but no discount"><span class="mark " style="left:2.00%;top:32.73%;width:11.00%;height:65.45%"></span><span class="pin" style="left:15.00%;top:65.45%">1</span></div></div>
+<div class="keybox"><span class="kt">Key · Petunjuk</span><ul class="legend"><li><span class="dot">1</span><span>Search this <b>Sales No</b> in Xilnex and open the order<span class="ms">Cari "Sales No" ini dalam Xilnex dan buka pesanan</span></span></li></ul></div>
+<div class="tip"><svg class="i"><use href="#info"/></svg><span>Still not clear? Send the Sales No to <b>IT &amp; Merchant Support</b>. <span class="ms" style="display:block">Masih tidak jelas? Hantar Sales No kepada IT &amp; Merchant Support.</span></span></div>
+<h2 id="fixes"><span class="n">5</span>Quick fixes<span class="ms">Penyelesaian pantas</span></h2>
+<div class="fixes">
+<div class="fix"><div class="ib"><svg class="i"><use href="#x"/></svg></div><div><h3>“This is not an Excel .xlsx file”</h3><p>In Xilnex, set <b>Export To</b> to <b>Xlsx</b> and export again.<span class="ms">Di Xilnex, tetapkan "Export To" kepada "Xlsx" dan eksport semula.</span></p></div></div>
+<div class="fix"><div class="ib"><svg class="i"><use href="#window"/></svg></div><div><h3>“This file is missing a column”</h3><p>Export <b>Redeemed Voucher Sales Data</b>, not another voucher report.<span class="ms">Eksport "Redeemed Voucher Sales Data", bukan laporan baucar lain.</span></p></div></div>
+<div class="fix"><div class="ib"><svg class="i"><use href="#info"/></svg></div><div><h3>“No Foodle App orders in this file”</h3><p>Check the outlet and dates you picked in Xilnex.<span class="ms">Semak outlet dan tarikh yang dipilih di Xilnex.</span></p></div></div>
+<div class="fix"><div class="ib"><svg class="i"><use href="#refresh"/></svg></div><div><h3>Figures look too low</h3><p>Click <b>Clear filters</b> on the page.<span class="ms">Angka terlalu rendah: klik "Clear filters".</span></p></div></div>
+</div>
+<h3 style="font-size:13pt">Quick reference<span class="ms">Rujukan pantas</span></h3>
+<div class="quick">
+<div class="q"><span>Xilnex</span><b>Search voucher</b></div><div class="q"><span>Pick <span class="ms">· Pilih</span></span><b>Outlet + dates</b></div><div class="q"><span>Click <span class="ms">· Klik</span></span><b>Query → Export</b></div><div class="q"><span>Tool</span><b>Choose file → Download</b></div>
+</div>
+<div class="foot"><span>Voucher Sales Report · Staff guide · v1.0</span><span>Prepared by: Haikal (IT &amp; Merchant Support) · Created 28 Dec 2026</span><span><a href="#contents">Contents</a> · 7</span></div>
+</section>
+</body>
+</html>
