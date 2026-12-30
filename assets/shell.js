@@ -175,8 +175,26 @@
     if (!side.querySelector('.fx-nav')) { side.innerHTML = sideHTML(navHTML(current)); bindFold(); bindHelp(); }
     else side.querySelector('.fx-nav').innerHTML = navHTML(current);
     /* On phones the list scrolls sideways: bring the current item into view */
-    var nav = side.querySelector('.fx-nav'), cur = nav.querySelector('[aria-current="page"]');
+    showCurrent();
+  }
+  function showCurrent() {
+    var nav = document.querySelector('#fx-side .fx-nav'), cur = nav && nav.querySelector('[aria-current="page"]');
     if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 12;
+  }
+
+  /* A box marked data-fx-scroll="Its name" can be scrolled with the keyboard whenever its content doesn't fit */
+  function bindScrollers() {
+    if (!window.ResizeObserver) return;
+    [].forEach.call(document.querySelectorAll('[data-fx-scroll]'), function (box) {
+      function sync() {
+        if (box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1) {
+          box.tabIndex = 0; box.setAttribute('role', 'region'); box.setAttribute('aria-label', box.getAttribute('data-fx-scroll'));
+        } else if (box !== document.activeElement) { box.removeAttribute('tabindex'); box.removeAttribute('role'); box.removeAttribute('aria-label'); }
+      }
+      new ResizeObserver(sync).observe(box);
+      new MutationObserver(sync).observe(box, { childList: true, subtree: true });
+      sync();
+    });
   }
 
   /* ---------- Dark mode: one setting for every Foodle tool (same key the Voucher Text Editor uses) ---------- */
@@ -228,8 +246,8 @@
     var top = document.getElementById('fx-top'); if (!top) return;
     var existing = document.getElementById('theme-toggle'); /* a page may bring its own (already wired) */
     if (existing) existing.parentNode.removeChild(existing);
-    top.innerHTML = '<div class="fx-crumbs">' + crumbsHTML(t) + '</div>' +
-      '<div class="fx-tools"><label class="fx-search"><span class="sr-only">Search tools</span>' + svg('search', 16, null, 2) +
+    top.innerHTML = '<nav class="fx-crumbs" aria-label="You are here">' + crumbsHTML(t) + '</nav>' +
+      '<div class="fx-tools" role="search"><label class="fx-search"><span class="sr-only">Search tools</span>' + svg('search', 16, null, 2) +
       '<input type="search" id="fx-q" placeholder="Search tools" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fx-results"></label></div>';
     var tools = top.querySelector('.fx-tools');
     if (existing) tools.appendChild(existing); else { tools.insertAdjacentHTML('beforeend', TOGGLE); bindToggle(document.getElementById('theme-toggle')); }
@@ -273,6 +291,9 @@
     var page = document.body.getAttribute('data-fx-page'), isHub = page === 'hub', t = isHub ? null : toolOf(page);
     mountTop(t, isHub);
     if (!isHub && t) renderSide(t.id);
+    /* The menu gets wider once the Foodle font arrives, so bring the current item into view again */
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(showCurrent);
+    bindScrollers();
     var foot = document.getElementById('fx-foot'); if (foot) foot.innerHTML = footHTML();
     document.dispatchEvent(new Event('fx-ready'));
   }

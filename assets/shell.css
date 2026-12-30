@@ -139,6 +139,8 @@ html.fx-theming *,html.fx-theming *::before{transition:background-color .3s,bord
 .fx-btn-primary:hover{background:var(--fx-teal-hover)}
 .fx-btn-secondary{background:var(--fx-field);border-color:var(--fx-teal);color:var(--fx-teal-text)}
 .fx-btn-secondary:hover{background:var(--fx-hover)}
+[data-fx-scroll]{position:relative}
+[data-fx-scroll]:focus-visible{outline:2px solid var(--fx-teal);outline-offset:2px}
 .fx-btn:focus-visible{outline:2px solid var(--fx-teal);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -172,6 +174,10 @@ html.fx-theming *,html.fx-theming *::before{transition:background-color .3s,bord
   .fx-top{flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
   .fx-tools{flex:1 1 100%}
   .fx-search{width:auto;flex:1 1 auto}
+}
+/* Touch screens: iPhones zoom the page in when a field's text is under 16px */
+@media (hover:none) and (pointer:coarse){
+  body.fx :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),select,textarea){font-size:16px!important}
 }
 @media (prefers-reduced-motion:reduce){
   .fx-anim .fx-side,.fx-anim .fx-side *{transition:none!important}

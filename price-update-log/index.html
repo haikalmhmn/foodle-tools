@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Price Update Log · Foodle Tools</title>
-<link rel="stylesheet" href="../assets/shell.css?v=20261228a">
-<script src="../assets/shell.js?v=20261228a"></script>
+<link rel="stylesheet" href="../assets/shell.css?v=20261231a">
+<script src="../assets/shell.js?v=20261231a"></script>
 <style>
 /* Price Update Log. Colours come from the hub's shared tokens (assets/shell.css). */
 .pl{
@@ -237,6 +237,11 @@
 .pl .paste,.pl .p4,.pl .pstep,.pl .review,.pl .rail{grid-template-columns:minmax(0,1fr)}
 @media (max-width:640px){.pl .bar .filters{width:100%}.pl .bar .filters>*{flex:1 1 140px;min-width:0}.pl .pmap label{flex-wrap:wrap}.pl .pmap select{max-width:100%}.pl .mapbar input[type=search]{width:100%}}
 
+.pl .mapwrap{position:relative}
+.pl tr.b .old,.pl tr.big .old{color:var(--ink)}
+/* Touch screens use 16px fields (assets/shell.css). The highlight layer behind the two paste boxes must match. */
+@media (hover:none) and (pointer:coarse){.pl .hlb{font-size:16px}}
+
 /* Beside the page title */
 .fx-head>div:first-child{flex:1 1 380px}
 .pl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -268,7 +273,7 @@
   <div class="fx-main">
     <div class="fx-chk"></div>
     <div class="fx-top" id="fx-top"></div>
-    <div class="fx-page">
+    <main class="fx-page">
       <header class="fx-head">
         <div>
           <h1 class="fx-h1">Price Update Log</h1>
@@ -285,7 +290,7 @@
 <section class="paste" id="paste">
     <div class="pstep">
       <div class="p4h">
-        <h3><span class="pn">1</span>Your sheet <span class="ro" id="pAInfo" hidden></span></h3>
+        <h3 aria-level="2"><span class="pn">1</span>Your sheet <span class="ro" id="pAInfo" hidden></span></h3>
         <div class="pmap" id="pMap" hidden>
           <label for="pColC">Item code column <select id="pColC"></select></label>
           <label for="pColP">Price column <select id="pColP"></select></label>
@@ -293,11 +298,11 @@
         </div>
       </div>
       <div class="pzw"><span class="pzt" id="pZoneT"></span><textarea id="pA" class="pzone" spellcheck="false" aria-label="Paste your sheet here" aria-describedby="pZoneT"></textarea></div>
-      <div class="xlwrap" id="pGrid"></div>
+      <div class="xlwrap" id="pGrid" data-fx-scroll="Your sheet"></div>
     </div>
     <div class="pgrid">
       <div class="pcol">
-        <h3><span class="pn">2</span>New prices</h3>
+        <h3 aria-level="2"><span class="pn">2</span>New prices</h3>
         <div class="pair">
           <div><label class="lbl" for="pBc">Item code</label><div class="hl"><div class="hlb" id="pBcH" aria-hidden="true"></div><textarea id="pBc" spellcheck="false" placeholder="ABC001"></textarea></div></div>
           <div><label class="lbl" for="pBp">New price</label><div class="hl"><div class="hlb" id="pBpH" aria-hidden="true"></div><textarea id="pBp" class="pr" spellcheck="false" placeholder="14.50"></textarea></div></div>
@@ -305,12 +310,12 @@
         <div class="ro" id="pBInfo" hidden></div>
       </div>
       <div class="pcol">
-        <h3><span class="pn">3</span>Items to update</h3>
+        <h3 aria-level="2"><span class="pn">3</span>Items to update</h3>
         <p class="pwait" id="pWait"></p>
         <div class="pdone" id="pDone" hidden>
           <div class="counts" id="pCounts"></div>
           <div class="ro" id="pOutL"></div>
-          <div class="pout" id="pOut"></div>
+          <div class="pout" id="pOut" data-fx-scroll="Items to update"></div>
           <label class="pchk" for="pHdr"><input type="checkbox" id="pHdr"> Include the header cell</label>
           <button type="button" class="primary" id="pCopyP">Copy full price column</button>
         </div>
@@ -320,7 +325,7 @@
     <div class="err" id="pMiss" hidden></div>
     <div class="p4" id="p4" hidden>
       <div class="p4h">
-        <h3><span class="pn">4</span>Upload file for the system <span class="ro" id="p4N"></span></h3>
+        <h3 aria-level="2"><span class="pn">4</span>Upload file for the system <span class="ro" id="p4N"></span></h3>
         <div class="pbtns"><button type="button" class="primary" id="p4Dl" hidden>Download upload file (.csv)</button><button type="button" id="p4Copy">Copy rows</button><button type="button" id="p4CopyH">Copy with header</button></div>
       </div>
       <div class="tpl">
@@ -334,7 +339,7 @@
         <div class="mapwrap" id="mapList"></div>
       </details>
       <div class="err" id="tplMiss" hidden></div>
-      <div class="xlwrap p4t" id="p4Out"></div>
+      <div class="xlwrap p4t" id="p4Out" data-fx-scroll="Upload file"></div>
     </div>
     <div class="pact" id="pAct" hidden><button type="button" id="pClear">Clear</button><button type="button" class="primary" id="pLog" hidden>Review and log changes</button></div>
     <textarea id="pBuf" class="pbuf" aria-hidden="true" tabindex="-1"></textarea>
@@ -378,15 +383,15 @@
           <button type="button" id="exportBtn" hidden>Export CSV</button>
         </div>
       </div>
-      <div class="tablewrap">
+      <div class="tablewrap" data-fx-scroll="Update history">
         <table>
-          <thead><tr><th>Effective</th><th>Code</th><th>Item</th><th class="r">Old</th><th class="r">New</th><th class="r">Change</th><th>Note</th><th></th></tr></thead>
+          <thead><tr><th>Effective</th><th>Code</th><th>Item</th><th class="r">Old</th><th class="r">New</th><th class="r">Change</th><th>Note</th><th><span class="sr-only">Delete</span></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
       <div class="more" id="rowsMore" hidden></div>
     </section>
-    <aside class="rail">
+    <aside class="rail" aria-label="Current prices and recent batches">
       <div class="bar" style="margin-bottom:0"><h2>Current prices</h2>
         <label class="ro" for="fCur" style="display:flex;gap:6px;align-items:center">Currency <input id="fCur" style="width:64px" maxlength="4"></label>
       </div>
@@ -397,7 +402,7 @@
   </div>
       </div>
       <footer class="fx-foot" id="fx-foot"></footer>
-    </div>
+    </main>
   </div>
 </div>
 <div class="pl-toast" id="toast" role="status" hidden></div>
@@ -441,7 +446,7 @@
   function r2(n){return Math.round(n*100)/100}
   function pct(u){return u.old ? (u.new-u.old)/u.old*100 : 0}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function fdate(d){var t=new Date(d+'T00:00:00');return isNaN(t)?d:t.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+  function fdate(d){var t=new Date(d+'T00:00:00');return isNaN(t)?d:t.toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'})}
   function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
   function key(u){return (u.code||u.item||'').toString().trim().toLowerCase()}
   function sorted(){return S.updates.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)})}
@@ -747,7 +752,7 @@
     rows.forEach(function(r){if(r.length>w)w=r.length});
     (o.hc||[]).forEach(function(i){if(i>=0)hc[i]=1});
     function cells(r,np){var s='';for(var j=0;j<w;j++){var v=r[j]==null?'':String(r[j]);s+='<td'+(np&&j===o.np?' class="np"':'')+'>'+esc(v)+'</td>'}return s}
-    var h='<table class="xl"><thead><tr><th class="xn"></th>';
+    var h='<table class="xl"><thead><tr><th class="xn"><span class="sr-only">Row</span></th>';
     for(var j=0;j<w;j++) h+='<th'+(hc[j]?' class="hc"':'')+'>'+colName(j)+'</th>';
     out.push(h+'</tr></thead><tbody>');
     if(head) out.push('<tr class="xh"><td class="xn">1</td>'+cells(head,false)+'</tr>');
@@ -861,7 +866,7 @@
       }
       return '<tr'+(t?' class="on"':'')+'><td class="xn">'+colName(j)+'</td><td>'+esc(h)+'</td><td>'+src+'</td><td class="smp">'+(smp&&t?esc(tplCell(t,smp)):'')+'</td></tr>';
     }).join('');
-    $('mapList').innerHTML=html?'<table><thead><tr><th></th><th>Template column</th><th>Filled from</th><th>Example'+(smp?' ('+esc(smp.code)+')':'')+'</th></tr></thead><tbody>'+html+'</tbody></table>':'<div class="empty">No columns to show. Untick “only filled columns” or clear the search.</div>';
+    $('mapList').innerHTML=html?'<table><thead><tr><th><span class="sr-only">Column letter</span></th><th>Template column</th><th>Filled from</th><th>Example'+(smp?' ('+esc(smp.code)+')':'')+'</th></tr></thead><tbody>'+html+'</tbody></table>':'<div class="empty">No columns to show. Untick “only filled columns” or clear the search.</div>';
   }
   function tplUI(){
     $('tplName').textContent=TPL?TPL.name+' · '+(TPL.rows.length?plural(TPL.rows.length,'item'):plural(TPL.head.length,'column')+', header only')+' · price column: '+(TPL.head[TPL.p]||colName(TPL.p)):'Load your upload template (.csv)';

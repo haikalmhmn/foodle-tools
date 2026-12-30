@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voucher Sales Report · Foodle Tools</title>
-<link rel="stylesheet" href="../assets/shell.css?v=20261228a">
-<script src="../assets/shell.js?v=20261228a"></script>
+<link rel="stylesheet" href="../assets/shell.css?v=20261231a">
+<script src="../assets/shell.js?v=20261231a"></script>
 <style>
 /* Voucher Sales Report. Colours come from the hub's shared tokens (assets/shell.css). */
 .vs{--bar:#12968C;--track:#F1E6DA;--err:#A8141A;--err-bg:#FDE1DE;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
@@ -87,7 +87,14 @@
   .vs .kpi:nth-child(odd){border-left:0}
   .vs .kpi:nth-child(even){border-left:1px solid var(--fx-line)}
   .vs .kpi b{font-size:19px}
-  #tV :is(th,td):nth-child(3),#tS :is(th,td):nth-child(3){display:none} /* the bars, to leave room for the figures */
+  /* Tables become one block per row: the name, then its figures with their labels */
+  .vs .stack,.vs .stack tbody{display:block}
+  .vs .stack thead,.vs .stack .barcell{display:none}
+  .vs .stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--fx-line)}
+  .vs .stack tr:last-child{border-bottom:0}
+  .vs .stack td{display:block;padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+  .vs .stack td:first-child{grid-column:1/-1;font-size:14px;font-weight:600}
+  .vs .stack td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--fx-soft)}
   .vs .filters label{flex:1 1 40%}
   .vs .filters label.wide{flex-basis:100%}
   .vs .filters select,.vs .filters input{width:100%}
@@ -102,7 +109,7 @@
   <div class="fx-main">
     <div class="fx-chk"></div>
     <div class="fx-top" id="fx-top"></div>
-    <div class="fx-page">
+    <main class="fx-page">
       <header class="fx-head">
         <div>
           <h1 class="fx-h1">Voucher Sales Report</h1>
@@ -134,7 +141,7 @@
 
         <div id="out" style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px" hidden>
           <section class="panel result">
-            <div><h2 id="resT" role="status"></h2><p class="note file" id="resN"></p></div>
+            <div role="status"><h2 id="resT"></h2><p class="note file" id="resN"></p></div>
             <div class="btns">
               <button type="button" class="fx-btn fx-btn-primary" id="dlX">Download Excel</button>
               <button type="button" class="fx-btn fx-btn-secondary" id="dlC">Download CSV</button>
@@ -152,20 +159,20 @@
             <p class="note">Filters also change what you download.</p>
           </div>
 
-          <section class="panel" id="none" hidden><h2>No voucher orders match these filters</h2></section>
+          <section class="panel" id="none" role="status" hidden><h2 id="noneT"></h2><p class="note" id="noneN" hidden>Change one of the dates to see the orders.</p></section>
 
           <div id="dash" style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px">
             <section class="panel kpis" aria-label="Totals" id="kpis"></section>
 
             <section class="panel">
               <h2>By voucher</h2>
-              <div class="scroll"><table id="tV"></table></div>
+              <div class="scroll" data-fx-scroll="By voucher"><table id="tV" class="stack"></table></div>
             </section>
 
             <section class="panel" id="zero" hidden>
               <h2 id="zeroT"></h2>
               <p class="note">The voucher shows on the order but the discount is RM0. Look up the Sales No in Xilnex to see why.</p>
-              <div class="scroll capped"><table id="tZ"></table></div>
+              <div class="scroll capped" data-fx-scroll="Orders to check"><table id="tZ" class="stack"></table></div>
             </section>
 
             <section class="panel">
@@ -175,7 +182,7 @@
 
             <section class="panel">
               <h2>By outlet</h2>
-              <div class="scroll"><table id="tS"></table></div>
+              <div class="scroll" data-fx-scroll="By outlet"><table id="tS" class="stack"></table></div>
             </section>
 
             <section class="panel">
@@ -187,13 +194,13 @@
             <details class="panel">
               <summary>See the rows in the download</summary>
               <p class="note" id="rowsN"></p>
-              <div class="scroll capped"><table class="rows" id="tR"></table></div>
+              <div class="scroll capped" data-fx-scroll="Rows in the download"><table class="rows" id="tR"></table></div>
             </details>
           </div>
         </div>
       </div>
       <footer class="fx-foot" id="fx-foot"></footer>
-    </div>
+    </main>
   </div>
 </div>
 <script>
@@ -472,7 +479,7 @@ function inRange(o){var a=$('fFrom').value,b=$('fTo').value;return (!a||o.day>=a
 function barTable(el,first,rows,label){
   var max=Math.max.apply(null,rows.map(function(r){return r.n}));
   el.innerHTML='<thead><tr><th>'+first+'</th><th class="r">Redeemed</th><th aria-hidden="true"></th><th class="r">Discount given</th><th class="r">Average discount</th><th class="r">Customers paid</th></tr></thead><tbody>'+
-    rows.map(function(r){return '<tr><td class="name">'+esc(label(r.name))+'</td><td class="r">'+num(r.n)+'</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:'+(r.n/max*100).toFixed(1)+'%"></span></td><td class="r">'+rm(r.disc)+'</td><td class="r">'+rm(r.disc/r.orders)+'</td><td class="r">'+rm(r.net)+'</td></tr>'}).join('')+'</tbody>';
+    rows.map(function(r){return '<tr><td class="name">'+esc(label(r.name))+'</td><td class="r" data-l="Redeemed">'+num(r.n)+'</td><td class="barcell" aria-hidden="true"><span class="bar" style="width:'+(r.n/max*100).toFixed(1)+'%"></span></td><td class="r" data-l="Discount given">'+rm(r.disc)+'</td><td class="r" data-l="Average discount">'+rm(r.disc/r.orders)+'</td><td class="r" data-l="Customers paid">'+rm(r.net)+'</td></tr>'}).join('')+'</tbody>';
 }
 
 function drawDays(){
@@ -520,6 +527,8 @@ function render(){
   $('resN').textContent=D.file+' has '+many(D.total,'order','orders')+' from all sources. '+num(D.appBy.length)+' came from the Foodle App.';
   $('fX').hidden=!($('fV').value||$('fS').value||$('fFrom').value!==$('fFrom').min||$('fTo').value!==$('fTo').max);
   $('dlX').disabled=$('dlC').disabled=!n;$('none').hidden=!!n;$('dash').hidden=!n;
+  var swapped=!!$('fFrom').value&&!!$('fTo').value&&$('fFrom').value>$('fTo').value;
+  $('noneT').textContent=swapped?'The From date is later than the To date':'No voucher orders match these filters';$('noneN').hidden=!swapped;
   if(!n)return;
 
   var app=D.appBy.filter(inRange).length;
@@ -544,7 +553,7 @@ function render(){
   $('zero').hidden=!z.length;
   $('zeroT').textContent='To check: '+many(z.length,'order','orders')+' with a voucher but no discount';
   $('tZ').innerHTML='<thead><tr><th>Sales No</th><th>Date</th><th>Outlet</th><th>Voucher</th><th class="r">Customer paid</th></tr></thead><tbody>'+z.map(function(o){
-    return '<tr><td>'+esc(o.no)+'</td><td>'+nice(o.day)+'</td><td>'+esc(shop(o.store))+'</td><td>'+esc(o.voucher)+'</td><td class="r">'+rm(o.net)+'</td></tr>'}).join('')+'</tbody>';
+    return '<tr><td>'+esc(o.no)+'</td><td data-l="Date">'+nice(o.day)+'</td><td data-l="Outlet">'+esc(shop(o.store))+'</td><td data-l="Voucher">'+esc(o.voucher)+'</td><td class="r" data-l="Customer paid">'+rm(o.net)+'</td></tr>'}).join('')+'</tbody>';
 
   var show=[],names=D.g.head.names;
   for(var i=0;i<n&&show.length<50;i++)VIEW[i].lines.forEach(function(l){if(show.length<50)show.push(l.c)});

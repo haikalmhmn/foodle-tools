@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voucher Text Editor · Foodle Tools</title>
-<link rel="stylesheet" href="../assets/shell.css?v=20261228a">
-<script src="../assets/shell.js?v=20261228a"></script>
+<link rel="stylesheet" href="../assets/shell.css?v=20261231a">
+<script src="../assets/shell.js?v=20261231a"></script>
 <style>
 /* Voucher Text Editor. Colours, buttons and page parts come from the hub's shared look (assets/shell.css). */
 .vt{--sel:#FDE9EA;--red-t:#B3141B;--warn:#B7791F;--chip:#D5F2EF;container-type:inline-size}
@@ -70,6 +70,7 @@
 .saved-item .meta{flex:1 1 150px;min-width:0;display:grid}
 .saved-item .meta strong{font-weight:700;overflow-wrap:anywhere}
 .saved-item .meta span{font-size:12px;color:var(--fx-soft)}
+.saved-item.loaded .meta span{color:var(--fx-text)}
 .empty{font-size:13px;color:var(--fx-soft)}
 
 /* Templates */
@@ -102,6 +103,10 @@
 .preview ol{padding-left:1.4em;margin:4px 0}
 .vt textarea.code{font:12px/1.55 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;background:var(--fx-field);min-height:200px;height:200px;flex:none;white-space:pre;overflow:auto}
 #copy{min-width:142px}
+/* One column: the copy button moves here and stays at the bottom of the screen */
+.copybar{position:sticky;bottom:0;z-index:5;margin:0 calc(-1*clamp(16px,3vw,40px));padding:10px clamp(16px,3vw,40px) calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--fx-surface);border-top:1px solid var(--fx-line)}
+.vt .copybar #copy{width:100%;min-height:44px}
+.one-col-page .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}
 
 .toast{width:max-content;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--fx-ink);color:var(--fx-creme);border:1px solid #66646A;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;z-index:60}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -130,7 +135,7 @@
 <div class="fx-main">
 <div class="fx-chk"></div>
 <div class="fx-top" id="fx-top"></div>
-<div class="fx-page">
+<main class="fx-page">
 <header class="fx-head"><div>
   <h1 class="fx-h1">Voucher Text Editor</h1>
   <p class="fx-lead">Pick a template, change the wording, then copy it into the voucher.</p>
@@ -190,9 +195,9 @@
     </div>
     <textarea class="code" id="code" readonly spellcheck="false" aria-label="Voucher code" hidden></textarea>
   </section>
-</div></div>
+</div><div class="copybar" id="copybar" hidden></div></div>
 <footer class="fx-foot" id="fx-foot"></footer>
-</div></div></div>
+</main></div></div>
 <dialog class="saved-note" id="saved-note" aria-labelledby="saved-note-title" aria-describedby="saved-note-body">
   <h2 id="saved-note-title">Saved in this browser only</h2>
   <div id="saved-note-body"><p id="saved-note-name"></p>
@@ -361,10 +366,22 @@ function askTemplate(t) {
 /* ---------- Section cards ---------- */
 const icon = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = { up: icon('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>'), down: icon('<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>'), x: icon('<path d="M6 6l12 12"/><path d="M18 6 6 18"/>') };
+/* The section just removed. Its Undo row stays until sections are next added, moved, removed or replaced. */
+let removed = null;
+function undoRow() {
+  const { section, at } = removed, row = document.createElement("div");
+  row.className = "confirm"; row.setAttribute("role", "status");
+  row.innerHTML = `<span><strong></strong> removed.</span><button type="button" class="sm">Undo</button>`;
+  row.querySelector("strong").textContent = section.title.trim() || "Section";
+  row.querySelector("button").addEventListener("click", () => { sections.splice(at, 0, section); renderCards(section.id); changed(); });
+  return row;
+}
 function renderCards(focusId) {
-  const box = $("sections");
+  const box = $("sections"), undo = removed && undoRow(), undoAt = removed ? removed.at : -1;
+  removed = null;
   box.innerHTML = "";
   sections.forEach((s, i) => {
+    if (i === undoAt) box.appendChild(undo);
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
@@ -390,9 +407,10 @@ function renderCards(focusId) {
     f.addEventListener("change", () => { s.format = f.value; setHint(); changed(); });
     card.querySelector('[data-act="up"]').addEventListener("click", () => move(i, -1));
     card.querySelector('[data-act="down"]').addEventListener("click", () => move(i, 1));
-    card.querySelector('[data-act="del"]').addEventListener("click", () => { sections.splice(i, 1); renderCards(); changed(); });
+    card.querySelector('[data-act="del"]').addEventListener("click", () => { sections.splice(i, 1); removed = { section: s, at: i }; renderCards(); changed(); });
     box.appendChild(card);
   });
+  if (undo) { if (!undo.isConnected) box.appendChild(undo); undo.querySelector("button").focus(); }
   if (focusId) { const el = $(focusId + "-title"); if (el) { el.focus(); el.select(); } }
 }
 
@@ -419,6 +437,15 @@ PRESETS.forEach(p => {
 $("add-blank").addEventListener("click", () => addSection({ title: "New Section", format: "text", content: "" }));
 
 /* ---------- Copy with clear feedback ---------- */
+/* With one column the preview sits below every section, so the copy button gets its own bar that stays in view */
+const copyHome = $("copy").parentNode;
+new ResizeObserver(([e]) => {
+  const one = e.contentRect.width < 660;
+  if (one !== $("copybar").hidden) return;
+  (one ? $("copybar") : copyHome).appendChild($("copy"));
+  $("copybar").hidden = !one;
+  document.body.classList.toggle("one-col-page", one);
+}).observe(document.querySelector(".vt"));
 function toast(msg) {
   const el = $("toast");
   el.textContent = msg;
